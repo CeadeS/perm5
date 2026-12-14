@@ -1,25 +1,23 @@
 /-
-Schur normal form (Lemma 2): a regular determinantal representation of `perm₅`
-of size `m` yields linear maps `b, c, D` with `h = m - 1` and
-`b c = b D c = b D² c = 0`, `b D³ c = perm₅`.
+Schur normal form (Lemma 2): a regular determinantal representation of `permₙ`
+of size `m` yields linear maps `b, c, D` with `h = m - 1`,
+`b Dᵏ c = 0` for `k < n - 2` and `b Dⁿ⁻² c = permₙ`.
 -/
-import Perm5.Basic
+import PermN.Basic
 
 open Matrix Polynomial
 
-namespace Perm5
+namespace PermN
 
 variable {F : Type*} [Field F]
 
-/-- The Schur data attached to a regular determinantal representation. -/
-structure SchurData (F : Type*) [Field F] (ι : Type) [Fintype ι] [DecidableEq ι] where
-  b : M5 F →ₗ[F] (ι → F)
-  c : M5 F →ₗ[F] (ι → F)
-  D : M5 F →ₗ[F] Matrix ι ι F
-  h0 : ∀ X, b X ⬝ᵥ c X = 0
-  h1 : ∀ X, b X ⬝ᵥ (D X *ᵥ c X) = 0
-  h2 : ∀ X, b X ⬝ᵥ ((D X) ^ 2 *ᵥ c X) = 0
-  h3 : ∀ X, b X ⬝ᵥ ((D X) ^ 3 *ᵥ c X) = X.permanent
+/-- The Schur data attached to a regular determinantal representation of `permₙ`. -/
+structure SchurData (n : ℕ) (F : Type*) [Field F] (ι : Type) [Fintype ι] [DecidableEq ι] where
+  b : Mn n F →ₗ[F] (ι → F)
+  c : Mn n F →ₗ[F] (ι → F)
+  D : Mn n F →ₗ[F] Matrix ι ι F
+  hlow : ∀ k, k + 2 < n → ∀ X, b X ⬝ᵥ ((D X) ^ k *ᵥ c X) = 0
+  htop : ∀ X, b X ⬝ᵥ ((D X) ^ (n - 2) *ᵥ c X) = X.permanent
 
 /-- Rank normal form of a corank-one matrix. -/
 theorem exists_normal_form {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F) (h : A₀.rank + 1 = m) :
@@ -87,15 +85,13 @@ theorem eval_det' {ι : Type*} [Fintype ι] [DecidableEq ι] (t : F) (M : Matrix
   have := RingHom.map_det (evalRingHom t) M
   simpa using this
 
-/-- Coefficient comparison in the Schur complement expansion. -/
+/-- Coefficient comparison in the Schur complement expansion (degree `N + 1`). -/
 theorem schur_core {o ι : Type*} [Fintype o] [DecidableEq o] [Unique o] [Fintype ι]
-    [DecidableEq ι] [Infinite F]
+    [DecidableEq ι] [Infinite F] (N : ℕ)
     (A : Matrix o o F) (B : Matrix o ι F) (Cc : Matrix ι o F) (D : Matrix ι ι F) (π : F)
-    (h : ∀ t : F, (fromBlocks (t • A) (-(t • B)) (t • Cc) (1 - t • D)).det = t ^ 5 * π) :
-    (B * Cc : Matrix o o F) default default = 0 ∧
-    (B * D * Cc : Matrix o o F) default default = 0 ∧
-    (B * D ^ 2 * Cc : Matrix o o F) default default = 0 ∧
-    (B * D ^ 3 * Cc : Matrix o o F) default default = π := by
+    (h : ∀ t : F, (fromBlocks (t • A) (-(t • B)) (t • Cc) (1 - t • D)).det = t ^ (N + 1) * π) :
+    (∀ k, k + 1 < N → (B * D ^ k * Cc : Matrix o o F) default default = 0) ∧
+    (1 ≤ N → (B * D ^ (N - 1) * Cc : Matrix o o F) default default = π) := by
   set Ax : Matrix o o F[X] := A.map C with hAx
   set Bx : Matrix o ι F[X] := B.map C with hBx
   set Cx : Matrix ι o F[X] := Cc.map C with hCx
@@ -106,13 +102,13 @@ theorem schur_core {o ι : Type*} [Fintype o] [DecidableEq o] [Unique o] [Fintyp
   have hMxmap : ∀ t : F, Mx.map (eval t) = 1 - t • D := by
     intro t
     ext i j
-    by_cases hij : i = j <;> simp [hMx, hDx, Matrix.one_apply, hij] <;> ring
-  have h1 : blockX.det = X ^ 5 * C π := by
+    by_cases hij : i = j <;> simp [hMx, hDx, hij] <;> ring
+  have h1 : blockX.det = X ^ (N + 1) * C π := by
     apply Polynomial.funext
     intro t
     have hmap : blockX.map (eval t) = fromBlocks (t • A) (-(t • B)) (t • Cc) (1 - t • D) := by
       rw [hblockX, fromBlocks_map, hMxmap]
-      congr 1 <;> (ext i j; simp [hAx, hBx, hCx] <;> ring)
+      congr 1 <;> (ext i j; simp [hAx, hBx, hCx]; ring)
     rw [eval_det', hmap, h t, eval_mul, eval_pow, eval_X, eval_C]
   set Pp : F[X] := Mx.det with hPp
   have hP0 : Pp.eval 0 = 1 := by
@@ -135,47 +131,37 @@ theorem schur_core {o ι : Type*} [Fintype o] [DecidableEq o] [Unique o] [Fintyp
     conv_lhs => rw [e1]
     rw [add_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_assoc,
       ← pow_succ']
-  have f1 : Aj * Dx = Pp • Dx + (X : F[X]) • (Aj * Dx ^ 2) := by simpa using ek 1
-  have f2 : Aj * Dx ^ 2 = Pp • Dx ^ 2 + (X : F[X]) • (Aj * Dx ^ 3) := by simpa using ek 2
-  have f3 : Aj * Dx ^ 3 = Pp • Dx ^ 3 + (X : F[X]) • (Aj * Dx ^ 4) := by simpa using ek 3
-  have hAjx : Aj = Pp • (1 : Matrix ι ι F[X]) + (X : F[X]) • (Pp • Dx + (X : F[X]) •
-      (Pp • Dx ^ 2 + (X : F[X]) • (Pp • Dx ^ 3 + (X : F[X]) • (Aj * Dx ^ 4)))) := by
-    calc Aj = Pp • (1 : Matrix ι ι F[X]) + (X : F[X]) • (Aj * Dx) := e1
-      _ = _ := by rw [f1, f2, f3]
+  have hAjx : ∀ M : ℕ, Aj = Pp • (∑ k ∈ Finset.range M, (X : F[X]) ^ k • Dx ^ k)
+      + (X : F[X]) ^ M • (Aj * Dx ^ M) := by
+    intro M
+    induction M with
+    | zero => simp
+    | succ M ih =>
+      conv_lhs => rw [ih]
+      rw [ek M, Finset.sum_range_succ]
+      module
   -- scalars
   set a : F := A default default with ha
-  set s0 : F := (B * Cc : Matrix o o F) default default with hs0
-  set s1 : F := (B * D * Cc : Matrix o o F) default default with hs1
-  set s2 : F := (B * D ^ 2 * Cc : Matrix o o F) default default with hs2
-  set s3 : F := (B * D ^ 3 * Cc : Matrix o o F) default default with hs3
-  set U : F[X] := (Bx * (Aj * Dx ^ 4) * Cx : Matrix o o F[X]) default default with hU
-  have hT0 : (Bx * Cx) default default = C s0 := by
-    rw [hBx, hCx, ← Matrix.map_mul]; rfl
+  let s : ℕ → F := fun k => (B * D ^ k * Cc : Matrix o o F) default default
+  set U : F[X] := (Bx * (Aj * Dx ^ N) * Cx : Matrix o o F[X]) default default with hU
   have hDpow : ∀ k : ℕ, Dx ^ k = (D ^ k).map C := by
     intro k
     have := (map_pow (C : F →+* F[X]).mapMatrix D k)
     simpa [RingHom.mapMatrix_apply] using this.symm
-  have hT : ∀ k : ℕ, (Bx * Dx ^ k * Cx : Matrix o o F[X]) default default
-      = C ((B * D ^ k * Cc : Matrix o o F) default default) := by
+  have hT : ∀ k : ℕ, (Bx * Dx ^ k * Cx : Matrix o o F[X]) default default = C (s k) := by
     intro k
     rw [hBx, hCx, hDpow, ← Matrix.map_mul, ← Matrix.map_mul]; rfl
-  have hT1 : (Bx * Dx * Cx) default default = C s1 := by
-    have := hT 1; simpa using this
-  have hBAC : (Bx * Aj * Cx) default default
-      = Pp * (C s0 + X * C s1 + X ^ 2 * C s2 + X ^ 3 * C s3) + X ^ 4 * U := by
-    have hexp : Bx * Aj * Cx = Pp • (Bx * Cx) + (X : F[X]) • (Pp • (Bx * Dx * Cx) +
-        (X : F[X]) • (Pp • (Bx * Dx ^ 2 * Cx) + (X : F[X]) • (Pp • (Bx * Dx ^ 3 * Cx)
-          + (X : F[X]) • (Bx * (Aj * Dx ^ 4) * Cx)))) := by
-      conv_lhs => rw [hAjx]
+  set S2 : F[X] := ∑ k ∈ Finset.range N, X ^ k * C (s k) with hS2
+  have hBAC : (Bx * Aj * Cx) default default = Pp * S2 + X ^ N * U := by
+    have hexp : Bx * Aj * Cx = Pp • (∑ k ∈ Finset.range N, (X : F[X]) ^ k • (Bx * Dx ^ k * Cx))
+        + (X : F[X]) ^ N • (Bx * (Aj * Dx ^ N) * Cx) := by
+      conv_lhs => rw [hAjx N]
       simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_one]
+        Matrix.mul_sum, Matrix.sum_mul]
     rw [hexp]
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hT0, hT1, hT 2, hT 3, ← hU,
-      ← hs2, ← hs3]
-    ring
-  have heq : X ^ 5 * C π
-      = Pp * (X * C a) + X ^ 2 * (Pp * (C s0 + X * C s1 + X ^ 2 * C s2 + X ^ 3 * C s3)
-        + X ^ 4 * U) := by
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, hT, ← hU,
+      hS2]
+  have heq : X ^ (N + 1) * C π = Pp * (X * C a) + X ^ 2 * (Pp * S2 + X ^ N * U) := by
     rw [← h1, h2, det_unique]
     have hneg : (-((X : F[X]) • Bx)) * Aj * ((X : F[X]) • Cx)
         = -((X : F[X]) ^ 2 • (Bx * Aj * Cx)) := by
@@ -188,30 +174,41 @@ theorem schur_core {o ι : Type*} [Fintype o] [DecidableEq o] [Unique o] [Fintyp
   -- divisibility argument
   obtain ⟨q, hq⟩ : (X : F[X]) ∣ Pp - C (Pp.coeff 0) := Polynomial.X_dvd_sub_C
   rw [Polynomial.coeff_zero_eq_eval_zero, hP0] at hq
-  set r : F[X] := C a + C s0 * X + C s1 * X ^ 2 + C s2 * X ^ 3 + C (s3 - π) * X ^ 4 with hr
-  have hmul : Pp * r = X ^ 5 * (-(C π * q) - U) := by
-    apply mul_left_cancel₀ (Polynomial.X_ne_zero (R := F))
-    have hq' : Pp = 1 + X * q := by
-      have : Pp - C 1 = X * q := hq
-      rw [C_1] at this
-      linear_combination this
-    rw [hr, C_sub]
-    linear_combination (-1 : F[X]) * heq - (X ^ 5 * C π) * hq'
-  have hcop : IsCoprime ((X : F[X]) ^ 5) Pp := by
-    apply IsCoprime.pow_left
-    refine ⟨-q, 1, ?_⟩
+  have hq' : Pp = 1 + X * q := by
     have : Pp - C 1 = X * q := hq
     rw [C_1] at this
     linear_combination this
-  have hdvd : (X : F[X]) ^ 5 ∣ r :=
+  set S1 : F[X] := ∑ k ∈ Finset.range N, C (s k) * X ^ (k + 1) with hS1
+  have hS : S1 = X * S2 := by
+    rw [hS1, hS2, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    ring
+  set r : F[X] := C a + S1 - C π * X ^ N with hr
+  have hmul : Pp * r = X ^ (N + 1) * (-(C π * q) - U) := by
+    apply mul_left_cancel₀ (Polynomial.X_ne_zero (R := F))
+    rw [hr, hS]
+    linear_combination (-1 : F[X]) * heq - (X ^ (N + 1) * C π) * hq'
+  have hcop : IsCoprime ((X : F[X]) ^ (N + 1)) Pp := by
+    apply IsCoprime.pow_left
+    refine ⟨-q, 1, ?_⟩
+    linear_combination hq'
+  have hdvd : (X : F[X]) ^ (N + 1) ∣ r :=
     hcop.dvd_of_dvd_mul_left ⟨_, hmul⟩
   rw [Polynomial.X_pow_dvd_iff] at hdvd
-  have c1 := hdvd 1 (by norm_num)
-  have c2 := hdvd 2 (by norm_num)
-  have c3 := hdvd 3 (by norm_num)
-  have c4 := hdvd 4 (by norm_num)
-  simp [hr, coeff_X, coeff_C, coeff_X_pow, coeff_C_mul, sub_mul] at c1 c2 c3 c4
-  exact ⟨c1, c2, c3, sub_eq_zero.mp c4⟩
+  have hcoeff : ∀ j, j < N → r.coeff (j + 1) = s j - (if j + 1 = N then π else 0) := by
+    intro j hj
+    simp only [hr, hS1, coeff_sub, coeff_add, coeff_C, finsetSum_coeff, coeff_C_mul,
+      coeff_X_pow, Nat.add_one_ne_zero, ↓reduceIte, zero_add, add_left_inj, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq, Finset.mem_range, hj]
+  constructor
+  · intro k hk
+    have := hdvd (k + 1) (by omega)
+    rw [hcoeff k (by omega), if_neg (by omega), sub_zero] at this
+    exact this
+  · intro hN
+    have := hdvd (N - 1 + 1) (by omega)
+    rw [hcoeff (N - 1) (by omega), if_pos (by omega)] at this
+    exact sub_eq_zero.mp this
 
 theorem mul_mul_apply_eq {o ι : Type*} [Fintype ι] (B : Matrix o ι F) (M : Matrix ι ι F)
     (Cc : Matrix ι o F) (u u' : o) :
@@ -219,34 +216,34 @@ theorem mul_mul_apply_eq {o ι : Type*} [Fintype ι] (B : Matrix o ι F) (M : Ma
   rw [Matrix.mul_assoc]; rfl
 
 /-- **Lemma 2 (Schur normal form).** -/
-theorem schur_normal_form [Infinite F] {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F)
-    (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
-    (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+theorem schur_normal_form [Infinite F] {n : ℕ} (hn : 2 ≤ n) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : Mn n F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : Mn n F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
     ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι),
-      Fintype.card ι + 1 = m ∧ Nonempty (SchurData F ι) := by
+      Fintype.card ι + 1 = m ∧ Nonempty (SchurData n F ι) := by
   classical
+  obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
   obtain ⟨P, Q, i₀, hP, hQ, hPQ⟩ := exists_normal_form A₀ hreg
   set κ := P.det * Q.det with hκ
   have hκne : κ ≠ 0 := mul_ne_zero hP hQ
   let ι := {i : Fin m // ¬i = i₀}
   let o := {i : Fin m // i = i₀}
   let e : o ⊕ ι ≃ Fin m := Equiv.sumCompl (fun i : Fin m => i = i₀)
-  let Nf : M5 F → Matrix (Fin m) (Fin m) F := fun X => P * A₁ X * Q
+  let Nf : Mn (N + 1) F → Matrix (Fin m) (Fin m) F := fun X => P * A₁ X * Q
   have hNadd : ∀ X Y, Nf (X + Y) = Nf X + Nf Y := by
     intro X Y; simp [Nf, mul_add, add_mul]
   have hNsmul : ∀ (s : F) X, Nf (s • X) = s • Nf X := by
     intro s X; simp [Nf]
-  let Am : M5 F → Matrix o o F := fun X => Matrix.of fun i j => Nf X i.1 j.1
-  let Bm : M5 F → Matrix o ι F := fun X => Matrix.of fun i j => -Nf X i.1 j.1
-  let Cm : M5 F → Matrix ι o F := fun X => Matrix.of fun i j => Nf X i.1 j.1
-  let Dm : M5 F → Matrix ι ι F := fun X => Matrix.of fun i j => -Nf X i.1 j.1
-  have hcore : ∀ X : M5 F,
-      (Bm X * Cm X : Matrix o o F) default default = 0 ∧
-      (Bm X * Dm X * Cm X : Matrix o o F) default default = 0 ∧
-      (Bm X * Dm X ^ 2 * Cm X : Matrix o o F) default default = 0 ∧
-      (Bm X * Dm X ^ 3 * Cm X : Matrix o o F) default default = κ * X.permanent := by
+  let Am : Mn (N + 1) F → Matrix o o F := fun X => Matrix.of fun i j => Nf X i.1 j.1
+  let Bm : Mn (N + 1) F → Matrix o ι F := fun X => Matrix.of fun i j => -Nf X i.1 j.1
+  let Cm : Mn (N + 1) F → Matrix ι o F := fun X => Matrix.of fun i j => Nf X i.1 j.1
+  let Dm : Mn (N + 1) F → Matrix ι ι F := fun X => Matrix.of fun i j => -Nf X i.1 j.1
+  have hcore : ∀ X : Mn (N + 1) F,
+      (∀ k, k + 1 < N → (Bm X * Dm X ^ k * Cm X : Matrix o o F) default default = 0) ∧
+      (1 ≤ N → (Bm X * Dm X ^ (N - 1) * Cm X : Matrix o o F) default default
+        = κ * X.permanent) := by
     intro X
-    apply schur_core (Am X) (Bm X) (Cm X) (Dm X) (κ * X.permanent)
+    apply schur_core N (Am X) (Bm X) (Cm X) (Dm X) (κ * X.permanent)
     intro t
     have hsub : (diagonal (fun i => if i = i₀ then (0 : F) else 1) + t • Nf X).submatrix e e
         = fromBlocks (t • Am X) (-(t • Bm X)) (t • Cm X) (1 - t • Dm X) := by
@@ -255,17 +252,17 @@ theorem schur_normal_form [Infinite F] {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) 
       ext (i | i) (j | j)
       · have hi : (i : Fin m) = i₀ := i.2
         have hj : (j : Fin m) = i₀ := j.2
-        simp [he1, he2, Am, Matrix.diagonal_apply, hi, hj]
+        simp [he1, Am, hi, hj]
       · have hij : (i : Fin m) ≠ j := fun h => j.2 (h ▸ i.2)
-        simp [he1, he2, Bm, Matrix.diagonal_apply, hij]
+        simp [he1, he2, Bm, hij]
       · have hij : (i : Fin m) ≠ j := fun h => i.2 (h ▸ j.2)
-        simp [he1, he2, Cm, Matrix.diagonal_apply, hij]
+        simp [he1, he2, Cm, hij]
       · by_cases h : i = j
         · subst h
           have hi : ¬(i : Fin m) = i₀ := i.2
-          simp [he1, he2, Dm, Matrix.diagonal_apply, hi]
+          simp [he2, Dm, hi]
         · have hij : (i : Fin m) ≠ j := fun h' => h (Subtype.ext h')
-          simp [he1, he2, Dm, Matrix.diagonal_apply, Matrix.one_apply, hij, h]
+          simp [he2, Dm, hij, h]
     have hfull : diagonal (fun i => if i = i₀ then (0 : F) else 1) + t • Nf X
         = P * (A₀ + A₁ (t • X)) * Q := by
       rw [map_smul, ← hPQ]
@@ -280,15 +277,15 @@ theorem schur_normal_form [Infinite F] {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) 
     have := i₀.isLt
     show Fintype.card {i : Fin m // ¬i = i₀} + 1 = m
     omega
-  let b : M5 F →ₗ[F] (ι → F) :=
+  let b : Mn (N + 1) F →ₗ[F] (ι → F) :=
     { toFun := fun X j => κ⁻¹ * -Nf X i₀ j.1
       map_add' := fun X Y => by funext j; simp [hNadd]; ring
       map_smul' := fun s X => by funext j; simp [hNsmul]; ring }
-  let c : M5 F →ₗ[F] (ι → F) :=
+  let c : Mn (N + 1) F →ₗ[F] (ι → F) :=
     { toFun := fun X i => Nf X i.1 i₀
       map_add' := fun X Y => by funext j; simp [hNadd]
       map_smul' := fun s X => by funext j; simp [hNsmul] }
-  let D : M5 F →ₗ[F] Matrix ι ι F :=
+  let D : Mn (N + 1) F →ₗ[F] Matrix ι ι F :=
     { toFun := fun X => Dm X
       map_add' := fun X Y => by ext i j; simp [Dm, hNadd]; ring
       map_smul' := fun s X => by ext i j; simp [Dm, hNsmul] }
@@ -296,28 +293,17 @@ theorem schur_normal_form [Infinite F] {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) 
     intro X; funext j; simp [b, Bm, hd]
   have hc : ∀ X, c X = fun j => Cm X j default := by
     intro X; funext j; simp [c, Cm, hd]
+  have hbc : ∀ X k, b X ⬝ᵥ ((D X) ^ k *ᵥ c X)
+      = κ⁻¹ * (Bm X * Dm X ^ k * Cm X : Matrix o o F) default default := by
+    intro X k
+    rw [hb, hc, smul_dotProduct, mul_mul_apply_eq]
+    rfl
   refine ⟨ι, inferInstance, inferInstance, hcardι, ⟨{
-    b := b, c := c, D := D, h0 := ?_, h1 := ?_, h2 := ?_, h3 := ?_ }⟩⟩
+    b := b, c := c, D := D, hlow := ?_, htop := ?_ }⟩⟩
+  · intro k hk X
+    rw [hbc, (hcore X).1 k (by omega), mul_zero]
   · intro X
-    obtain ⟨c0, -, -, -⟩ := hcore X
-    rw [hb, hc, smul_dotProduct]
-    have : (Bm X * Cm X : Matrix o o F) default default
-        = Bm X default ⬝ᵥ fun j => Cm X j default := rfl
-    rw [← this, c0, smul_zero]
-  · intro X
-    obtain ⟨-, c1, -, -⟩ := hcore X
-    rw [hb, hc, smul_dotProduct]
-    show κ⁻¹ • (Bm X default ⬝ᵥ (Dm X *ᵥ fun j => Cm X j default)) = 0
-    rw [← mul_mul_apply_eq, c1, smul_zero]
-  · intro X
-    obtain ⟨-, -, c2, -⟩ := hcore X
-    rw [hb, hc, smul_dotProduct]
-    show κ⁻¹ • (Bm X default ⬝ᵥ (Dm X ^ 2 *ᵥ fun j => Cm X j default)) = 0
-    rw [← mul_mul_apply_eq, c2, smul_zero]
-  · intro X
-    obtain ⟨-, -, -, c3⟩ := hcore X
-    rw [hb, hc, smul_dotProduct]
-    show κ⁻¹ • (Bm X default ⬝ᵥ (Dm X ^ 3 *ᵥ fun j => Cm X j default)) = X.permanent
-    rw [← mul_mul_apply_eq, c3, smul_eq_mul, inv_mul_cancel_left₀ hκne]
+    rw [hbc, show N + 1 - 2 = N - 1 by omega, (hcore X).2 (by omega),
+      inv_mul_cancel_left₀ hκne]
 
-end Perm5
+end PermN

@@ -14,6 +14,7 @@ LEAN4LEAN_REV=d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436
 LEAN4EXPORT_REV=26cd00e9c7aee06dffe313226ada0edafb58a717
 NANODA_REV=7aa17cf6d5aca6a298db935f5a317076db2d1e25
 mkdir -p "$TOOLS"
+MODULES="PermN.Basic PermN.Cubic PermN.Torus PermN.Schur PermN.Krylov PermN.Hyperbolic PermN.Matching Perm5.Combinatorics Perm5.Witness Perm5.Main Perm6.Combinatorics Perm6.Witness Perm6.Main"
 
 fetch() { # name url rev
   if [ ! -d "$TOOLS/$1/.git" ]; then git clone -q "$2" "$TOOLS/$1"; fi
@@ -25,16 +26,16 @@ echo "== [1/4] Lean kernel: lake build"
 cd "$ROOT" && lake build
 
 echo "== [2/4] leanchecker"
-for m in Basic Schur Krylov Torus Combinatorics Witness Main; do
-  lake env leanchecker "Perm5.$m"   # sequential: each replay needs ~6 GB of RAM
+for m in $MODULES; do
+  lake env leanchecker "$m"   # sequential: each replay needs ~6 GB of RAM
 done
 
 echo "== [3/4] lean4lean"
 fetch lean4lean https://github.com/digama0/lean4lean "$LEAN4LEAN_REV"
 cp "$ROOT/lean-toolchain" "$TOOLS/lean4lean/lean-toolchain"
 (cd "$TOOLS/lean4lean" && lake build lean4lean)
-for m in Basic Schur Krylov Torus Combinatorics Witness Main; do
-  lake env "$TOOLS/lean4lean/.lake/build/bin/lean4lean" "Perm5.$m"
+for m in $MODULES; do
+  lake env "$TOOLS/lean4lean/.lake/build/bin/lean4lean" "$m"
 done
 
 echo "== [4/4] nanoda (full dependency closure)"
@@ -43,9 +44,10 @@ cp "$ROOT/lean-toolchain" "$TOOLS/lean4export/lean-toolchain"
 (cd "$TOOLS/lean4export" && lake build)
 fetch nanoda_lib https://github.com/ammkrn/nanoda_lib "$NANODA_REV"
 (cd "$TOOLS/nanoda_lib" && cargo build --release -q)
-lake env "$TOOLS/lean4export/.lake/build/bin/lean4export" Perm5 -- \
-  Perm5.rdc_perm5_ge_17 "Perm5.rdc_perm5_ge_17'" Perm5.rdc_perm5_ge_17_scaled \
-  Perm5.rdc_perm5_complex > "$TOOLS/perm5.ndjson"
+lake env "$TOOLS/lean4export/.lake/build/bin/lean4export" Perm5 Perm6 -- \
+  Perm5.rdc_perm5_ge_18 "Perm5.rdc_perm5_ge_18'" Perm5.rdc_perm5_ge_18_scaled \
+  Perm5.rdc_perm5_complex Perm6.rdc_perm6_ge_21 "Perm6.rdc_perm6_ge_21'" \
+  Perm6.rdc_perm6_ge_21_scaled Perm6.rdc_perm6_complex > "$TOOLS/perm5.ndjson"
 cat > "$TOOLS/nanoda.json" <<JSON
 {
   "export_file_path": "$TOOLS/perm5.ndjson",
@@ -56,7 +58,7 @@ cat > "$TOOLS/nanoda.json" <<JSON
   "unpermitted_axiom_hard_error": true,
   "nat_extension": true,
   "string_extension": true,
-  "pp_declars": ["Perm5.rdc_perm5_ge_17"],
+  "pp_declars": ["Perm5.rdc_perm5_ge_18", "Perm6.rdc_perm6_ge_21"],
   "pp_to_stdout": true,
   "print_success_message": true
 }

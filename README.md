@@ -1,31 +1,38 @@
-# perm5 — a Lean 4 proof that rdc(perm₅) ≥ 17
+# perm5 — Lean 4 proofs that rdc(perm₅) ≥ 18 and rdc(perm₆) ≥ 21
 
-A complete, machine-checked proof (Lean 4 + Mathlib, no `sorry`, no extra axioms) of:
+Complete, machine-checked proofs (Lean 4 + Mathlib, no `sorry`, no extra axioms) of:
 
-> **Theorem.** Let `F` be an infinite field with `2 ≠ 0`. If `A₀ ∈ Mₘ(F)` and a linear map
-> `A₁ : M₅(F) → Mₘ(F)` satisfy `det (A₀ + A₁ X) = perm₅ X` for all `X`, and
-> `rank A₀ = m − 1` (a *regular* determinantal representation), then `m ≥ 17`.
+> **Theorem.** Let `F` be an infinite field with `2 ≠ 0`, and let `n ∈ {5, 6}`.
+> If `A₀ ∈ Mₘ(F)` and a linear map `A₁ : Mₙ(F) → Mₘ(F)` satisfy `det (A₀ + A₁ X) = permₙ X`
+> for all `X`, and `rank A₀ = m − 1` (a *regular* determinantal representation), then
+> `m ≥ 18` for `n = 5` and `m ≥ 21` for `n = 6`.
 
 ```lean
-theorem Perm5.rdc_perm5_ge_17 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem Perm5.rdc_perm5_ge_18 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
-    17 ≤ m
+    18 ≤ m
+
+theorem Perm6.rdc_perm6_ge_21 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    21 ≤ m
 ```
 
-`perm₅` is Mathlib's `Matrix.permanent`. Variants `rdc_perm5_ge_17_scaled`
-(`det = c · perm₅` for any `c ≠ 0`), `rdc_perm5_ge_17'` (linear part given by 25
-coefficient matrices) and `rdc_perm5_complex` (`F = ℂ`) are in `Perm5/Main.lean`.
+`permₙ` is Mathlib's `Matrix.permanent`. Each theorem has the variants `_scaled`
+(`det = c · permₙ` for any `c ≠ 0`), `'` (linear part given by coefficient matrices) and
+`_complex` (`F = ℂ`).
 
 ## Scope — what is and is not proved
 
-* **Proved:** the bound for *regular* representations (`rank A₀ = m − 1`), i.e.
-  `rdc_F(perm₅) ≥ 17`.
+* **Proved:** the bounds for *regular* representations (`rank A₀ = m − 1`).
 * **Not formalised:** the reduction from arbitrary to regular representations over `ℂ`
-  ("Lemma 1": `codim Sing(perm₅) ≥ 5`, von zur Gathen 1987). That step needs dimension theory
-  of determinantal varieties and is *not* part of this repository. So the unconditional
-  statement `dc_ℂ(perm₅) ≥ 17` is **not** machine-checked here; only its regular version is.
+  (it needs `codim Sing(permₙ) ≥ 5`, von zur Gathen 1987, and dimension theory of
+  determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 18` and
+  `dc_ℂ(perm₆) ≥ 21` are **not** machine-checked here; only their regular versions are.
 * The hypothesis `2 ≠ 0` is necessary (in characteristic 2, `perm = det`).
+* The note in `paper/` describes the earlier bound `17` for `n = 5` (still available as
+  `Perm5.rdc_perm5_ge_17`). It does not yet cover the bounds above.
 
 ## Verifying
 
@@ -33,39 +40,38 @@ coefficient matrices) and `rdc_perm5_complex` (`F = ℂ`) are in `Perm5/Main.lea
 lake exe cache get      # fetch the Mathlib build cache
 lake build              # checks everything with the Lean kernel
 ./scripts/audit.sh      # no sorry / extra axioms: only propext, Classical.choice, Quot.sound
-lake env leanchecker Perm5.Main   # replay a module's declarations (repeat per module)
+./scripts/kernels.sh    # leanchecker, lean4lean and nanoda in addition (needs cargo)
 ```
 
-`./scripts/kernels.sh` additionally re-checks the proof with two independent kernel
-implementations: [lean4lean](https://github.com/digama0/lean4lean) (all project declarations)
-and [nanoda](https://github.com/ammkrn/nanoda_lib) (Rust; the main theorems with their *entire*
-dependency closure, about 56,000 declarations including the Mathlib part, permitting only the
-three standard axioms).
-
-The same steps run in CI (`.github/workflows/lean.yml`). All explicit computations are done by
-kernel `decide` (no `native_decide`).
+`./scripts/kernels.sh` re-checks the proof with independent kernel implementations:
+[lean4lean](https://github.com/digama0/lean4lean) (all project declarations) and
+[nanoda](https://github.com/ammkrn/nanoda_lib) (Rust; the main theorems with their *entire*
+dependency closure, about 57,000 declarations including the Mathlib part, permitting only the
+three standard axioms). The same steps run in CI (`.github/workflows/lean.yml`). All explicit
+computations are done by kernel `decide` (no `native_decide`).
 
 ## Structure
 
 | File | Content |
 |---|---|
-| `Perm5/Basic.lean` | finite differences `Δ`, torus weights `w(i,j) = i + 5j`, polynomial functions, row/column symmetry, a kernel-friendly recursive permanent over `ℤ` |
-| `Perm5/Schur.lean` | Lemma 2: Schur normal form `b c = b D c = b D² c = 0`, `b D³ c = perm₅` (via `F[X]` and the adjugate; no power series) |
-| `Perm5/Krylov.lean` | Lemma 3 (isotropic subspace / Krylov inequality) and Lemma 4 (the six-term Lagrangian cubic lemma) |
-| `Perm5/Torus.lean` | Lemma 5: elementary torus degeneration to the set of leading cells |
-| `Perm5/Combinatorics.lean` | Lemma 6, combinatorics: König-type statements on the 5×5 grid from Hall's theorem |
-| `Perm5/Witness.lean` | Lemma 6, witnesses: kernel-computed Hessian minors over `ℤ`, transported to any field and position |
-| `Perm5/Main.lean` | assembly and the main theorem |
+| `PermN/Basic.lean` | `n × n` matrices: finite differences `Δ`, torus weights `w(i,j) = i + n j`, polynomial functions, symmetry, a kernel-friendly recursive permanent over `ℤ` |
+| `PermN/Cubic.lean` | the cubic coefficient `c3 z y = [λ³] perm (z + λ y)`; the `3 × 3` permanent does not vanish on a hyperplane |
+| `PermN/Schur.lean` | Schur normal form: `b Dᵏ c = 0` for `k < n − 2`, `b Dⁿ⁻² c = permₙ` |
+| `PermN/Krylov.lean` | isotropic subspaces, Krylov inequalities for degree 5 and 6, pointwise cubic identities |
+| `PermN/Hyperbolic.lean` | codimension-one case: hyperbolic pair in `U^⊥/U` and the resulting bilinear form |
+| `PermN/Torus.lean` | torus degeneration to the leading cells, for polynomial functions and for a hyperplane condition |
+| `PermN/Matching.lean` | Hall/König-type statements on the grid, pattern embeddings, transport of witnesses |
+| `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
+| `Perm6/*.lean` | the same for `n = 6` |
 
-## Differences from the informal manuscript
+## Proof outline
 
-The formal proof follows the manuscript's strategy, with these simplifications:
+From the normal form, `K = ker b ∩ ker c` and `d = dim K`. Let `h = m − 1`.
 
-* Gradient, Hessian and third derivatives of `perm₅` are expressed as iterated finite
-  differences (exact, because the permanent is affine in each entry); no derivatives needed.
-* Only `|pivots| ≥ dim K` is used (no reduced row echelon form, no linear independence).
-* For 14 or 15 pivots the witness is the 0/1 indicator of three lines minus one cell, with a
-  `6×6` Hessian minor `diag(B, B)`, `B = 4(J − I)`, `det B = 2⁷`; rank 6 already suffices
-  (`25 − 15 + 6 = 16`). The manuscript's rank-10 witness is not needed.
-* Hessian ranks are certified by a single nonvanishing minor, so no "rank ≤ r iff all minors
-  vanish" statement is required.
+* Isotropy gives `h ≥ n² − d`; a nonsingular `k × k` Hessian minor at a point of `K` gives
+  `h ≥ 25 − d + k` (`n = 5`) and `2h ≥ 2(36 − d) + 3k` (`n = 6`).
+* If `h ≤ n² − d + 1`, there is a bilinear form `lam` on `K × Mₙ` such that `c3 z ·` vanishes
+  on the kernel of `lam z ·`. The torus degeneration moves this to a matching of size `n − 3`
+  among the leading cells, where `c3` is a `3 × 3` permanent. This is a contradiction.
+* The remaining cases have many leading cells. König-type statements give a pattern, and a
+  kernel-computed 0/1 witness gives a Hessian minor that is too large.

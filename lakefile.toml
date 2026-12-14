@@ -1,6 +1,6 @@
 name = "perm5"
-version = "0.1.0"
-defaultTargets = ["Perm5"]
+version = "0.2.0"
+defaultTargets = ["PermN", "Perm5", "Perm6"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,4 +11,10 @@ scope = "leanprover-community"
 rev = "v4.36.0"
 
 [[lean_lib]]
+name = "PermN"
+
+[[lean_lib]]
 name = "Perm5"
+
+[[lean_lib]]
+name = "Perm6"
