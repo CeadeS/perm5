@@ -1,11 +1,11 @@
-# perm5 — Lean 4 proofs that rdc(perm₅) ≥ 20 and rdc(perm₆) ≥ 23
+# perm5 — Lean 4 proofs that rdc(perm₅) ≥ 20, rdc(perm₆) ≥ 23 and rdc(perm₇) ≥ 26
 
 Complete, machine-checked proofs (Lean 4 + Mathlib, no `sorry`, no extra axioms) of:
 
-> **Theorem.** Let `F` be an infinite field with `2 ≠ 0`, and let `n ∈ {5, 6}`.
+> **Theorem.** Let `F` be an infinite field with `2 ≠ 0`, and let `n ∈ {5, 6, 7}`.
 > If `A₀ ∈ Mₘ(F)` and a linear map `A₁ : Mₙ(F) → Mₘ(F)` satisfy `det (A₀ + A₁ X) = permₙ X`
 > for all `X`, and `rank A₀ = m − 1` (a *regular* determinantal representation), then
-> `m ≥ 20` for `n = 5` and `m ≥ 23` for `n = 6`.
+> `m ≥ 20` for `n = 5`, `m ≥ 23` for `n = 6` and `m ≥ 26` for `n = 7`.
 
 ```lean
 theorem Perm5.rdc_perm5_ge_20 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
@@ -29,11 +29,12 @@ theorem Perm6.rdc_perm6_ge_23 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : �
 * **Proved:** the bounds for *regular* representations (`rank A₀ = m − 1`).
 * **Not formalised:** the reduction from arbitrary to regular representations over `ℂ`
   (it needs `codim Sing(permₙ) ≥ 5`, von zur Gathen 1987, and dimension theory of
-  determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 20` and
-  `dc_ℂ(perm₆) ≥ 23` are **not** machine-checked here; only their regular versions are.
+  determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 20`,
+  `dc_ℂ(perm₆) ≥ 23` and `dc_ℂ(perm₇) ≥ 26` are **not** machine-checked here; only their regular versions are.
 * The hypothesis `2 ≠ 0` is necessary (in characteristic 2, `perm = det`).
 * Over subfields of `ℝ`, Yabe's bound `dc_ℝ(permₙ) ≥ (n−1)² + 1` (arXiv:1504.00151) gives
-  `17` for `n = 5` and `26` for `n = 6`; there the `n = 6` result above is not new.
+  `17` for `n = 5`, `26` for `n = 6` and `37` for `n = 7`; there only the `n = 5` result above
+  is new. For `n = 7` the bound of Mignon and Ressayre is `25`.
 * The note in `paper/` gives the mathematical proofs of the earlier bounds `18` and `21`.
   It does not yet cover the bounds above.
 
@@ -68,14 +69,16 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/Codim.lean` | general codimension case: a subspace of codimension `≤ h + d − n²` in the kernel of the Hessian on which `c3` vanishes, and its torus degeneration |
 | `PermN/NoVanish.lean` | cubic forms that do not vanish on large subspaces: `perm₃` (codim 2), the sum of the `3 × 3` subpermanents of a `3 × 4` matrix (codim 3), `x₀x₁x₂ + x₃x₄x₅ + x₆x₇x₈` (codim 1) |
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
+| `PermN/General.lean` | degree-independent line expansion, gradient/Hessian/cubic identification, pointwise cubic identity; Krylov inequality for degree 7 |
 | `Perm6/*.lean` | the same for `n = 6` |
+| `Perm7/*.lean` | the same for `n = 7` |
 
 ## Proof outline
 
 From the normal form, `K = ker b ∩ ker c` and `d = dim K`. Let `h = m − 1` and `c = h + d − n²`.
 
 * Isotropy gives `c ≥ 0`; a nonsingular `k × k` Hessian minor at a point of `K` gives
-  `h ≥ 25 − d + k` (`n = 5`) and `2h ≥ 2(36 − d) + 3k` (`n = 6`).
+  `h ≥ 25 − d + k` (`n = 5`), `2h ≥ 2(36 − d) + 3k` (`n = 6`) and `h ≥ 49 − d + 2k` (`n = 7`).
 * For each `z ∈ K` there is a subspace of codimension `≤ c`, inside the kernel of the Hessian
   at `z`, on which `c3 z ·` vanishes. The torus degeneration and a limit lemma for kernels of
   polynomial matrices move this statement to 0/1 patterns among the leading cells.

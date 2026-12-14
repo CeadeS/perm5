@@ -1,5 +1,6 @@
 import Perm5
 import Perm6
+import Perm7
 
 /-! Axiom audit: every main result may depend only on Lean's three standard axioms
 `propext`, `Classical.choice`, `Quot.sound`. -/
@@ -30,3 +31,10 @@ import Perm6
 #print axioms PermN.emb_diag
 #print axioms PermN.hyperbolic_pair
 #print axioms PermN.torus_hyperplane
+#print axioms Perm7.rdc_perm7_ge_26
+#print axioms Perm7.rdc_perm7_ge_26'
+#print axioms Perm7.rdc_perm7_ge_26_scaled
+#print axioms Perm7.rdc_perm7_complex
+#print axioms PermN.krylov_bound_7
+#print axioms PermN.pointwise_cubic_gen
+#print axioms PermN.hess_eq_gen

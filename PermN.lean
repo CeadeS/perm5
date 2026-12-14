@@ -8,3 +8,4 @@ import PermN.Matching
 import PermN.Limit
 import PermN.Codim
 import PermN.NoVanish
+import PermN.General
