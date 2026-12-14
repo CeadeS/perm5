@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\perm}{\operatorname{perm}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dc}{\operatorname{dc}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\cD}{\mathcal{D}}
+
+% TODO before submission: set the author name and affiliation.
+\title{A machine-checked lower bound of 17 for regular determinantal
+representations of the $5\times 5$ permanent}
+\author{[Author name]}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\F$ be an infinite field of characteristic different from $2$.
+We prove that each regular determinantal representation of the $5\times 5$
+permanent over $\F$ has size at least $17$.
+The proof is formalized in Lean~4 with the Mathlib library.
+It uses no axioms other than the three standard axioms of Lean.
+Four kernel implementations accept the proof.
+Over $\C$, each determinantal representation of the permanent is regular.
+This fact is known but is not part of the formalization.
+Together with this fact, the result gives $\dc_{\C}(\perm_5)\ge 17$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\F$ be a field and let $f$ be a polynomial in $N$ variables over $\F$.
+A \emph{determinantal representation} of $f$ of size $m$ is an $m\times m$
+matrix $A(X)=A_0+A_1(X)$ such that $A_0\in\F^{m\times m}$, the map
+$A_1\colon\F^N\to\F^{m\times m}$ is linear, and $\det A(X)=f(X)$.
+The \emph{determinantal complexity} $\dc_{\F}(f)$ is the smallest such $m$.
+Valiant~\cite{Valiant} introduced this quantity and conjectured that
+$\dc(\perm_n)$ is not bounded by a polynomial in $n$.
+Here $\perm_n(X)=\sum_{\sigma}\prod_{i} x_{i\sigma(i)}$ is the permanent of an
+$n\times n$ matrix.
+
+The representation is \emph{regular} if $\rank A_0=m-1$.
+This is the convention of the formalization.
+Note that $\det A_0=\perm_n(0)=0$, thus $\rank A_0\le m-1$ in all cases.
+
+\paragraph{Known bounds.}
+Mignon and Ressayre~\cite{MignonRessayre} proved $\dc_{\C}(\perm_n)\ge n^2/2$.
+Cai, Chen and Li~\cite{CaiChenLi} proved a quadratic lower bound in each
+characteristic different from $2$.
+Grenet~\cite{Grenet} proved $\dc(\perm_n)\le 2^n-1$.
+Alper, Bogart and Velasco~\cite{ABV} proved $\dc(\perm_3)=7$.
+A recent preprint of Sheshadri~\cite{Sheshadri4} states $\dc_{\C}(\perm_4)=15$.
+A second preprint~\cite{SheshadriCubic} states lower bounds of order $n^3$;
+these bounds are stated for large $n$ only and do not apply to $n=5$.
+For $n=5$, the bounds of \cite{MignonRessayre} and \cite{Grenet} give
+$13\le\dc_{\C}(\perm_5)\le 31$.
+We found no better explicit lower bound for $n=5$ in the literature.
+
+\paragraph{Result.}
+We write $V=\F^{5\times 5}$.
+
+\begin{theorem}\label{thm:main}
+Let $\F$ be an infinite field with $2\ne 0$.
+Let $A_0\in\F^{m\times m}$ and let $A_1\colon V\to\F^{m\times m}$ be linear.
+Assume that $\det(A_0+A_1(X))=\perm_5(X)$ for all $X\in V$ and that
+$\rank A_0=m-1$.
+Then $m\ge 17$.
+\end{theorem}
+
+Theorem~\ref{thm:main} is the statement that the Lean kernel checked.
+The condition $2\ne 0$ is necessary, because $\perm_n=\det_n$ in
+characteristic $2$.
+
+\paragraph{Method.}
+The proof uses the method that Sheshadri~\cite{Sheshadri4} gives for $n=4$:
+a normal form from a Schur complement, a totally isotropic subspace, a rank
+bound from the Hessian, and a degeneration by a torus action.
+Lemma~\ref{lem:cubic} is the step that we did not find in the literature.
+We replaced the limit argument in a Grassmannian by an elementary argument
+with one polynomial in one variable (Lemma~\ref{lem:torus}).
+
+\section{Normal form}
+
+Let $A_0,A_1$ be as in Theorem~\ref{thm:main} and let $h=m-1$.
+
+\begin{lemma}\label{lem:normal}
+There are linear maps $b\colon V\to\F^{1\times h}$, $c\colon V\to\F^{h\times 1}$
+and $D\colon V\to\F^{h\times h}$ such that, for all $X\in V$,
+\[
+bc=0,\qquad bDc=0,\qquad bD^2c=0,\qquad bD^3c=\perm_5(X),
+\]
+where $b=b(X)$, $c=c(X)$ and $D=D(X)$.
+\end{lemma}
+
+\begin{proof}
+There are invertible matrices $P,Q$ such that $PA_0Q$ is the diagonal matrix
+with entries $0,1,\dots,1$.
+Let $\kappa=\det P\det Q$.
+For a scalar $t$, write
+\[
+P\,(A_0+tA_1(X))\,Q=\begin{pmatrix} t\,a & -t\,b'\\ t\,c & I_h-tD\end{pmatrix}.
+\]
+The entries $a,b',c,D$ are linear in $X$.
+The Schur complement formula and $\perm_5(tX)=t^5\perm_5(X)$ give
+\[
+\kappa\,t^5\perm_5(X)=\det(I_h-tD)\cdot
+\Bigl(t\,a+\sum_{k\ge 0}t^{k+2}\,b'D^kc\Bigr)
+\]
+as an identity of formal power series in $t$.
+The constant term of $\det(I_h-tD)$ is $1$.
+A comparison of the coefficients of $t,t^2,\dots,t^5$ gives $a=0$,
+$b'c=b'Dc=b'D^2c=0$ and $b'D^3c=\kappa\perm_5(X)$.
+Let $b=\kappa^{-1}b'$.
+\end{proof}
+
+In the formal proof, the power series is replaced by an identity in $\F[t]$
+that uses the adjugate of $I_h-tD$.
+
+\section{A totally isotropic subspace}
+
+Let $b,c,D$ be as in Lemma~\ref{lem:normal}.
+Let $K=\ker b\cap\ker c\subseteq V$ and $d=\dim K$.
+Let $W=\F^{1\times h}\times\F^{h\times 1}$ with the symmetric bilinear form
+\[
+\langle(\beta,\gamma),(\beta',\gamma')\rangle=\beta\gamma'+\beta'\gamma .
+\]
+This form is nondegenerate and $\dim W=2h$.
+Thus each totally isotropic subspace of $W$ has dimension at most $h$.
+Let $\Phi(y)=(b(y),c(y))$ and $U=\Phi(V)$.
+Then $\dim U=25-d$.
+For $z\in K$, let $\cD_z(\beta,\gamma)=(\beta D(z),D(z)\gamma)$.
+The map $\cD_z$ is self-adjoint for the form.
+For $z\in K$ and $y,y'\in V$, let
+\[
+H_z(y,y')=b(y)D(z)^3c(y')+b(y')D(z)^3c(y)
+=\langle\cD_z\Phi(y),\cD_z^2\Phi(y')\rangle .
+\]
+
+\begin{lemma}\label{lem:krylov}
+Let $z\in K$.
+\begin{enumerate}
+\item The subspace $U+\cD_zU$ is totally isotropic. In particular $25-d\le h$.
+\item The polynomial $\perm_5$ and its first partial derivatives are zero at
+$z$. The form $H_z$ is the Hessian form of $\perm_5$ at $z$.
+\item Let $y_1,\dots,y_k,y'_1,\dots,y'_k\in V$ such that the matrix
+$\bigl(H_z(y_i,y'_j)\bigr)_{i,j}$ is invertible. Then $25-d+k\le h$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $y\in V$. Because $b(z)=0$ and $c(z)=0$, the identities of
+Lemma~\ref{lem:normal} at the point $z+y$ are
+\[
+b(y)\,(D(z)+D(y))^k\,c(y)=0\quad(k=0,1,2),\qquad
+b(y)\,(D(z)+D(y))^3\,c(y)=\perm_5(z+y).
+\]
+The cases $k=0,1$, together with the identities at $y$, give $b(y)c(y)=0$ and
+$b(y)D(z)c(y)=0$.
+The case $k=2$ at $y$ and at $-y$ gives $2\,b(y)D(z)^2c(y)=0$.
+Because $2\ne 0$, we get $b(y)D(z)^jc(y)=0$ for $j=0,1,2$ and all $y$.
+Polarization in $y$ gives
+$\langle U,U\rangle=\langle U,\cD_zU\rangle=\langle U,\cD_z^2U\rangle=0$,
+and $\langle\cD_zU,\cD_zU\rangle=\langle U,\cD_z^2U\rangle$.
+This proves~(1).
+
+For~(2), replace $y$ by $\lambda y$ in the last identity. This gives
+$\perm_5(z+\lambda y)=\lambda^2\,b(y)(D(z)+\lambda D(y))^3c(y)$.
+The right side has no terms of degree $0$ or $1$ in $\lambda$, and its term
+of degree $2$ is $\lambda^2 b(y)D(z)^3c(y)$.
+
+For~(3), assume $\sum_i a_i\cD_z\Phi(y_i)\in U$ for scalars $a_i$.
+Pair this vector with $\cD_z^2\Phi(y'_j)$.
+Because $\langle U,\cD_z^2U\rangle=0$, we get $\sum_ia_iH_z(y_i,y'_j)=0$
+for all $j$. Thus all $a_i$ are zero.
+Therefore the subspace $U+\Span\{\cD_z\Phi(y_i)\}$ has dimension $25-d+k$.
+It is totally isotropic by~(1).
+\end{proof}
+
+\begin{lemma}\label{lem:cubic}
+Assume $h=25-d$. Let $z\in K$ and $y\in V$.
+Then the coefficient of $\lambda^3$ in $\perm_5(z+\lambda y)$ is zero.
+\end{lemma}
+
+\begin{proof}
+Write $B=b(y)$, $C=c(y)$, $Z=D(z)$ and $Y=D(y)$.
+By the proof of Lemma~\ref{lem:krylov}, the coefficient is
+$B(Z^2Y+ZYZ+YZ^2)C$.
+The subspace $U+\F\,\cD_z\Phi(y)$ is totally isotropic and $\dim U=h$.
+Thus $\cD_z\Phi(y)\in U$.
+Hence there is $w\in V$ with $b(w)=BZ$ and $c(w)=ZC$. Let $W'=D(w)$.
+The polynomial $bD^2c$ is zero at $tz+sy+\varepsilon w$.
+Its coefficient of $ts^2\varepsilon$ is
+\[
+B(ZW'+W'Z)C+B(ZY+YZ)c(w)+b(w)(ZY+YZ)C=0 .
+\]
+The polynomial $bDc$ is zero at $sy+\varepsilon w$.
+Its coefficient of $s\varepsilon^2$ is
+\[
+BW'c(w)+b(w)Yc(w)+b(w)W'C=0 .
+\]
+Substitute $b(w)=BZ$ and $c(w)=ZC$ in the two equations and subtract.
+The result is $B(Z^2Y+ZYZ+YZ^2)C=0$.
+\end{proof}
+
+\section{Degeneration to coordinate subspaces}
+
+A \emph{cell} is a pair $(i,j)$ with $1\le i,j\le 5$.
+Let $E_p$ be the matrix with entry $1$ in the cell $p$ and $0$ in all other
+cells.
+The \emph{weight} of the cell $(i,j)$ is $w(i,j)=(i-1)+5(j-1)$.
+The $25$ weights are different.
+For $t\in\F$, let $\tau_t\colon V\to V$ multiply the entry in each cell $p$
+by $t^{w(p)}$.
+The \emph{leading cell} of a nonzero matrix is its nonzero cell of smallest
+weight.
+Let $S$ be the set of leading cells of the nonzero elements of $K$, and let
+$V_S=\Span\{E_p:p\in S\}$.
+
+\begin{lemma}\label{lem:torus}
+\begin{enumerate}
+\item $|S|\ge d$.
+\item Let $f$ be a polynomial on $V$ and let $e\ge 0$ such that
+$f(\tau_tX)=t^ef(X)$ for all $t$ and $X$. If $f$ is zero on $K$, then $f$ is
+zero on $V_S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The linear map $K\to\F^S$ that keeps the entries in the cells of $S$ is
+injective, because the entry of a nonzero $v\in K$ in its leading cell is
+not zero.
+
+(2) For each $p\in S$ there is $v_p\in K$ with leading cell $p$ and entry $1$
+in $p$.
+Let $u_p\in\F$ for $p\in S$.
+Define $Z(t)=\sum_{p\in S}u_p\,t^{-w(p)}\tau_t(v_p)$.
+Each entry of $Z(t)$ is a polynomial in $t$, and $Z(0)=\sum_pu_pE_p$.
+For $t\ne 0$ we have $Z(t)=\tau_t(k_t)$ with $k_t\in K$, thus
+$f(Z(t))=t^ef(k_t)=0$.
+The polynomial $f(Z(t))$ in $t$ has infinitely many zeros.
+Thus it is zero at $t=0$.
+\end{proof}
+
+The condition of Lemma~\ref{lem:torus}(2) holds for each partial derivative
+of $\perm_5$ of any order, and for each minor of the Hessian matrix
+$\bigl(\partial^2\perm_5/\partial x_p\partial x_q\bigr)$ whose rows and
+columns are given by fixed lists of cells.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+A \emph{matching} is a set of cells in different rows and different columns.
+A \emph{line} is a row or a column.
+
+\begin{lemma}\label{lem:S}
+\begin{enumerate}
+\item $S$ contains no matching of size $4$.
+\item If $S$ contains a matching of size $3$, then $h\ge 29-d$.
+\item If $S$ contains all cells of three rows, or of three columns, with at
+most one exception, then $h\ge 31-d$.
+\item If $h=25-d$, then $S$ contains no matching of size $2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $p_1,\dots,p_4\in S$ be a matching and let $p_5$ be the cell such that
+$p_1,\dots,p_5$ is a matching.
+The value of $\partial\perm_5/\partial x_{p_5}$ at $E_{p_1}+\dots+E_{p_4}$ is $1$.
+This contradicts Lemma~\ref{lem:krylov}(2) and Lemma~\ref{lem:torus}(2).
+
+(2) Let $p_1,p_2,p_3\in S$ be a matching. Let $i_4,i_5$ be the other rows and
+$j_4,j_5$ the other columns.
+At $z_0=E_{p_1}+E_{p_2}+E_{p_3}$, the Hessian minor with the rows
+$(i_4,j_4),(i_5,j_5),(i_4,j_5),(i_5,j_4)$ and the columns
+$(i_5,j_5),(i_4,j_4),(i_5,j_4),(i_4,j_5)$ is the determinant of the identity
+matrix.
+By Lemma~\ref{lem:torus}(2), this minor is not zero at some $z\in K$.
+Lemma~\ref{lem:krylov}(3) with $k=4$ gives $h\ge 29-d$.
+
+(3) Assume that $S$ contains all cells of the rows $r_1,r_2,r_3$ except
+possibly the cell $(r_1,c)$.
+Let $z_0$ be the sum of $E_p$ over these $14$ cells.
+Let $r_4,r_5$ be the other rows and let $a_1,a_2,a_3$ be three columns
+different from $c$.
+The second derivative of $\perm_5$ at $z_0$ in the cells $(r_4,a_i)$ and
+$(r_5,a_j)$ is $4$ if $i\ne j$ and $0$ if $i=j$.
+It is $0$ for two cells in the same row.
+Thus the Hessian minor with the rows $(r_4,a_1),(r_4,a_2),(r_4,a_3),(r_5,a_1),
+(r_5,a_2),(r_5,a_3)$ and the columns $(r_5,a_1),(r_5,a_2),(r_5,a_3),(r_4,a_1),
+(r_4,a_2),(r_4,a_3)$ is $(\det B)^2$, where $B$ is the $3\times 3$ matrix with
+diagonal entries $0$ and all other entries $4$.
+We have $\det B=2^7\ne 0$.
+As in~(2), Lemma~\ref{lem:krylov}(3) with $k=6$ gives $h\ge 31-d$.
+The proof for columns is the same.
+
+(4) Let $p_1,p_2\in S$ be a matching and let $p_3,p_4,p_5$ be cells such that
+$p_1,\dots,p_5$ is a matching.
+The value of $\partial^3\perm_5/\partial x_{p_3}\partial x_{p_4}\partial x_{p_5}$
+at $E_{p_1}+E_{p_2}$ is $1$.
+By Lemma~\ref{lem:cubic}, this derivative is zero on $K$.
+This contradicts Lemma~\ref{lem:torus}(2).
+\end{proof}
+
+We use the theorem of K\H{o}nig: if a set of cells contains no matching of
+size $k+1$, then $k$ lines cover it.
+The formal proof derives the necessary cases from the theorem of
+Hall~\cite{Hall}.
+Lines cover at most $5$ cells each.
+Two rows and one column, or one row and two columns, cover $13$ cells.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume $h\le 15$. Lemma~\ref{lem:krylov}(1) gives $d\ge 10$.
+Let $s=|S|$. Then $s\ge d\ge 10$ by Lemma~\ref{lem:torus}(1).
+By Lemma~\ref{lem:S}(1) and the theorem of K\H{o}nig, three lines cover $S$.
+Thus $s\le 15$.
+
+If $s\ge 14$, then the three lines are three rows or three columns, and $S$
+contains all their cells with at most one exception.
+Lemma~\ref{lem:S}(3) gives $h\ge 31-d\ge 31-s\ge 16$.
+
+If $11\le s\le 13$, then two lines do not cover $S$.
+Thus $S$ contains a matching of size $3$.
+Lemma~\ref{lem:S}(2) gives $h\ge 29-d\ge 29-s\ge 16$.
+
+If $s=10$, then $d=10$ and $h=15=25-d$.
+One line does not cover $S$, thus $S$ contains a matching of size $2$.
+This contradicts Lemma~\ref{lem:S}(4).
+
+Each case contradicts $h\le 15$. Thus $h\ge 16$ and $m\ge 17$.
+\end{proof}
+
+\section{Formalization}
+
+The formal proof is in the repository
+\url{https://github.com/CeadeS/perm5}.
+It uses Lean~4~\cite{Lean4} (version 4.36.0) and Mathlib~\cite{Mathlib}.
+The main theorem is \texttt{Perm5.rdc\_perm5\_ge\_17} in the file
+\texttt{Perm5/Main.lean}.
+The permanent is \texttt{Matrix.permanent} from Mathlib.
+The formal statement is Theorem~\ref{thm:main}.
+
+The formal proof has approximately $1850$ lines.
+It contains no \texttt{sorry}.
+The command \texttt{\#print axioms} shows the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound} only.
+The numerical facts in the proof of Lemma~\ref{lem:S} are computed in the
+kernel with the tactic \texttt{decide}. The tactic \texttt{native\_decide} is
+not used.
+In the formal proof, the partial derivatives of $\perm_5$ are written as
+iterated finite differences. This is correct because $\perm_5$ has degree at
+most $1$ in each variable.
+
+Four kernel implementations accepted the proof:
+the kernel of Lean,
+the program \texttt{leanchecker} that is supplied with Lean,
+Lean4Lean~\cite{Lean4Lean}, and
+nanoda~\cite{nanoda}.
+Lean4Lean and nanoda also checked all declarations of Mathlib on which the
+theorem depends.
+The repository contains the script that runs these checks.
+
+\section{Representations over the complex numbers}
+
+This section is not formalized.
+
+\begin{proposition}\label{prop:regular}
+Each determinantal representation of $\perm_n$ over $\C$ with $n\ge 3$ is
+regular.
+\end{proposition}
+
+\begin{proof}
+This is the argument of \cite[Proposition~2.1]{ABV}.
+Let $A=A_0+A_1$ be a representation of size $m$ and assume
+$\rank A_0\le m-2$.
+The set $R$ of $m\times m$ matrices of rank at most $m-2$ is an irreducible
+variety of codimension $4$, and all first partial derivatives of $\det$ are
+zero on $R$.
+Thus the gradient of $\perm_n=\det\circ A$ is zero on $A^{-1}(R)$.
+The set $A^{-1}(R)$ contains $0$, and each of its irreducible components has
+codimension at most $4$.
+But the singular locus of the hypersurface $\perm_n=0$ has codimension at
+least $5$ for $n\ge 3$; see von zur Gathen~\cite{vzGathen} and
+\cite[Theorem~4.14]{BCMV}.
+This is a contradiction.
+Thus $\rank A_0\ge m-1$, and $\rank A_0\le m-1$ because $\det A_0=0$.
+\end{proof}
+
+\begin{corollary}
+$\dc_{\C}(\perm_5)\ge 17$.
+\end{corollary}
+
+\begin{proof}
+Use Proposition~\ref{prop:regular} and Theorem~\ref{thm:main}.
+\end{proof}
+
+\paragraph{Use of AI tools.}
+AI tools were used to find the proof and to write the Lean code.
+The claim that Theorem~\ref{thm:main} is correct depends only on the kernel
+checks of the formal proof.
+
+\begin{thebibliography}{99}
+
+\bibitem{ABV}
+J.~Alper, T.~Bogart, M.~Velasco,
+A lower bound for the determinantal complexity of a hypersurface,
+\emph{Found. Comput. Math.} 17 (2017), 829--836.
+
+\bibitem{nanoda}
+C.~Bailey,
+nanoda\_lib: a type checker for Lean 4 written in Rust,
+software, \url{https://github.com/ammkrn/nanoda_lib}.
+
+\bibitem{BCMV}
+A.~Boralevi, E.~Carlini, M.~Micha{\l}ek, E.~Ventura,
+On the codimension of permanental varieties,
+preprint, arXiv:2402.17839v2, 2024.
+
+\bibitem{CaiChenLi}
+J.-Y.~Cai, X.~Chen, D.~Li,
+Quadratic lower bound for permanent vs.\ determinant in any characteristic,
+\emph{Comput. Complexity} 19 (2010), 37--56.
+
+\bibitem{Lean4Lean}
+M.~Carneiro,
+Lean4Lean: towards a verified typechecker for Lean, in Lean,
+preprint, arXiv:2403.14064, 2024.
+
+\bibitem{vzGathen}
+J.~von zur Gathen,
+Permanent and determinant,
+\emph{Linear Algebra Appl.} 96 (1987), 87--100.
+
+\bibitem{Grenet}
+B.~Grenet,
+An upper bound for the permanent versus determinant problem,
+manuscript, 2011.
+
+\bibitem{Hall}
+P.~Hall,
+On representatives of subsets,
+\emph{J. London Math. Soc.} 10 (1935), 26--30.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean mathematical library,
+in: \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs
+(CPP 2020)}, ACM, 2020, 367--381.
+
+\bibitem{MignonRessayre}
+T.~Mignon, N.~Ressayre,
+A quadratic bound for the determinant and permanent problem,
+\emph{Int. Math. Res. Not.} 2004, no.~79, 4241--4253.
+
+\bibitem{Lean4}
+L.~de Moura, S.~Ullrich,
+The Lean 4 theorem prover and programming language,
+in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699,
+Springer, 2021, 625--635.
+
+\bibitem{Sheshadri4}
+K.~Sheshadri,
+The determinantal complexity of the $4\times 4$ permanent is $15$,
+preprint, arXiv:2611.06658v2, 2026.
+
+\bibitem{SheshadriCubic}
+K.~Sheshadri,
+Cubic lower bounds for the permanent in odd characteristic, for Pfaffian
+representations, and for polynomial entries,
+preprint, arXiv:2610.40484, 2026.
+
+\bibitem{Valiant}
+L.~G.~Valiant,
+Completeness classes in algebra,
+in: \emph{Proc. 11th Annual ACM Symp. on Theory of Computing (STOC)}, ACM,
+1979, 249--261.
+
+\end{thebibliography}
+
+\end{document}
