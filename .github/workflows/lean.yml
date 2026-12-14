@@ -1,0 +1,22 @@
+name: Lean verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Build, axiom audit, kernel replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs elan + the pinned toolchain, fetches the Mathlib cache, runs `lake build`.
+      - uses: leanprover/lean-action@v1
+
+      - name: Axiom audit (no sorry, no extra axioms)
+        run: ./scripts/audit.sh
+
+      - name: Independent replay of all project declarations (leanchecker)
+        run: lake env leanchecker Perm5
