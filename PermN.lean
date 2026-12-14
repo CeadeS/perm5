@@ -5,3 +5,6 @@ import PermN.Schur
 import PermN.Krylov
 import PermN.Hyperbolic
 import PermN.Matching
+import PermN.Limit
+import PermN.Codim
+import PermN.NoVanish

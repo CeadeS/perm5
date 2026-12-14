@@ -1,5 +1,5 @@
 /-
-Basic toolkit for the 5×5 permanent:
+Basic toolkit for the `n × n` permanent:
 finite differences, torus weights, polynomial functions, symmetries.
 -/
 import Mathlib
@@ -150,7 +150,7 @@ theorem hom_permanent : Hom 0 (Wn n) (permanent : Mn n R → R) := by
 /-- Coordinate function of a cell. -/
 def coord (p : Cell n) : Mn n R → R := fun z => z p.1 p.2
 
-/-- The algebra of polynomial functions on 5×5 matrices. -/
+/-- The algebra of polynomial functions on `n × n` matrices. -/
 def polyAlg (n : ℕ) (R : Type*) [CommRing R] : Subalgebra R (Mn n R → R) :=
   Algebra.adjoin R (Set.range coord)
 

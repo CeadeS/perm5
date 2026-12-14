@@ -239,6 +239,85 @@ theorem rows_two (R : Finset (Fin n)) (x1 y1 : Fin n) (i0 i1 : Fin n)
     by_contra hne
     exact hy ⟨h, hne⟩
 
+/-! ### Rows of a set of cells -/
+
+section Rows
+
+/-- The columns of the cells of `S` in the row `r`. -/
+def colset (S : Finset (Cell n)) (r : Fin n) : Finset (Fin n) :=
+  Finset.univ.filter fun c => (r, c) ∈ S
+
+theorem mem_colset {S : Finset (Cell n)} {r c : Fin n} : c ∈ colset S r ↔ (r, c) ∈ S := by
+  simp [colset]
+
+theorem card_colset_le (S : Finset (Cell n)) (r : Fin n) : (colset S r).card ≤ n := by
+  simpa using Finset.card_le_univ (colset S r)
+
+theorem card_eq_sum_colset (S : Finset (Cell n)) (R : Finset (Fin n))
+    (hsub : ∀ p ∈ S, p.1 ∈ R) : S.card = ∑ r ∈ R, (colset S r).card := by
+  classical
+  rw [Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := R) (fun p hp => hsub p hp)]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  refine Finset.card_bij (fun p _ => p.2) ?_ ?_ ?_
+  · intro p hp
+    obtain ⟨hpS, hpr⟩ := Finset.mem_filter.mp hp
+    rw [mem_colset, ← hpr]
+    exact hpS
+  · intro p hp q hq h
+    obtain ⟨_, hpr⟩ := Finset.mem_filter.mp hp
+    obtain ⟨_, hqr⟩ := Finset.mem_filter.mp hq
+    exact Prod.ext (hpr.trans hqr.symm) h
+  · intro c hc
+    exact ⟨(r, c), Finset.mem_filter.mpr ⟨mem_colset.mp hc, rfl⟩, rfl⟩
+
+/-- A row with more cells than `X` has a cell outside the columns `X`. -/
+theorem exists_col (S : Finset (Cell n)) (r : Fin n) (X : Finset (Fin n))
+    (h : X.card < (colset S r).card) : ∃ c, (r, c) ∈ S ∧ c ∉ X := by
+  obtain ⟨c, hc, hcX⟩ := Finset.exists_mem_notMem_of_card_lt_card h
+  exact ⟨c, mem_colset.mp hc, hcX⟩
+
+/-- A row with at least `n - 1` cells misses at most one column. -/
+theorem exists_almost_full (S : Finset (Cell n)) (r : Fin n) (h : n ≤ (colset S r).card + 1) :
+    ∃ cs, ∀ c, c ≠ cs → (r, c) ∈ S := by
+  classical
+  have hc : ((colset S r)ᶜ).card ≤ 1 := by
+    rw [Finset.card_compl, Fintype.card_fin]
+    omega
+  by_cases hn : Nonempty (Fin n)
+  · obtain ⟨x, hx⟩ := Finset.card_le_one_iff_subset_singleton.mp hc
+    refine ⟨x, fun c hcx => ?_⟩
+    by_contra hnot
+    have : c ∈ (colset S r)ᶜ := Finset.mem_compl.mpr (fun h' => hnot (mem_colset.mp h'))
+    exact hcx (Finset.mem_singleton.mp (hx this))
+  · exact (hn ⟨r⟩).elim
+
+theorem full_of_card (S : Finset (Cell n)) (r : Fin n) (h : (colset S r).card = n) :
+    ∀ c, (r, c) ∈ S := by
+  intro c
+  have : colset S r = Finset.univ := Finset.eq_univ_of_card _ (by simpa using h)
+  exact mem_colset.mp (this ▸ Finset.mem_univ c)
+
+/-- A matching of size `t`, or a cover. -/
+theorem emb_diag_or_cover (S : Finset (Cell n)) (t : ℕ) (ht : t ≤ n) :
+    Emb (Pdiag t) S ∨
+    (∃ A N : Finset (Fin n), (∀ p ∈ S, p.1 ∈ A → p.2 ∈ N) ∧ N.card + n + 1 ≤ A.card + t) := by
+  rcases matching_or_cover S t ht with ⟨f, hfS, hrow, hcol⟩ | h
+  · left
+    obtain ⟨ρ, hρ⟩ := perm_of_inj_fin ht (fun k => (f k).1) hrow
+    obtain ⟨γ, hγ⟩ := perm_of_inj_fin ht (fun k => (f k).2) hcol
+    refine ⟨ρ, γ, ?_⟩
+    rintro ⟨i, j⟩ ⟨hij, hi⟩
+    simp only at hij hi
+    have e1 : i = Fin.castLE ht ⟨i.val, hi⟩ := Fin.ext rfl
+    have e2 : j = Fin.castLE ht ⟨i.val, hi⟩ := Fin.ext hij.symm
+    have : (ρ i, γ j) = f ⟨i.val, hi⟩ := by
+      conv_lhs => rw [e1, e2, hρ, hγ]
+    rw [this]
+    exact hfS _
+  · exact Or.inr h
+
+end Rows
+
 /-! ### Witnesses in standard position and their transport -/
 
 /-- Indicator matrix of a pattern. -/

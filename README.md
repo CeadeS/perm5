@@ -1,40 +1,41 @@
-# perm5 — Lean 4 proofs that rdc(perm₅) ≥ 18 and rdc(perm₆) ≥ 21
+# perm5 — Lean 4 proofs that rdc(perm₅) ≥ 20 and rdc(perm₆) ≥ 23
 
 Complete, machine-checked proofs (Lean 4 + Mathlib, no `sorry`, no extra axioms) of:
 
 > **Theorem.** Let `F` be an infinite field with `2 ≠ 0`, and let `n ∈ {5, 6}`.
 > If `A₀ ∈ Mₘ(F)` and a linear map `A₁ : Mₙ(F) → Mₘ(F)` satisfy `det (A₀ + A₁ X) = permₙ X`
 > for all `X`, and `rank A₀ = m − 1` (a *regular* determinantal representation), then
-> `m ≥ 18` for `n = 5` and `m ≥ 21` for `n = 6`.
+> `m ≥ 20` for `n = 5` and `m ≥ 23` for `n = 6`.
 
 ```lean
-theorem Perm5.rdc_perm5_ge_18 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem Perm5.rdc_perm5_ge_20 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
-    18 ≤ m
+    20 ≤ m
 
-theorem Perm6.rdc_perm6_ge_21 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem Perm6.rdc_perm6_ge_23 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
-    21 ≤ m
+    23 ≤ m
 ```
 
 `permₙ` is Mathlib's `Matrix.permanent`. Each theorem has the variants `_scaled`
 (`det = c · permₙ` for any `c ≠ 0`), `'` (linear part given by coefficient matrices) and
-`_complex` (`F = ℂ`).
+`_complex` (`F = ℂ`). The earlier bounds are kept as corollaries
+(`Perm5.rdc_perm5_ge_18`, `Perm5.rdc_perm5_ge_17`, `Perm6.rdc_perm6_ge_21`).
 
 ## Scope — what is and is not proved
 
 * **Proved:** the bounds for *regular* representations (`rank A₀ = m − 1`).
 * **Not formalised:** the reduction from arbitrary to regular representations over `ℂ`
   (it needs `codim Sing(permₙ) ≥ 5`, von zur Gathen 1987, and dimension theory of
-  determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 18` and
-  `dc_ℂ(perm₆) ≥ 21` are **not** machine-checked here; only their regular versions are.
+  determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 20` and
+  `dc_ℂ(perm₆) ≥ 23` are **not** machine-checked here; only their regular versions are.
 * The hypothesis `2 ≠ 0` is necessary (in characteristic 2, `perm = det`).
 * Over subfields of `ℝ`, Yabe's bound `dc_ℝ(permₙ) ≥ (n−1)² + 1` (arXiv:1504.00151) gives
   `17` for `n = 5` and `26` for `n = 6`; there the `n = 6` result above is not new.
-* The note in `paper/` gives the mathematical proofs of both bounds (the earlier bound `17`
-  for `n = 5` is still available as `Perm5.rdc_perm5_ge_17`).
+* The note in `paper/` gives the mathematical proofs of the earlier bounds `18` and `21`.
+  It does not yet cover the bounds above.
 
 ## Verifying
 
@@ -60,20 +61,28 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/Cubic.lean` | the cubic coefficient `c3 z y = [λ³] perm (z + λ y)`; the `3 × 3` permanent does not vanish on a hyperplane |
 | `PermN/Schur.lean` | Schur normal form: `b Dᵏ c = 0` for `k < n − 2`, `b Dⁿ⁻² c = permₙ` |
 | `PermN/Krylov.lean` | isotropic subspaces, Krylov inequalities for degree 5 and 6, pointwise cubic identities |
-| `PermN/Hyperbolic.lean` | codimension-one case: hyperbolic pair in `U^⊥/U` and the resulting bilinear form |
+| `PermN/Hyperbolic.lean` | codimension-one case via a hyperbolic pair (used for the earlier bounds; kept) |
 | `PermN/Torus.lean` | torus degeneration to the leading cells, for polynomial functions and for a hyperplane condition |
 | `PermN/Matching.lean` | Hall/König-type statements on the grid, pattern embeddings, transport of witnesses |
+| `PermN/Limit.lean` | limit lemma: kernels of a polynomial matrix of rank `≤ c` have a limit of codimension `≤ c` at `t = 0` |
+| `PermN/Codim.lean` | general codimension case: a subspace of codimension `≤ h + d − n²` in the kernel of the Hessian on which `c3` vanishes, and its torus degeneration |
+| `PermN/NoVanish.lean` | cubic forms that do not vanish on large subspaces: `perm₃` (codim 2), the sum of the `3 × 3` subpermanents of a `3 × 4` matrix (codim 3), `x₀x₁x₂ + x₃x₄x₅ + x₆x₇x₈` (codim 1) |
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |
 
 ## Proof outline
 
-From the normal form, `K = ker b ∩ ker c` and `d = dim K`. Let `h = m − 1`.
+From the normal form, `K = ker b ∩ ker c` and `d = dim K`. Let `h = m − 1` and `c = h + d − n²`.
 
-* Isotropy gives `h ≥ n² − d`; a nonsingular `k × k` Hessian minor at a point of `K` gives
+* Isotropy gives `c ≥ 0`; a nonsingular `k × k` Hessian minor at a point of `K` gives
   `h ≥ 25 − d + k` (`n = 5`) and `2h ≥ 2(36 − d) + 3k` (`n = 6`).
-* If `h ≤ n² − d + 1`, there is a bilinear form `lam` on `K × Mₙ` such that `c3 z ·` vanishes
-  on the kernel of `lam z ·`. The torus degeneration moves this to a matching of size `n − 3`
-  among the leading cells, where `c3` is a `3 × 3` permanent. This is a contradiction.
+* For each `z ∈ K` there is a subspace of codimension `≤ c`, inside the kernel of the Hessian
+  at `z`, on which `c3 z ·` vanishes. The torus degeneration and a limit lemma for kernels of
+  polynomial matrices move this statement to 0/1 patterns among the leading cells.
+* At a matching of size `n − 3`, `c3` is a `3 × 3` permanent (contradiction for `c ≤ 2`).
+  At `n − 3` full rows, `c3` contains the sum of the `3 × 3` subpermanents of a `3 × 4` matrix
+  (contradiction for `c ≤ 3`). For `n = 5` and three rows in four columns, `c3` restricted to
+  the kernel of the Hessian is `−2(x₀x₁x₂ + x₃x₄x₅ + x₆x₇x₈)` (contradiction for `c ≤ 5`).
 * The remaining cases have many leading cells. König-type statements give a pattern, and a
-  kernel-computed 0/1 witness gives a Hessian minor that is too large.
+  kernel-computed 0/1 witness gives a Hessian minor that is too large. All witness
+  determinants are, up to sign, powers of 2.

@@ -1,10 +1,10 @@
 /-
 Main theorem for `n = 6`: every regular determinantal representation of the 6×6 permanent
-over an infinite field of characteristic ≠ 2 has size at least 21.
+over an infinite field of characteristic ≠ 2 has size at least 23.
 -/
 import PermN.Schur
 import PermN.Hyperbolic
-import Perm6.Witness
+import Perm6.Links
 
 open Matrix Module Polynomial PermN
 
@@ -164,11 +164,39 @@ theorem pattern_rank (h2 : (2 : F) ≠ 0) {κ : Type} [Fintype κ] [DecidableEq 
   obtain ⟨z, hz, hfz⟩ := pattern_minor (K S) P ρ γ hemb Pc Qc Gz hG hdet
   exact rank_bound S h2 hz _ _ hfz
 
+/-- At a pattern among the pivots there is a subspace of codimension at most `h + d - 36`,
+inside the kernel of the Hessian, on which the cubic coefficient vanishes. -/
+theorem codim_of_emb (h2 : (2 : F) ≠ 0) (P : Cell 6 → Prop) [DecidablePred P]
+    (hemb : Emb P (pivots (K S))) :
+    CodimData (Fintype.card ι + finrank F (K S) - 36) (Ind F P) := by
+  obtain ⟨ρ, γ, hemb⟩ := hemb
+  obtain ⟨q, L, hrank, hL⟩ := exists_codim_map S.b S.c S.D (hQ0 S) (hQ1 S) (hQ2 S) h2
+  refine pattern_codim (K S) P ρ γ hemb L _ (fun z hz => ?_) (fun z hz y hy => ?_)
+    (fun z hz y hy p => ?_)
+  · have h1 : finrank F (LinearMap.range (L z)) + finrank F (M6 F)
+        ≤ Fintype.card ι + finrank F (K S) := hrank z (hb S hz) (hc S hz)
+    rw [finrank_M6] at h1
+    omega
+  · obtain ⟨w, hbw, hcw⟩ := hL z y hy
+    rw [c3_eq S hz]
+    exact pointwise_cubic_6 S.b S.c S.D (hQ1 S) (hQ2 S) (hQ3 S) h2 (hb S hz) (hc S hz) hbw hcw
+  · obtain ⟨w, hbw, hcw⟩ := hL z y hy
+    exact hessRow_eq_zero S.b S.c S.D 3 (fun p q => hess_eq S hz p q)
+      (fun y y' => hpol S h2 hz 3 (le_refl 3) y y') hbw hcw p
+
+/-- The same for a transposed pattern. -/
+theorem codim_of_embT (h2 : (2 : F) ≠ 0) (P : Cell 6 → Prop) [DecidablePred P]
+    (hemb : Emb (PT P) (pivots (K S))) :
+    CodimData (Fintype.card ι + finrank F (K S) - 36) (Ind F P) := by
+  have h := codim_of_emb S h2 (PT P) hemb
+  rw [Ind_PT] at h
+  exact h.transpose
+
 include S in
-/-- The Schur data of a regular representation of `perm₆` has `h ≥ 20`. -/
-theorem card_ge_20 (h2 : (2 : F) ≠ 0) : 20 ≤ Fintype.card ι := by
+/-- The Schur data of a regular representation of `perm₆` has `h ≥ 22`. -/
+theorem card_ge_22 (h2 : (2 : F) ≠ 0) : 22 ≤ Fintype.card ι := by
   by_contra hlt
-  have hh : Fintype.card ι ≤ 19 := by omega
+  have hh : Fintype.card ι ≤ 21 := by omega
   have hdim := dim_bound S h2
   have hds : finrank F (K S) ≤ (pivots (K S)).card := finrank_le_card_pivots (K S)
   have hgrad : ∀ z ∈ K S, ∀ p, Δ p permanent z = 0 := fun z hz p => (grad_zero S hz p).1
@@ -178,43 +206,57 @@ theorem card_ge_20 (h2 : (2 : F) ≠ 0) : 20 ≤ Fintype.card ι := by
   by_cases h23 : 23 ≤ (pivots (K S)).card
   · rcases emb23 _ h23 with h | ⟨h24, ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩⟩
     · exact hP5 h
-    · have := pattern_rank S h2 PR6s (fun p hp => hemb p (PR6s_sub p hp)) PcR QcR
-        (gBlock B4) w6R (det_gB4 h2)
+    · have := pattern_rank S h2 R8 (fun p hp => hemb p (R8_sub p hp)) Pc8 Qc8
+        (gBlock B8) w8R (det_gB8 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 (PT PR6s) (fun p hp => hemb p (PR6s_sub _ hp)) (swapC PcR)
-        (swapC QcR) (gBlock B4) w6C (det_gB4 h2)
+    · have := pattern_rank S h2 (PT R8) (fun p hp => hemb p (R8_sub _ hp)) (swapC Pc8)
+        (swapC Qc8) (gBlock B8) w8C (det_gB8 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-  by_cases h19 : 19 ≤ (pivots (K S)).card
-  · obtain ⟨ρ, γ, hemb⟩ := emb_diag (pivots (K S)) 4 (by norm_num) (by omega)
+  by_cases h21 : 21 ≤ (pivots (K S)).card
+  · rcases emb21 _ h21 with h | ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩
+    · exact hP5 h
+    · have := pattern_rank S h2 MK61 hemb Pc61 Qc61 (gBlock B1) w61R (det_gB1 h2)
+      simp only [Fintype.card_sum, Fintype.card_fin] at this
+      omega
+    · have := pattern_rank S h2 (PT MK61) hemb (swapC Pc61) (swapC Qc61) (gBlock B1) w61C
+        (det_gB1 h2)
+      simp only [Fintype.card_sum, Fintype.card_fin] at this
+      omega
+  by_cases h4 : Emb (Pdiag 4) (pivots (K S))
+  · obtain ⟨ρ, γ, hemb⟩ := h4
     have := pattern_rank S h2 (Pdiag 4) hemb Pc4 Qc4 g4 w4 det_g4
     simp only [Fintype.card_fin] at this
     omega
-  · obtain ⟨ρ, γ, hemb⟩ := emb_diag (pivots (K S)) 3 (by norm_num) (by omega)
-    obtain ⟨lam, hlam⟩ := exists_lam6 S h2 (by omega)
-    obtain ⟨ℓ, hℓ⟩ := pattern_hyperplane (K S) (Pdiag 3) ρ γ hemb lam hlam
-    exact no_hyperplane ℓ hℓ
+  by_cases h18 : 18 ≤ (pivots (K S)).card
+  · obtain ⟨hle, h⟩ := emb18 _ h18 h4
+    have hc3 : Fintype.card ι + finrank F (K S) - 36 ≤ 3 := by omega
+    rcases h with h | h
+    · exact no_F34 h2 ((codim_of_emb S h2 PF34 h).mono hc3)
+    · exact no_F34 h2 ((codim_of_embT S h2 PF34 h).mono hc3)
+  · have hm := emb_diag (pivots (K S)) 3 (by norm_num) (by omega)
+    exact no_diag3 ((codim_of_emb S h2 (Pdiag 3) hm).mono (by omega))
 
 end Schur
 
 /-- **Main theorem.** Let `F` be an infinite field of characteristic `≠ 2`. If
 `det (A₀ + A₁(X)) = perm₆(X)` for an affine-linear `m × m` matrix with `rank A₀ = m - 1`
-(a *regular* determinantal representation), then `m ≥ 21`. -/
-theorem rdc_perm6_ge_21 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+(a *regular* determinantal representation), then `m ≥ 23`. -/
+theorem rdc_perm6_ge_23 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
-    21 ≤ m := by
+    23 ≤ m := by
   obtain ⟨ι, _, _, hcard, ⟨S⟩⟩ := schur_normal_form (by norm_num) A₀ A₁ hdet hreg
-  have := card_ge_20 S h2
+  have := card_ge_22 S h2
   omega
 
 /-- Scaled version: `det (A₀ + A₁ X) = c · perm₆ X` with `c ≠ 0` (e.g. `c = -1`). -/
-theorem rdc_perm6_ge_21_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem rdc_perm6_ge_23_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (c : F) (hc : c ≠ 0)
     (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = c * X.permanent) (hreg : A₀.rank + 1 = m) :
-    21 ≤ m := by
+    23 ≤ m := by
   have hm : 0 < m := by
     by_contra h
     have h0 : m = 0 := by omega
@@ -224,7 +266,7 @@ theorem rdc_perm6_ge_21_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
   let i0 : Fin m := ⟨0, hm⟩
   let Dg : Matrix (Fin m) (Fin m) F := diagonal (fun i => if i = i0 then c⁻¹ else 1)
   have hD : Dg.det = c⁻¹ := by simp [Dg, det_diagonal]
-  apply rdc_perm6_ge_21 h2 (Dg * A₀) ((LinearMap.mulLeft F Dg).comp A₁)
+  apply rdc_perm6_ge_23 h2 (Dg * A₀) ((LinearMap.mulLeft F Dg).comp A₁)
   · intro X
     simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
     rw [← mul_add, det_mul, hD, hdet, inv_mul_cancel_left₀ hc]
@@ -232,23 +274,31 @@ theorem rdc_perm6_ge_21_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     exact hreg
 
 /-- The main theorem with the linear part given by its 36 coefficient matrices. -/
-theorem rdc_perm6_ge_21' [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem rdc_perm6_ge_23' [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (B : Fin 6 → Fin 6 → Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : Matrix (Fin 6) (Fin 6) F,
       (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
-    (hreg : A₀.rank + 1 = m) : 21 ≤ m := by
+    (hreg : A₀.rank + 1 = m) : 23 ≤ m := by
   let A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F :=
     { toFun := fun X => ∑ i, ∑ j, X i j • B i j
       map_add' := fun X Y => by simp [add_smul, Finset.sum_add_distrib]
       map_smul' := fun s X => by simp [mul_smul, Finset.smul_sum] }
-  exact rdc_perm6_ge_21 h2 A₀ A₁ hdet hreg
+  exact rdc_perm6_ge_23 h2 A₀ A₁ hdet hreg
 
-/-- The complex case: `rdc_ℂ(perm₆) ≥ 21`. -/
+/-- The complex case: `rdc_ℂ(perm₆) ≥ 23`. -/
 theorem rdc_perm6_complex {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℂ)
     (B : Fin 6 → Fin 6 → Matrix (Fin m) (Fin m) ℂ)
     (hdet : ∀ X : Matrix (Fin 6) (Fin 6) ℂ,
       (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
-    (hreg : A₀.rank + 1 = m) : 21 ≤ m :=
-  rdc_perm6_ge_21' (by norm_num) A₀ B hdet hreg
+    (hreg : A₀.rank + 1 = m) : 23 ≤ m :=
+  rdc_perm6_ge_23' (by norm_num) A₀ B hdet hreg
+
+/-- The earlier, weaker bound, kept for reference. -/
+theorem rdc_perm6_ge_21 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    21 ≤ m := by
+  have := rdc_perm6_ge_23 h2 A₀ A₁ hdet hreg
+  omega
 
 end Perm6

@@ -1,10 +1,10 @@
 /-
 Main theorem for `n = 5`: every regular determinantal representation of the 5×5 permanent
-over an infinite field of characteristic ≠ 2 has size at least 18.
+over an infinite field of characteristic ≠ 2 has size at least 20.
 -/
 import PermN.Schur
 import PermN.Hyperbolic
-import Perm5.Witness
+import Perm5.Witness2
 
 open Matrix Module Polynomial PermN
 
@@ -148,11 +148,39 @@ theorem pattern_rank (h2 : (2 : F) ≠ 0) {κ : Type} [Fintype κ] [DecidableEq 
   obtain ⟨z, hz, hfz⟩ := pattern_minor (K S) P ρ γ hemb Pc Qc Gz hG hdet
   exact rank_bound S h2 hz _ _ hfz
 
+/-- At a pattern among the pivots there is a subspace of codimension at most `h + d - 25`,
+inside the kernel of the Hessian, on which the cubic coefficient vanishes. -/
+theorem codim_of_emb (h2 : (2 : F) ≠ 0) (P : Cell 5 → Prop) [DecidablePred P]
+    (hemb : Emb P (pivots (K S))) :
+    CodimData (Fintype.card ι + finrank F (K S) - 25) (Ind F P) := by
+  obtain ⟨ρ, γ, hemb⟩ := hemb
+  obtain ⟨q, L, hrank, hL⟩ := exists_codim_map S.b S.c S.D (hQ0 S) (hQ1 S) (hQ2 S) h2
+  refine pattern_codim (K S) P ρ γ hemb L _ (fun z hz => ?_) (fun z hz y hy => ?_)
+    (fun z hz y hy p => ?_)
+  · have h1 : finrank F (LinearMap.range (L z)) + finrank F (M5 F)
+        ≤ Fintype.card ι + finrank F (K S) := hrank z (hb S hz) (hc S hz)
+    rw [finrank_M5] at h1
+    omega
+  · obtain ⟨w, hbw, hcw⟩ := hL z y hy
+    rw [c3_eq S hz]
+    exact pointwise_cubic_5 S.b S.c S.D (hQ1 S) (hQ2 S) h2 (hb S hz) (hc S hz) hbw hcw
+  · obtain ⟨w, hbw, hcw⟩ := hL z y hy
+    exact hessRow_eq_zero S.b S.c S.D 2 (fun p q => hess_eq S hz p q)
+      (fun y y' => pol2 S.b S.c S.D (hQ2 S) (hb S hz) (hc S hz) h2 y y') hbw hcw p
+
+/-- The same for a transposed pattern. -/
+theorem codim_of_embT (h2 : (2 : F) ≠ 0) (P : Cell 5 → Prop) [DecidablePred P]
+    (hemb : Emb (PT P) (pivots (K S))) :
+    CodimData (Fintype.card ι + finrank F (K S) - 25) (Ind F P) := by
+  have h := codim_of_emb S h2 (PT P) hemb
+  rw [Ind_PT] at h
+  exact h.transpose
+
 include S in
-/-- The Schur data of a regular representation of `perm₅` has `h ≥ 17`. -/
-theorem card_ge_17 (h2 : (2 : F) ≠ 0) : 17 ≤ Fintype.card ι := by
+/-- The Schur data of a regular representation of `perm₅` has `h ≥ 19`. -/
+theorem card_ge_19 (h2 : (2 : F) ≠ 0) : 19 ≤ Fintype.card ι := by
   by_contra hlt
-  have hh : Fintype.card ι ≤ 16 := by omega
+  have hh : Fintype.card ι ≤ 18 := by omega
   have hdim := dim_bound S h2
   have hds : finrank F (K S) ≤ (pivots (K S)).card := finrank_le_card_pivots (K S)
   have hgrad : ∀ z ∈ K S, ∀ p, Δ p permanent z = 0 := fun z hz p => (grad_zero S hz p).1
@@ -162,60 +190,95 @@ theorem card_ge_17 (h2 : (2 : F) ≠ 0) : 17 ≤ Fintype.card ι := by
   by_cases h14 : 14 ≤ (pivots (K S)).card
   · rcases emb14 _ h14 with h | ⟨h15, ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩⟩
     · exact hP4 h
-    · have := pattern_rank S h2 P8R (fun p hp => hemb p (P8R_sub p hp)) PcR8 QcR8
-        (gBlock B8) w8R (det_gB8 h2)
+    · have := pattern_rank S h2 R10 (fun p hp => hemb p (R10_sub p hp)) Pc10 Qc10
+        (gBlock B10) w10R (det_gB10 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 (PT P8R) (fun p hp => hemb p (P8R_sub _ hp)) (swapC PcR8)
-        (swapC QcR8) (gBlock B8) w8C (det_gB8 h2)
+    · have := pattern_rank S h2 (PT R10) (fun p hp => hemb p (R10_sub _ hp)) (swapC Pc10)
+        (swapC Qc10) (gBlock B10) w10C (det_gB10 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
   by_cases h13 : 13 ≤ (pivots (K S)).card
   · rcases emb13 _ h13 with h | ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩
     · exact hP4 h
-    · have := pattern_rank S h2 P12 hemb PcR QcR (gBlock B1) w12R (det_gB1 h2)
+    · have := pattern_rank S h2 R8a (fun p hp => hemb p (R8a_sub p hp)) Pc8 Qc8
+        (gBlock B8a) w8aR (det_gB8a h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 (PT P12) hemb (swapC PcR) (swapC QcR) (gBlock B1) w12C
-        (det_gB1 h2)
+    · have := pattern_rank S h2 (PT R8a) (fun p hp => hemb p (R8a_sub _ hp)) (swapC Pc8)
+        (swapC Qc8) (gBlock B8a) w8aC (det_gB8a h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 PK hemb PcK QcK (gBlock B2) wKR (det_gB2 h2)
+    · have := pattern_rank S h2 R8k (fun p hp => hemb p (R8k_sub p hp)) Pc8 Qc8
+        (gBlock B8k) w8kR (det_gB8k h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 (PT PK) hemb (swapC PcK) (swapC QcK) (gBlock B2) wKC
+    · have := pattern_rank S h2 (PT R8k) (fun p hp => hemb p (R8k_sub _ hp)) (swapC Pc8)
+        (swapC Qc8) (gBlock B8k) w8kC (det_gB8k h2)
+      simp only [Fintype.card_sum, Fintype.card_fin] at this
+      omega
+  have rk51 : Emb MK51 (pivots (K S)) → False := by
+    rintro ⟨ρ, γ, hemb⟩
+    have := pattern_rank S h2 MK51 hemb Pc51 Qc51 (gBlock B1) w51R (det_gB1 h2)
+    simp only [Fintype.card_sum, Fintype.card_fin] at this
+    omega
+  have rk51T : Emb (PT MK51) (pivots (K S)) → False := by
+    rintro ⟨ρ, γ, hemb⟩
+    have := pattern_rank S h2 (PT MK51) hemb (swapC Pc51) (swapC Qc51) (gBlock B1) w51C
+      (det_gB1 h2)
+    simp only [Fintype.card_sum, Fintype.card_fin] at this
+    omega
+  by_cases h11 : 11 ≤ (pivots (K S)).card
+  · have hc5 : Fintype.card ι + finrank F (K S) - 25 ≤ 5 := by omega
+    rcases emb11 _ h11 with h | (h | h) | (h | h) | (h | h) | (h | h)
+    · exact hP4 h
+    · exact rk51 h
+    · exact no_z6 h2 ((codim_of_emb S h2 Pz6 h).mono hc5)
+    · exact rk51T h
+    · exact no_z6 h2 ((codim_of_embT S h2 Pz6 h).mono hc5)
+    · exact rk51 h
+    · obtain ⟨ρ, γ, hemb⟩ := h
+      have := pattern_rank S h2 PKs hemb PcKs QcKs (gBlock B2) wKsR (det_gB2 h2)
+      simp only [Fintype.card_sum, Fintype.card_fin] at this
+      omega
+    · exact rk51T h
+    · obtain ⟨ρ, γ, hemb⟩ := h
+      have := pattern_rank S h2 (PT PKs) hemb (swapC PcKs) (swapC QcKs) (gBlock B2) wKsC
         (det_gB2 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-  by_cases h11 : 11 ≤ (pivots (K S)).card
-  · obtain ⟨ρ, γ, hemb⟩ := emb_diag (pivots (K S)) 3 (by norm_num) (by omega)
+  by_cases h3 : Emb (Pdiag 3) (pivots (K S))
+  · obtain ⟨ρ, γ, hemb⟩ := h3
     have := pattern_rank S h2 (Pdiag 3) hemb Pc4 Qc4 g4 w3 det_g4
     simp only [Fintype.card_fin] at this
     omega
-  · obtain ⟨ρ, γ, hemb⟩ := emb_diag (pivots (K S)) 2 (by norm_num) (by omega)
-    obtain ⟨lam, hlam⟩ := exists_lam5 S h2 (by omega)
-    obtain ⟨ℓ, hℓ⟩ := pattern_hyperplane (K S) (Pdiag 2) ρ γ hemb lam hlam
-    exact no_hyperplane ℓ hℓ
+  by_cases h10 : 10 ≤ (pivots (K S)).card
+  · have hc3 : Fintype.card ι + finrank F (K S) - 25 ≤ 3 := by omega
+    rcases emb10 _ h10 h3 with h | h
+    · exact no_F34 h2 ((codim_of_emb S h2 PF34 h).mono hc3)
+    · exact no_F34 h2 ((codim_of_embT S h2 PF34 h).mono hc3)
+  · have hm := emb_diag (pivots (K S)) 2 (by norm_num) (by omega)
+    exact no_diag2 ((codim_of_emb S h2 (Pdiag 2) hm).mono (by omega))
 
 end Schur
 
 /-- **Main theorem.** Let `F` be an infinite field of characteristic `≠ 2`. If
 `det (A₀ + A₁(X)) = perm₅(X)` for an affine-linear `m × m` matrix with `rank A₀ = m - 1`
-(a *regular* determinantal representation), then `m ≥ 18`. -/
-theorem rdc_perm5_ge_18 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+(a *regular* determinantal representation), then `m ≥ 20`. -/
+theorem rdc_perm5_ge_20 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
-    18 ≤ m := by
+    20 ≤ m := by
   obtain ⟨ι, _, _, hcard, ⟨S⟩⟩ := schur_normal_form (by norm_num) A₀ A₁ hdet hreg
-  have := card_ge_17 S h2
+  have := card_ge_19 S h2
   omega
 
 /-- Scaled version: `det (A₀ + A₁ X) = c · perm₅ X` with `c ≠ 0` (e.g. `c = -1`). -/
-theorem rdc_perm5_ge_18_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem rdc_perm5_ge_20_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (c : F) (hc : c ≠ 0)
     (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = c * X.permanent) (hreg : A₀.rank + 1 = m) :
-    18 ≤ m := by
+    20 ≤ m := by
   have hm : 0 < m := by
     by_contra h
     have h0 : m = 0 := by omega
@@ -225,7 +288,7 @@ theorem rdc_perm5_ge_18_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
   let i0 : Fin m := ⟨0, hm⟩
   let Dg : Matrix (Fin m) (Fin m) F := diagonal (fun i => if i = i0 then c⁻¹ else 1)
   have hD : Dg.det = c⁻¹ := by simp [Dg, det_diagonal]
-  apply rdc_perm5_ge_18 h2 (Dg * A₀) ((LinearMap.mulLeft F Dg).comp A₁)
+  apply rdc_perm5_ge_20 h2 (Dg * A₀) ((LinearMap.mulLeft F Dg).comp A₁)
   · intro X
     simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
     rw [← mul_add, det_mul, hD, hdet, inv_mul_cancel_left₀ hc]
@@ -233,31 +296,38 @@ theorem rdc_perm5_ge_18_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     exact hreg
 
 /-- The main theorem with the linear part given by its 25 coefficient matrices. -/
-theorem rdc_perm5_ge_18' [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+theorem rdc_perm5_ge_20' [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (B : Fin 5 → Fin 5 → Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : Matrix (Fin 5) (Fin 5) F,
       (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
-    (hreg : A₀.rank + 1 = m) : 18 ≤ m := by
+    (hreg : A₀.rank + 1 = m) : 20 ≤ m := by
   let A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F :=
     { toFun := fun X => ∑ i, ∑ j, X i j • B i j
       map_add' := fun X Y => by simp [add_smul, Finset.sum_add_distrib]
       map_smul' := fun s X => by simp [mul_smul, Finset.smul_sum] }
-  exact rdc_perm5_ge_18 h2 A₀ A₁ hdet hreg
+  exact rdc_perm5_ge_20 h2 A₀ A₁ hdet hreg
 
-/-- The complex case: `rdc_ℂ(perm₅) ≥ 18`. -/
+/-- The complex case: `rdc_ℂ(perm₅) ≥ 20`. -/
 theorem rdc_perm5_complex {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℂ)
     (B : Fin 5 → Fin 5 → Matrix (Fin m) (Fin m) ℂ)
     (hdet : ∀ X : Matrix (Fin 5) (Fin 5) ℂ,
       (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
-    (hreg : A₀.rank + 1 = m) : 18 ≤ m :=
-  rdc_perm5_ge_18' (by norm_num) A₀ B hdet hreg
+    (hreg : A₀.rank + 1 = m) : 20 ≤ m :=
+  rdc_perm5_ge_20' (by norm_num) A₀ B hdet hreg
 
-/-- The earlier, weaker bound, kept for reference. -/
+/-- The earlier, weaker bounds, kept for reference. -/
+theorem rdc_perm5_ge_18 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    18 ≤ m := by
+  have := rdc_perm5_ge_20 h2 A₀ A₁ hdet hreg
+  omega
+
 theorem rdc_perm5_ge_17 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
     17 ≤ m := by
-  have := rdc_perm5_ge_18 h2 A₀ A₁ hdet hreg
+  have := rdc_perm5_ge_20 h2 A₀ A₁ hdet hreg
   omega
 
 end Perm5
