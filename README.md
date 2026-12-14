@@ -17,6 +17,11 @@ theorem Perm6.rdc_perm6_ge_23 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : �
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
     23 ≤ m
+
+theorem Perm7.rdc_perm7_ge_26 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M7 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : M7 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    26 ≤ m
 ```
 
 `permₙ` is Mathlib's `Matrix.permanent`. Each theorem has the variants `_scaled`
@@ -68,8 +73,8 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/Limit.lean` | limit lemma: kernels of a polynomial matrix of rank `≤ c` have a limit of codimension `≤ c` at `t = 0` |
 | `PermN/Codim.lean` | general codimension case: a subspace of codimension `≤ h + d − n²` in the kernel of the Hessian on which `c3` vanishes, and its torus degeneration |
 | `PermN/NoVanish.lean` | cubic forms that do not vanish on large subspaces: `perm₃` (codim 2), the sum of the `3 × 3` subpermanents of a `3 × 4` matrix (codim 3), `x₀x₁x₂ + x₃x₄x₅ + x₆x₇x₈` (codim 1) |
-| `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `PermN/General.lean` | degree-independent line expansion, gradient/Hessian/cubic identification, pointwise cubic identity; Krylov inequality for degree 7 |
+| `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |
 | `Perm7/*.lean` | the same for `n = 7` |
 
