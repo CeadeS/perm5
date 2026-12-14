@@ -11,22 +11,20 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
 \newcommand{\perm}{\operatorname{perm}}
 \newcommand{\rank}{\operatorname{rank}}
 \newcommand{\dc}{\operatorname{dc}}
-\newcommand{\Sing}{\operatorname{Sing}}
-\newcommand{\codim}{\operatorname{codim}}
 \newcommand{\Span}{\operatorname{span}}
 \newcommand{\cD}{\mathcal{D}}
+\newcommand{\T}{\mathsf{T}}
 
 % TODO before submission: set the author name and affiliation.
-\title{A machine-checked lower bound of 17 for regular determinantal
-representations of the $5\times 5$ permanent}
+\title{Machine-checked lower bounds for regular determinantal
+representations of the $5\times 5$ and $6\times 6$ permanents}
 \author{[Author name]}
 \date{December 2026}
 
@@ -36,13 +34,16 @@ representations of the $5\times 5$ permanent}
 \begin{abstract}
 Let $\F$ be an infinite field of characteristic different from $2$.
 We prove that each regular determinantal representation of the $5\times 5$
-permanent over $\F$ has size at least $17$.
-The proof is formalized in Lean~4 with the Mathlib library.
-It uses no axioms other than the three standard axioms of Lean.
-Four kernel implementations accept the proof.
+permanent over $\F$ has size at least $18$, and that each regular
+determinantal representation of the $6\times 6$ permanent over $\F$ has size
+at least $21$.
+The proofs are formalized in Lean~4 with the Mathlib library.
+They use no axioms other than the three standard axioms of Lean.
+Four kernel implementations accept the proofs.
 Over $\C$, each determinantal representation of the permanent is regular.
 This fact is known but is not part of the formalization.
-Together with this fact, the result gives $\dc_{\C}(\perm_5)\ge 17$.
+Together with this fact, the results give $\dc_{\C}(\perm_5)\ge 18$ and
+$\dc_{\C}(\perm_6)\ge 21$.
 \end{abstract}
 
 \section{Introduction}
@@ -58,54 +59,73 @@ Here $\perm_n(X)=\sum_{\sigma}\prod_{i} x_{i\sigma(i)}$ is the permanent of an
 $n\times n$ matrix.
 
 The representation is \emph{regular} if $\rank A_0=m-1$.
-This is the convention of the formalization.
 Note that $\det A_0=\perm_n(0)=0$, thus $\rank A_0\le m-1$ in all cases.
 
 \paragraph{Known bounds.}
 Mignon and Ressayre~\cite{MignonRessayre} proved $\dc_{\C}(\perm_n)\ge n^2/2$.
 Cai, Chen and Li~\cite{CaiChenLi} proved a quadratic lower bound in each
 characteristic different from $2$.
+Yabe~\cite{Yabe} proved $\dc_{\R}(\perm_n)\ge (n-1)^2+1$.
 Grenet~\cite{Grenet} proved $\dc(\perm_n)\le 2^n-1$.
 Alper, Bogart and Velasco~\cite{ABV} proved $\dc(\perm_3)=7$.
 A recent preprint of Sheshadri~\cite{Sheshadri4} states $\dc_{\C}(\perm_4)=15$.
 A second preprint~\cite{SheshadriCubic} states lower bounds of order $n^3$;
-these bounds are stated for large $n$ only and do not apply to $n=5$.
-For $n=5$, the bounds of \cite{MignonRessayre} and \cite{Grenet} give
-$13\le\dc_{\C}(\perm_5)\le 31$.
-We found no better explicit lower bound for $n=5$ in the literature.
+these bounds are stated for large $n$ only.
+For $n=5$ and $n=6$, the bounds of \cite{MignonRessayre} and \cite{Grenet}
+give
+\[
+13\le\dc_{\C}(\perm_5)\le 31,\qquad 18\le\dc_{\C}(\perm_6)\le 63 .
+\]
+The bound of \cite{Yabe} gives $\dc_{\R}(\perm_5)\ge 17$ and
+$\dc_{\R}(\perm_6)\ge 26$.
 
-\paragraph{Result.}
-We write $V=\F^{5\times 5}$.
-
-\begin{theorem}\label{thm:main}
+\paragraph{Results.}
+\begin{theorem}\label{thm:five}
 Let $\F$ be an infinite field with $2\ne 0$.
-Let $A_0\in\F^{m\times m}$ and let $A_1\colon V\to\F^{m\times m}$ be linear.
-Assume that $\det(A_0+A_1(X))=\perm_5(X)$ for all $X\in V$ and that
+Let $A_0\in\F^{m\times m}$ and let $A_1\colon\F^{5\times 5}\to\F^{m\times m}$
+be linear.
+Assume that $\det(A_0+A_1(X))=\perm_5(X)$ for all $X$ and that
 $\rank A_0=m-1$.
-Then $m\ge 17$.
+Then $m\ge 18$.
 \end{theorem}
 
-Theorem~\ref{thm:main} is the statement that the Lean kernel checked.
+\begin{theorem}\label{thm:six}
+Let $\F$ be an infinite field with $2\ne 0$.
+Let $A_0\in\F^{m\times m}$ and let $A_1\colon\F^{6\times 6}\to\F^{m\times m}$
+be linear.
+Assume that $\det(A_0+A_1(X))=\perm_6(X)$ for all $X$ and that
+$\rank A_0=m-1$.
+Then $m\ge 21$.
+\end{theorem}
+
+These are the statements that the Lean kernel checked.
 The condition $2\ne 0$ is necessary, because $\perm_n=\det_n$ in
 characteristic $2$.
+If $\F$ is a subfield of $\R$, then the bound of \cite{Yabe} is better than
+Theorem~\ref{thm:six}, and Theorem~\ref{thm:five} is better than the bound of
+\cite{Yabe} by $1$.
 
 \paragraph{Method.}
-The proof uses the method that Sheshadri~\cite{Sheshadri4} gives for $n=4$:
+The proofs use the method that Sheshadri~\cite{Sheshadri4} gives for $n=4$:
 a normal form from a Schur complement, a totally isotropic subspace, a rank
 bound from the Hessian, and a degeneration by a torus action.
-Lemma~\ref{lem:cubic} is the step that we did not find in the literature.
+In addition, we use the term of degree $3$ of the permanent on lines through
+the points of a linear subspace.
 We replaced the limit argument in a Grassmannian by an elementary argument
-with one polynomial in one variable (Lemma~\ref{lem:torus}).
+with polynomials in one variable.
 
 \section{Normal form}
 
-Let $A_0,A_1$ be as in Theorem~\ref{thm:main} and let $h=m-1$.
+Let $n\ge 5$ be an integer and $V=\F^{n\times n}$.
+Let $\F$ be an infinite field with $2\ne 0$.
+Let $A_0,A_1$ be a regular determinantal representation of $\perm_n$ of size
+$m$, and let $h=m-1$.
 
 \begin{lemma}\label{lem:normal}
 There are linear maps $b\colon V\to\F^{1\times h}$, $c\colon V\to\F^{h\times 1}$
 and $D\colon V\to\F^{h\times h}$ such that, for all $X\in V$,
 \[
-bc=0,\qquad bDc=0,\qquad bD^2c=0,\qquad bD^3c=\perm_5(X),
+bD^kc=0\quad(0\le k\le n-3),\qquad bD^{n-2}c=\perm_n(X),
 \]
 where $b=b(X)$, $c=c(X)$ and $D=D(X)$.
 \end{lemma}
@@ -119,22 +139,22 @@ For a scalar $t$, write
 P\,(A_0+tA_1(X))\,Q=\begin{pmatrix} t\,a & -t\,b'\\ t\,c & I_h-tD\end{pmatrix}.
 \]
 The entries $a,b',c,D$ are linear in $X$.
-The Schur complement formula and $\perm_5(tX)=t^5\perm_5(X)$ give
+The Schur complement formula and $\perm_n(tX)=t^n\perm_n(X)$ give
 \[
-\kappa\,t^5\perm_5(X)=\det(I_h-tD)\cdot
+\kappa\,t^n\perm_n(X)=\det(I_h-tD)\cdot
 \Bigl(t\,a+\sum_{k\ge 0}t^{k+2}\,b'D^kc\Bigr)
 \]
 as an identity of formal power series in $t$.
 The constant term of $\det(I_h-tD)$ is $1$.
-A comparison of the coefficients of $t,t^2,\dots,t^5$ gives $a=0$,
-$b'c=b'Dc=b'D^2c=0$ and $b'D^3c=\kappa\perm_5(X)$.
+A comparison of the coefficients of $t,t^2,\dots,t^n$ gives $a=0$,
+$b'D^kc=0$ for $k\le n-3$, and $b'D^{n-2}c=\kappa\perm_n(X)$.
 Let $b=\kappa^{-1}b'$.
 \end{proof}
 
 In the formal proof, the power series is replaced by an identity in $\F[t]$
 that uses the adjugate of $I_h-tD$.
 
-\section{A totally isotropic subspace}
+\section{Totally isotropic subspaces}
 
 Let $b,c,D$ be as in Lemma~\ref{lem:normal}.
 Let $K=\ker b\cap\ker c\subseteq V$ and $d=\dim K$.
@@ -143,90 +163,175 @@ Let $W=\F^{1\times h}\times\F^{h\times 1}$ with the symmetric bilinear form
 \langle(\beta,\gamma),(\beta',\gamma')\rangle=\beta\gamma'+\beta'\gamma .
 \]
 This form is nondegenerate and $\dim W=2h$.
-Thus each totally isotropic subspace of $W$ has dimension at most $h$.
+Thus $\dim T+\dim T^{\perp}=2h$ for each subspace $T$ of $W$, and each
+totally isotropic subspace of $W$ has dimension at most $h$.
 Let $\Phi(y)=(b(y),c(y))$ and $U=\Phi(V)$.
-Then $\dim U=25-d$.
-For $z\in K$, let $\cD_z(\beta,\gamma)=(\beta D(z),D(z)\gamma)$.
-The map $\cD_z$ is self-adjoint for the form.
-For $z\in K$ and $y,y'\in V$, let
-\[
-H_z(y,y')=b(y)D(z)^3c(y')+b(y')D(z)^3c(y)
-=\langle\cD_z\Phi(y),\cD_z^2\Phi(y')\rangle .
-\]
+Then $\dim U=n^2-d$.
+For $z\in V$, let $\cD_z(\beta,\gamma)=(\beta D(z),D(z)\gamma)$.
+The map $\cD_z$ is self-adjoint for the form. Thus, for $i,j\ge 0$,
+\begin{equation}\label{eq:pair}
+\langle\cD_z^i\Phi(y),\cD_z^j\Phi(y')\rangle
+=b(y)D(z)^{i+j}c(y')+b(y')D(z)^{i+j}c(y).
+\end{equation}
+For $z\in K$, let $H_z(y,y')$ be the right side of \eqref{eq:pair} for
+$i+j=n-2$.
+For $z,y\in V$, let $c_3(z,y)$ be the coefficient of $\lambda^3$ in the
+polynomial $\perm_n(z+\lambda y)$.
 
-\begin{lemma}\label{lem:krylov}
-Let $z\in K$.
+\begin{lemma}\label{lem:line}
+Let $z\in K$ and $y,y'\in V$.
 \begin{enumerate}
-\item The subspace $U+\cD_zU$ is totally isotropic. In particular $25-d\le h$.
-\item The polynomial $\perm_5$ and its first partial derivatives are zero at
-$z$. The form $H_z$ is the Hessian form of $\perm_5$ at $z$.
-\item Let $y_1,\dots,y_k,y'_1,\dots,y'_k\in V$ such that the matrix
-$\bigl(H_z(y_i,y'_j)\bigr)_{i,j}$ is invertible. Then $25-d+k\le h$.
+\item The right side of \eqref{eq:pair} is zero if $i+j\le n-3$.
+\item The polynomial $\perm_n$ and its first partial derivatives are zero at
+$z$. The form $H_z$ is the Hessian form of $\perm_n$ at $z$.
+\item $c_3(z,y)=\sum_{i+j=n-3}b(y)\,D(z)^iD(y)D(z)^j\,c(y)$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Let $y\in V$. Because $b(z)=0$ and $c(z)=0$, the identities of
-Lemma~\ref{lem:normal} at the point $z+y$ are
+Let $\lambda\in\F$. Because $b(z)=0$ and $c(z)=0$, the identities of
+Lemma~\ref{lem:normal} at the point $z+\lambda y$ are
 \[
-b(y)\,(D(z)+D(y))^k\,c(y)=0\quad(k=0,1,2),\qquad
-b(y)\,(D(z)+D(y))^3\,c(y)=\perm_5(z+y).
+\lambda^2\,b(y)\,(D(z)+\lambda D(y))^k\,c(y)=
+\begin{cases}0&(k\le n-3),\\ \perm_n(z+\lambda y)&(k=n-2).\end{cases}
 \]
-The cases $k=0,1$, together with the identities at $y$, give $b(y)c(y)=0$ and
-$b(y)D(z)c(y)=0$.
-The case $k=2$ at $y$ and at $-y$ gives $2\,b(y)D(z)^2c(y)=0$.
-Because $2\ne 0$, we get $b(y)D(z)^jc(y)=0$ for $j=0,1,2$ and all $y$.
-Polarization in $y$ gives
-$\langle U,U\rangle=\langle U,\cD_zU\rangle=\langle U,\cD_z^2U\rangle=0$,
-and $\langle\cD_zU,\cD_zU\rangle=\langle U,\cD_z^2U\rangle$.
-This proves~(1).
-
-For~(2), replace $y$ by $\lambda y$ in the last identity. This gives
-$\perm_5(z+\lambda y)=\lambda^2\,b(y)(D(z)+\lambda D(y))^3c(y)$.
-The right side has no terms of degree $0$ or $1$ in $\lambda$, and its term
-of degree $2$ is $\lambda^2 b(y)D(z)^3c(y)$.
-
-For~(3), assume $\sum_i a_i\cD_z\Phi(y_i)\in U$ for scalars $a_i$.
-Pair this vector with $\cD_z^2\Phi(y'_j)$.
-Because $\langle U,\cD_z^2U\rangle=0$, we get $\sum_ia_iH_z(y_i,y'_j)=0$
-for all $j$. Thus all $a_i$ are zero.
-Therefore the subspace $U+\Span\{\cD_z\Phi(y_i)\}$ has dimension $25-d+k$.
-It is totally isotropic by~(1).
+The field is infinite. Thus, for $k\le n-3$, the polynomial
+$b(y)(D(z)+\lambda D(y))^kc(y)$ in $\lambda$ is zero.
+Its constant term is $b(y)D(z)^kc(y)$.
+The right side of \eqref{eq:pair} is the polar form of the quadratic form
+$y\mapsto b(y)D(z)^{i+j}c(y)$. This proves~(1).
+For $k=n-2$, the identity shows that $\perm_n(z+\lambda y)$ has no terms of
+degree $0$ or $1$ in $\lambda$, that its term of degree $2$ is
+$\lambda^2\,b(y)D(z)^{n-2}c(y)$, and that its term of degree $3$ is as
+in~(3).
 \end{proof}
 
+\begin{lemma}\label{lem:rank}
+Let $z\in K$ and $y_1,\dots,y_k,y'_1,\dots,y'_k\in V$ such that the matrix
+$\bigl(H_z(y_i,y'_j)\bigr)_{i,j}$ is invertible. The case $k=0$ is permitted.
+\begin{enumerate}
+\item $n^2-d+k\le h$.
+\item If $n\ge 6$, then $2(n^2-d)+3k\le 2h$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $T_1=U+\Span\{\cD_z\Phi(y_i)\}$.
+By \eqref{eq:pair} and Lemma~\ref{lem:line}(1), the form is zero on
+$T_1\times T_1$, because $2\le n-3$.
+Assume $\sum_ia_i\cD_z\Phi(y_i)\in U$ for scalars $a_i$.
+Pair this vector with $\cD_z^{n-3}\Phi(y'_j)$.
+The result is $\sum_ia_iH_z(y_i,y'_j)=0$ for all $j$. Thus all $a_i$ are zero.
+Therefore $\dim T_1=n^2-d+k$. This proves~(1).
+
+Let $n\ge 6$ and $T_2=T_1+\Span\{\cD_z^2\Phi(y_i)\}$.
+Assume $u+\sum_ia_i\cD_z\Phi(y_i)+\sum_ia'_i\cD_z^2\Phi(y_i)=0$ with
+$u\in U$.
+Pair this vector with $\cD_z^{n-4}\Phi(y'_j)$, and then with
+$\cD_z^{n-3}\Phi(y'_j)$.
+This gives $a'_i=0$ and then $a_i=0$ for all $i$.
+Therefore $\dim T_2=n^2-d+2k$.
+The form is zero on $T_1\times T_2$, because $3\le n-3$.
+Thus $T_1\subseteq T_2^{\perp}$ and $\dim T_1+\dim T_2\le 2h$.
+\end{proof}
+
+\section{The term of degree 3}
+
 \begin{lemma}\label{lem:cubic}
-Assume $h=25-d$. Let $z\in K$ and $y\in V$.
-Then the coefficient of $\lambda^3$ in $\perm_5(z+\lambda y)$ is zero.
+Let $n\in\{5,6\}$, $z\in K$ and $y\in V$.
+Assume that $\cD_z\Phi(y)\in U$.
+Then $c_3(z,y)=0$.
 \end{lemma}
 
 \begin{proof}
 Write $B=b(y)$, $C=c(y)$, $Z=D(z)$ and $Y=D(y)$.
-By the proof of Lemma~\ref{lem:krylov}, the coefficient is
-$B(Z^2Y+ZYZ+YZ^2)C$.
-The subspace $U+\F\,\cD_z\Phi(y)$ is totally isotropic and $\dim U=h$.
-Thus $\cD_z\Phi(y)\in U$.
-Hence there is $w\in V$ with $b(w)=BZ$ and $c(w)=ZC$. Let $W'=D(w)$.
-The polynomial $bD^2c$ is zero at $tz+sy+\varepsilon w$.
-Its coefficient of $ts^2\varepsilon$ is
+There is $w\in V$ with $b(w)=BZ$ and $c(w)=ZC$. Let $W'=D(w)$.
+We use Lemma~\ref{lem:normal} at the point $tz+sy+\varepsilon w$.
+At this point, $b=sB+\varepsilon BZ$, $c=sC+\varepsilon ZC$ and
+$D=tZ+sY+\varepsilon W'$.
+
+Let $n=5$. The coefficient of $ts^2\varepsilon$ in $bD^2c$ and the
+coefficient of $s\varepsilon^2$ in $bDc$ are
+\begin{align*}
+B(ZW'+W'Z)C+B(ZY+YZ)ZC+BZ(ZY+YZ)C&=0,\\
+BW'ZC+BZYZC+BZW'C&=0 .
+\end{align*}
+The difference is $B(Z^2Y+ZYZ+YZ^2)C=0$.
+This is $c_3(z,y)=0$ by Lemma~\ref{lem:line}(3).
+
+Let $n=6$ and $\Theta=Z^2Y+ZYZ+YZ^2$.
+The coefficient of $t^2s^2\varepsilon$ in $bD^3c$ and the
+coefficient of $ts\varepsilon^2$ in $bD^2c$ are
+\begin{align*}
+B(Z^2W'+ZW'Z+W'Z^2)C+B\Theta ZC+BZ\Theta C&=0,\\
+B(ZW'+W'Z)ZC+BZ(ZW'+W'Z)C+BZ(ZY+YZ)ZC&=0 .
+\end{align*}
+The difference is $B(Z^3Y+Z^2YZ+ZYZ^2+YZ^3)C=BZW'ZC$.
+The right side is $b(w)D(w)c(w)$, which is zero by Lemma~\ref{lem:normal}.
+\end{proof}
+
+\begin{lemma}\label{lem:lam}
+Assume $h\le n^2-d+1$.
+Then there is a bilinear form $\mu$ on $V\times V$ such that, for all
+$z\in K$ and $y\in V$, the equation $\mu(z,y)=0$ implies
+$\cD_z\Phi(y)\in U$.
+\end{lemma}
+
+\begin{proof}
+Let $z\in K$ and $y,y'\in V$. Write $x_y=\cD_z\Phi(y)$.
+By \eqref{eq:pair} and Lemma~\ref{lem:line}(1), we have $x_y\in U^{\perp}$
+and $\langle x_y,x_{y'}\rangle=0$, and $U$ is totally isotropic.
+
+By Lemma~\ref{lem:rank}(1) with $k=0$, we have $h\ge n^2-d$.
+If $h=n^2-d$, then $\dim U=h$. The subspace $U+\F x_y$ is totally isotropic,
+thus $x_y\in U$. Let $\mu=0$.
+
+Let $h=n^2-d+1$. Then $\dim U=h-1$ and $\dim U^{\perp}=h+1$.
+We show that there are $e,f\in U^{\perp}$ with
 \[
-B(ZW'+W'Z)C+B(ZY+YZ)c(w)+b(w)(ZY+YZ)C=0 .
+\langle e,e\rangle=\langle f,f\rangle=0,\qquad\langle e,f\rangle=1,\qquad
+U^{\perp}=U\oplus\F e\oplus\F f .
 \]
-The polynomial $bDc$ is zero at $sy+\varepsilon w$.
-Its coefficient of $s\varepsilon^2$ is
+Let $U_2$ be the image of $U$ in $\F^{h\times 1}$ under the second
+projection.
+The space of all $\beta$ with $\beta\gamma=0$ for all $\gamma\in U_2$ has
+dimension $h-\dim U_2$.
+The space of all $\beta$ with $(\beta,0)\in U$ has dimension
+$\dim U-\dim U_2=h-1-\dim U_2$.
+Thus there is $\beta$ such that $e=(\beta,0)$ is in $U^{\perp}$ and not in
+$U$. We have $\langle e,e\rangle=0$.
+Because $\dim(U+\F e)^{\perp}=h$, there is $g\in U^{\perp}$ with
+$\langle e,g\rangle=1$.
+Let $f=g-\tfrac12\langle g,g\rangle e$.
+The sum $U+\F e+\F f$ is direct, and it has dimension $h+1$.
+
+For $z\in V$ and $y\in V$, let
+$\alpha_z(y)=\langle\cD_z\Phi(y),f\rangle$ and
+$\beta_z(y)=\langle\cD_z\Phi(y),e\rangle$.
+These maps are bilinear in $(z,y)$.
+For $z\in K$ we have $x_y-\alpha_z(y)e-\beta_z(y)f\in U$, and thus
 \[
-BW'c(w)+b(w)Yc(w)+b(w)W'C=0 .
+0=\langle x_y,x_{y'}\rangle=\alpha_z(y)\beta_z(y')+\alpha_z(y')\beta_z(y).
 \]
-Substitute $b(w)=BZ$ and $c(w)=ZC$ in the two equations and subtract.
-The result is $B(Z^2Y+ZYZ+YZ^2)C=0$.
+For $y=y'$ this gives $\alpha_z(y)\beta_z(y)=0$, because $2\ne 0$.
+Assume that there are $y_1,y_2$ with $\alpha_z(y_1)\ne 0$ and
+$\beta_z(y_2)\ne 0$.
+Then $\beta_z(y_1)=0$ and $\alpha_z(y_2)=0$, and the equation for
+$(y_1,y_2)$ gives a contradiction.
+Thus $\alpha_z=0$ or $\beta_z=0$ for each $z\in K$.
+The sets $\{z\in K:\alpha_z=0\}$ and $\{z\in K:\beta_z=0\}$ are subspaces
+of $K$ and their union is $K$. Thus one of them is $K$.
+In the first case let $\mu(z,y)=\beta_z(y)$, in the second case let
+$\mu(z,y)=\alpha_z(y)$.
 \end{proof}
 
 \section{Degeneration to coordinate subspaces}
 
-A \emph{cell} is a pair $(i,j)$ with $1\le i,j\le 5$.
+A \emph{cell} is a pair $(i,j)$ with $1\le i,j\le n$.
 Let $E_p$ be the matrix with entry $1$ in the cell $p$ and $0$ in all other
 cells.
-The \emph{weight} of the cell $(i,j)$ is $w(i,j)=(i-1)+5(j-1)$.
-The $25$ weights are different.
+The \emph{weight} of the cell $(i,j)$ is $w(i,j)=(i-1)+n(j-1)$.
+The $n^2$ weights are different.
 For $t\in\F$, let $\tau_t\colon V\to V$ multiply the entry in each cell $p$
 by $t^{w(p)}$.
 The \emph{leading cell} of a nonzero matrix is its nonzero cell of smallest
@@ -240,6 +345,11 @@ $V_S=\Span\{E_p:p\in S\}$.
 \item Let $f$ be a polynomial on $V$ and let $e\ge 0$ such that
 $f(\tau_tX)=t^ef(X)$ for all $t$ and $X$. If $f$ is zero on $K$, then $f$ is
 zero on $V_S$.
+\item Let $\mu$ be a bilinear form on $V\times V$ such that, for all $z\in K$
+and $y\in V$, the equation $\mu(z,y)=0$ implies $c_3(z,y)=0$.
+Let $z_0\in V_S$.
+Then there is a linear form $\ell$ on $V$ such that, for all $y\in V$, the
+equation $\ell(y)=0$ implies $c_3(z_0,y)=0$.
 \end{enumerate}
 \end{lemma}
 
@@ -257,123 +367,242 @@ For $t\ne 0$ we have $Z(t)=\tau_t(k_t)$ with $k_t\in K$, thus
 $f(Z(t))=t^ef(k_t)=0$.
 The polynomial $f(Z(t))$ in $t$ has infinitely many zeros.
 Thus it is zero at $t=0$.
+
+(3) Let $Z(t)$ and $k_t$ be as in~(2) with $Z(0)=z_0$.
+Each product in $\perm_n$ has the same sum of weights $\omega$.
+Thus $c_3(\tau_tz,\tau_ty)=t^{\omega}c_3(z,y)$.
+There are polynomials $A_q(t)$, one for each cell $q$, and an integer $M$
+such that $t^M\mu(k_t,\tau_t^{-1}Y)=\sum_qA_q(t)Y_q$ for all $t\ne 0$ and
+$Y\in V$.
+Thus, for $t\ne 0$,
+\begin{equation}\label{eq:hyper}
+\sum_qA_q(t)Y_q=0\quad\text{implies}\quad c_3(Z(t),Y)=0 .
+\end{equation}
+If all $A_q$ are zero, then $c_3(Z(t),y)=0$ for all $y$ and all $t\ne 0$,
+thus also for $t=0$. Let $\ell=0$.
+If not, let $t^r$ be the largest power of $t$ that divides all $A_q$, and
+write $A_q=t^rB_q$. There is a cell $q_0$ with $B_{q_0}(0)\ne 0$.
+Let $\ell(y)=\sum_qB_q(0)y_q$.
+Let $y\in V$ with $\ell(y)=0$ and define
+\[
+Y(t)=B_{q_0}(0)^{-1}\Bigl(B_{q_0}(t)\,y-\sum_qB_q(t)y_q\cdot E_{q_0}\Bigr).
+\]
+Then $Y(0)=y$ and $\sum_qB_q(t)Y(t)_q=0$ for all $t$.
+By \eqref{eq:hyper}, the polynomial $c_3(Z(t),Y(t))$ is zero for all
+$t\ne 0$. Thus it is zero at $t=0$.
 \end{proof}
 
 The condition of Lemma~\ref{lem:torus}(2) holds for each partial derivative
-of $\perm_5$ of any order, and for each minor of the Hessian matrix
-$\bigl(\partial^2\perm_5/\partial x_p\partial x_q\bigr)$ whose rows and
+of $\perm_n$ of any order, and for each minor of the Hessian matrix
+$\bigl(\partial^2\perm_n/\partial x_p\partial x_q\bigr)$ whose rows and
 columns are given by fixed lists of cells.
 
-\section{Proof of Theorem~\ref{thm:main}}
+\section{Proofs of the theorems}
 
+Let $n\in\{5,6\}$.
 A \emph{matching} is a set of cells in different rows and different columns.
 A \emph{line} is a row or a column.
+Let $P$ be an $n\times n$ matrix with entries $0$ and $1$.
+We say that $S$ \emph{contains a copy of} $P$ if there are permutations
+$\rho,\gamma$ of $\{1,\dots,n\}$ such that $(\rho(i),\gamma(j))\in S$ for all
+cells $(i,j)$ with $P_{ij}=1$.
+The polynomial $\perm_n$ does not change if we permute the rows and the
+columns of $X$, or if we transpose $X$.
+
+\begin{lemma}\label{lem:minor}
+Let $P$ be an $n\times n$ matrix with entries $0$ and $1$, and let
+$p_1,\dots,p_k$, $q_1,\dots,q_k$ be cells such that the matrix
+$\bigl(\partial^2\perm_n/\partial x_{p_i}\partial x_{q_j}\,(P)\bigr)_{i,j}$
+has a nonzero determinant in $\F$.
+Assume that $S$ contains a copy of $P$ or of $P^{\T}$.
+Then $h\ge 25-d+k$ if $n=5$, and $2h\ge 2(36-d)+3k$ if $n=6$.
+\end{lemma}
+
+\begin{proof}
+Apply the permutations $\rho,\gamma$, and the transposition if necessary,
+to $P$ and to the cells $p_i,q_j$.
+The result is a matrix $P'\in V_S$ and cells $p'_i,q'_j$ with the same matrix
+of second derivatives.
+By Lemma~\ref{lem:torus}(2), the Hessian minor with the rows $p'_i$ and the
+columns $q'_j$ is not zero at some $z\in K$.
+Use Lemma~\ref{lem:line}(2) and Lemma~\ref{lem:rank}.
+\end{proof}
 
 \begin{lemma}\label{lem:S}
 \begin{enumerate}
-\item $S$ contains no matching of size $4$.
-\item If $S$ contains a matching of size $3$, then $h\ge 29-d$.
-\item If $S$ contains all cells of three rows, or of three columns, with at
-most one exception, then $h\ge 31-d$.
-\item If $h=25-d$, then $S$ contains no matching of size $2$.
+\item $S$ contains no matching of size $n-1$.
+\item If $S$ contains a matching of size $n-2$, then the conclusion of
+Lemma~\ref{lem:minor} holds with $k=4$.
+\item If $h\le n^2-d+1$, then $S$ contains no matching of size $n-3$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(1) Let $p_1,\dots,p_4\in S$ be a matching and let $p_5$ be the cell such that
-$p_1,\dots,p_5$ is a matching.
-The value of $\partial\perm_5/\partial x_{p_5}$ at $E_{p_1}+\dots+E_{p_4}$ is $1$.
-This contradicts Lemma~\ref{lem:krylov}(2) and Lemma~\ref{lem:torus}(2).
+Let $p_1,\dots,p_r\in S$ be a matching and $z_0=E_{p_1}+\dots+E_{p_r}$.
+Then $z_0\in V_S$.
 
-(2) Let $p_1,p_2,p_3\in S$ be a matching. Let $i_4,i_5$ be the other rows and
-$j_4,j_5$ the other columns.
-At $z_0=E_{p_1}+E_{p_2}+E_{p_3}$, the Hessian minor with the rows
-$(i_4,j_4),(i_5,j_5),(i_4,j_5),(i_5,j_4)$ and the columns
-$(i_5,j_5),(i_4,j_4),(i_5,j_4),(i_4,j_5)$ is the determinant of the identity
-matrix.
-By Lemma~\ref{lem:torus}(2), this minor is not zero at some $z\in K$.
-Lemma~\ref{lem:krylov}(3) with $k=4$ gives $h\ge 29-d$.
+(1) Let $r=n-1$ and let $p$ be the cell such that $p_1,\dots,p_r,p$ is a
+matching. The value of $\partial\perm_n/\partial x_p$ at $z_0$ is $1$.
+This contradicts Lemma~\ref{lem:line}(2) and Lemma~\ref{lem:torus}(2).
 
-(3) Assume that $S$ contains all cells of the rows $r_1,r_2,r_3$ except
-possibly the cell $(r_1,c)$.
-Let $z_0$ be the sum of $E_p$ over these $14$ cells.
-Let $r_4,r_5$ be the other rows and let $a_1,a_2,a_3$ be three columns
-different from $c$.
-The second derivative of $\perm_5$ at $z_0$ in the cells $(r_4,a_i)$ and
-$(r_5,a_j)$ is $4$ if $i\ne j$ and $0$ if $i=j$.
-It is $0$ for two cells in the same row.
-Thus the Hessian minor with the rows $(r_4,a_1),(r_4,a_2),(r_4,a_3),(r_5,a_1),
-(r_5,a_2),(r_5,a_3)$ and the columns $(r_5,a_1),(r_5,a_2),(r_5,a_3),(r_4,a_1),
-(r_4,a_2),(r_4,a_3)$ is $(\det B)^2$, where $B$ is the $3\times 3$ matrix with
-diagonal entries $0$ and all other entries $4$.
-We have $\det B=2^7\ne 0$.
-As in~(2), Lemma~\ref{lem:krylov}(3) with $k=6$ gives $h\ge 31-d$.
-The proof for columns is the same.
+(2) Let $r=n-2$. Let $i,i'$ be the other rows and $j,j'$ the other columns.
+At $z_0$, the matrix of second derivatives with the rows
+$(i,j),(i',j'),(i,j'),(i',j)$ and the columns $(i',j'),(i,j),(i',j),(i,j')$
+is the identity matrix.
+Continue as in the proof of Lemma~\ref{lem:minor}.
 
-(4) Let $p_1,p_2\in S$ be a matching and let $p_3,p_4,p_5$ be cells such that
-$p_1,\dots,p_5$ is a matching.
-The value of $\partial^3\perm_5/\partial x_{p_3}\partial x_{p_4}\partial x_{p_5}$
-at $E_{p_1}+E_{p_2}$ is $1$.
-By Lemma~\ref{lem:cubic}, this derivative is zero on $K$.
-This contradicts Lemma~\ref{lem:torus}(2).
+(3) Let $r=n-3$.
+By Lemma~\ref{lem:lam}, Lemma~\ref{lem:cubic} and Lemma~\ref{lem:torus}(3),
+there is a linear form $\ell$ on $V$ such that $\ell(y)=0$ implies
+$c_3(z_0,y)=0$.
+Let $y$ be a matrix whose nonzero entries are in the other three rows and
+the other three columns, and let $y'$ be this $3\times 3$ block.
+Then $\perm_n(z_0+\lambda y)=\lambda^3\perm_3(y')$, thus
+$c_3(z_0,y)=\perm_3(y')$.
+The restriction of $\ell$ is a linear form $\ell'$ on $\F^{3\times 3}$.
+If $\ell'=0$, let $y'$ be the identity matrix.
+If $\ell'(E_q)\ne 0$ for a cell $q$, let $\Pi$ be a permutation matrix
+with entry $0$ in $q$, and let $y'=\Pi-\ell'(\Pi)\,\ell'(E_q)^{-1}E_q$.
+In both cases $\ell'(y')=0$ and $\perm_3(y')=1$. This is a contradiction.
+\end{proof}
+
+For Lemma~\ref{lem:minor} we use the following matrices.
+\[
+P_1=\begin{pmatrix}0&1&1&1&0\\1&0&1&1&1\\1&1&1&1&1\\0&0&0&0&0\\0&0&0&0&0\end{pmatrix},\quad
+P_2=\begin{pmatrix}1&1&1&0&0\\1&1&1&1&0\\1&1&1&1&1\\0&0&0&0&0\\0&0&0&0&0\end{pmatrix},\quad
+P_3=\begin{pmatrix}1&1&1&1&1\\1&1&1&1&1\\1&0&0&0&0\\1&0&0&0&0\\1&0&0&0&0\end{pmatrix},
+\]
+\[
+P_4=\begin{pmatrix}1&1&1&1&0&0\\1&1&1&1&1&0\\1&1&1&1&1&0\\0&0&0&0&0&1\\
+0&0&0&0&0&0\\0&0&0&0&0&0\end{pmatrix},\qquad
+G_1=\begin{pmatrix}0&4&3&3\\4&0&2&2\\3&2&0&2\\3&2&2&0\end{pmatrix}.
+\]
+Let $J_3$ be the $3\times 3$ matrix with diagonal entries $0$ and all other
+entries $1$. We have $\det J_3=2$ and $\det G_1=-2^7$.
+
+\begin{lemma}\label{lem:witness}
+In each of the following cases, the matrix of second derivatives of
+$\perm_n$ at $P$ with the rows $p_1,\dots,p_k$ and the columns
+$q_1,\dots,q_k$ is the block diagonal matrix with two blocks $G$.
+\begin{enumerate}
+\item $P=P_1$, $k=8$, $G=G_1$; $p=(4,1),\dots,(4,4),(5,1),\dots,(5,4)$ and
+$q=(5,1),\dots,(5,4),(4,1),\dots,(4,4)$.
+\item $P=P_2$, $k=6$, $G=J_3$; $p=(4,1),(4,2),(4,3),(5,1),(5,2),(5,3)$ and
+$q=(5,1),(5,2),(5,3),(4,1),(4,2),(4,3)$.
+\item $P=P_3$, $k=6$, $G=2J_3$; $p=(3,2),(4,2),(5,2),(3,3),(4,3),(5,3)$ and
+$q=(3,3),(4,3),(5,3),(3,2),(4,2),(5,2)$.
+\item $P=P_4$, $k=6$, $G=4J_3$; $p=(5,1),(5,2),(5,3),(6,1),(6,2),(6,3)$ and
+$q=(6,1),(6,2),(6,3),(5,1),(5,2),(5,3)$.
+\end{enumerate}
+The same holds for the transposed matrices and cells.
+In each case the determinant is, up to sign, a power of $2$.
+\end{lemma}
+
+\begin{proof}
+The second derivative of $\perm_n$ in two cells in different rows and
+columns is the permanent of the matrix without these rows and columns.
+It is zero for two cells in the same row or the same column.
+The proof is a direct computation.
 \end{proof}
 
 We use the theorem of K\H{o}nig: if a set of cells contains no matching of
-size $k+1$, then $k$ lines cover it.
+size $r+1$, then $r$ lines cover it.
 The formal proof derives the necessary cases from the theorem of
 Hall~\cite{Hall}.
-Lines cover at most $5$ cells each.
-Two rows and one column, or one row and two columns, cover $13$ cells.
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Assume $h\le 15$. Lemma~\ref{lem:krylov}(1) gives $d\ge 10$.
-Let $s=|S|$. Then $s\ge d\ge 10$ by Lemma~\ref{lem:torus}(1).
+\begin{proof}[Proof of Theorem~\ref{thm:five}]
+Let $n=5$ and assume $h\le 16$.
+Lemma~\ref{lem:rank}(1) with $k=0$ gives $d\ge 9$.
+Let $s=|S|$. Then $s\ge d$ by Lemma~\ref{lem:torus}(1).
 By Lemma~\ref{lem:S}(1) and the theorem of K\H{o}nig, three lines cover $S$.
 Thus $s\le 15$.
+Two rows and one column cover $13$ cells, and also one row and two columns.
 
-If $s\ge 14$, then the three lines are three rows or three columns, and $S$
+Let $s\ge 14$. Then the three lines are three rows or three columns, and $S$
 contains all their cells with at most one exception.
-Lemma~\ref{lem:S}(3) gives $h\ge 31-d\ge 31-s\ge 16$.
+We can move the rows to the positions $1,2,3$ and the exception to the cell
+$(1,5)$. Thus $S$ contains a copy of $P_1$ or of $P_1^{\T}$.
+Lemma~\ref{lem:minor} and Lemma~\ref{lem:witness}(1) give
+$h\ge 33-d\ge 33-s\ge 18$.
 
-If $11\le s\le 13$, then two lines do not cover $S$.
+Let $s=13$. If the three lines are two rows and one column, then $S$ contains
+all their cells, and this is a copy of $P_3$.
+If the three lines are three rows, then $S$ contains all their cells with two
+exceptions. We can move the rows to the positions $1,2,3$ and the exceptions
+to two of the cells $(1,4),(1,5),(2,5)$. Thus $S$ contains a copy of $P_2$.
+The other cases are the transposed cases.
+Lemma~\ref{lem:minor} and Lemma~\ref{lem:witness}(2),(3) give
+$h\ge 31-d\ge 18$.
+
+Let $11\le s\le 12$. Two lines do not cover $S$.
 Thus $S$ contains a matching of size $3$.
-Lemma~\ref{lem:S}(2) gives $h\ge 29-d\ge 29-s\ge 16$.
+Lemma~\ref{lem:S}(2) gives $h\ge 29-d\ge 17$.
 
-If $s=10$, then $d=10$ and $h=15=25-d$.
-One line does not cover $S$, thus $S$ contains a matching of size $2$.
-This contradicts Lemma~\ref{lem:S}(4).
+Let $s\le 10$. Then $d\le 10$ and $h\le 16\le 26-d$.
+Because $s\ge 9$, one line does not cover $S$. Thus $S$ contains a matching
+of size $2$. This contradicts Lemma~\ref{lem:S}(3).
 
-Each case contradicts $h\le 15$. Thus $h\ge 16$ and $m\ge 17$.
+Each case contradicts $h\le 16$. Thus $h\ge 17$ and $m\ge 18$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:six}]
+Let $n=6$ and assume $h\le 19$.
+Lemma~\ref{lem:rank}(1) with $k=0$ gives $d\ge 17$.
+Let $s=|S|\ge d$.
+By Lemma~\ref{lem:S}(1) and the theorem of K\H{o}nig, four lines cover $S$.
+Thus $s\le 24$.
+Four lines that are not all rows and not all columns cover at most $21$
+cells.
+
+Let $s\ge 23$. Then the four lines are four rows or four columns, and $S$
+contains all their cells with at most one exception.
+We can move the rows to the positions $1,\dots,4$ and the exception to the
+cell $(1,6)$. Thus $S$ contains a copy of $P_4$ or of $P_4^{\T}$.
+Lemma~\ref{lem:minor} and Lemma~\ref{lem:witness}(4) give
+$2h\ge 2(36-d)+18\ge 90-2s\ge 42$.
+
+Let $19\le s\le 22$. Three lines do not cover $S$.
+Thus $S$ contains a matching of size $4$.
+Lemma~\ref{lem:S}(2) gives $2h\ge 2(36-d)+12\ge 84-2s\ge 40$.
+
+Let $s\le 18$. Then $d\le 18$ and $h\le 19\le 37-d$.
+Because $s\ge 17$, two lines do not cover $S$. Thus $S$ contains a matching
+of size $3$. This contradicts Lemma~\ref{lem:S}(3).
+
+Each case contradicts $h\le 19$. Thus $h\ge 20$ and $m\ge 21$.
 \end{proof}
 
 \section{Formalization}
 
-The formal proof is in the repository
+The formal proofs are in the repository
 \url{https://github.com/CeadeS/perm5}.
-It uses Lean~4~\cite{Lean4} (version 4.36.0) and Mathlib~\cite{Mathlib}.
-The main theorem is \texttt{Perm5.rdc\_perm5\_ge\_17} in the file
-\texttt{Perm5/Main.lean}.
+They use Lean~4~\cite{Lean4} (version 4.36.0) and Mathlib~\cite{Mathlib}.
+The main theorems are \texttt{Perm5.rdc\_perm5\_ge\_18} and
+\texttt{Perm6.rdc\_perm6\_ge\_21}.
 The permanent is \texttt{Matrix.permanent} from Mathlib.
-The formal statement is Theorem~\ref{thm:main}.
+The formal statements are Theorem~\ref{thm:five} and Theorem~\ref{thm:six}.
+The repository also contains the same statements for
+$\det(A_0+A_1(X))=\kappa\perm_n(X)$ with a nonzero scalar $\kappa$.
 
-The formal proof has approximately $1850$ lines.
-It contains no \texttt{sorry}.
+The formal proofs have approximately $3600$ lines.
+They contain no \texttt{sorry}.
 The command \texttt{\#print axioms} shows the axioms \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound} only.
-The numerical facts in the proof of Lemma~\ref{lem:S} are computed in the
-kernel with the tactic \texttt{decide}. The tactic \texttt{native\_decide} is
-not used.
-In the formal proof, the partial derivatives of $\perm_5$ are written as
-iterated finite differences. This is correct because $\perm_5$ has degree at
+The computations of Lemma~\ref{lem:witness} and Lemma~\ref{lem:S}(1),(2) are
+done in the kernel with the tactic \texttt{decide}, over the integers.
+The tactic \texttt{native\_decide} is not used.
+In the formal proofs, the partial derivatives of $\perm_n$ are written as
+iterated finite differences. This is correct because $\perm_n$ has degree at
 most $1$ in each variable.
 
-Four kernel implementations accepted the proof:
+Four kernel implementations accepted the proofs:
 the kernel of Lean,
 the program \texttt{leanchecker} that is supplied with Lean,
 Lean4Lean~\cite{Lean4Lean}, and
 nanoda~\cite{nanoda}.
-Lean4Lean and nanoda also checked all declarations of Mathlib on which the
-theorem depends.
+Lean4Lean checked all declarations of the repository.
+nanoda checked the main theorems and all declarations on which they depend,
+which includes the necessary part of Mathlib.
 The repository contains the script that runs these checks.
 
 \section{Representations over the complex numbers}
@@ -403,17 +632,18 @@ Thus $\rank A_0\ge m-1$, and $\rank A_0\le m-1$ because $\det A_0=0$.
 \end{proof}
 
 \begin{corollary}
-$\dc_{\C}(\perm_5)\ge 17$.
+$\dc_{\C}(\perm_5)\ge 18$ and $\dc_{\C}(\perm_6)\ge 21$.
 \end{corollary}
 
 \begin{proof}
-Use Proposition~\ref{prop:regular} and Theorem~\ref{thm:main}.
+Use Proposition~\ref{prop:regular}, Theorem~\ref{thm:five} and
+Theorem~\ref{thm:six}.
 \end{proof}
 
 \paragraph{Use of AI tools.}
-AI tools were used to find the proof and to write the Lean code.
-The claim that Theorem~\ref{thm:main} is correct depends only on the kernel
-checks of the formal proof.
+AI tools were used to find the proofs and to write the Lean code.
+The claim that Theorems~\ref{thm:five} and~\ref{thm:six} are correct depends
+only on the kernel checks of the formal proofs.
 
 \begin{thebibliography}{99}
 
@@ -490,6 +720,11 @@ L.~G.~Valiant,
 Completeness classes in algebra,
 in: \emph{Proc. 11th Annual ACM Symp. on Theory of Computing (STOC)}, ACM,
 1979, 249--261.
+
+\bibitem{Yabe}
+A.~Yabe,
+Bi-polynomial rank and determinantal complexity,
+preprint, arXiv:1504.00151, 2015.
 
 \end{thebibliography}
 

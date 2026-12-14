@@ -31,8 +31,10 @@ theorem Perm6.rdc_perm6_ge_21 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : �
   determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 18` and
   `dc_ℂ(perm₆) ≥ 21` are **not** machine-checked here; only their regular versions are.
 * The hypothesis `2 ≠ 0` is necessary (in characteristic 2, `perm = det`).
-* The note in `paper/` describes the earlier bound `17` for `n = 5` (still available as
-  `Perm5.rdc_perm5_ge_17`). It does not yet cover the bounds above.
+* Over subfields of `ℝ`, Yabe's bound `dc_ℝ(permₙ) ≥ (n−1)² + 1` (arXiv:1504.00151) gives
+  `17` for `n = 5` and `26` for `n = 6`; there the `n = 6` result above is not new.
+* The note in `paper/` gives the mathematical proofs of both bounds (the earlier bound `17`
+  for `n = 5` is still available as `Perm5.rdc_perm5_ge_17`).
 
 ## Verifying
 
