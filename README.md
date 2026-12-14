@@ -40,8 +40,8 @@ theorem Perm7.rdc_perm7_ge_26 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : �
 * Over subfields of `ℝ`, Yabe's bound `dc_ℝ(permₙ) ≥ (n−1)² + 1` (arXiv:1504.00151) gives
   `17` for `n = 5`, `26` for `n = 6` and `37` for `n = 7`; there only the `n = 5` result above
   is new. For `n = 7` the bound of Mignon and Ressayre is `25`.
-* The note in `paper/` gives the mathematical proofs of the earlier bounds `18` and `21`.
-  It does not yet cover the bounds above.
+* The note in `paper/` gives the mathematical proofs of the three bounds above
+  (`paper/perm5-arxiv.tar.gz` is the source package for arXiv).
 
 ## Verifying
 
