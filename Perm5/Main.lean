@@ -213,6 +213,28 @@ theorem rdc_perm5_ge_17 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
   have := card_ge_16 S h2
   omega
 
+/-- Scaled version: `det (A₀ + A₁ X) = c · perm₅ X` with `c ≠ 0` (e.g. `c = -1`). -/
+theorem rdc_perm5_ge_17_scaled [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (c : F) (hc : c ≠ 0)
+    (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = c * X.permanent) (hreg : A₀.rank + 1 = m) :
+    17 ≤ m := by
+  have hm : 0 < m := by
+    by_contra h
+    have h0 : m = 0 := by omega
+    subst h0
+    have := hdet 0
+    simp at this
+  let i0 : Fin m := ⟨0, hm⟩
+  let Dg : Matrix (Fin m) (Fin m) F := diagonal (fun i => if i = i0 then c⁻¹ else 1)
+  have hD : Dg.det = c⁻¹ := by simp [Dg, det_diagonal]
+  apply rdc_perm5_ge_17 h2 (Dg * A₀) ((LinearMap.mulLeft F Dg).comp A₁)
+  · intro X
+    simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
+    rw [← mul_add, det_mul, hD, hdet, inv_mul_cancel_left₀ hc]
+  · rw [rank_mul_eq_right_of_isUnit_det _ _ (by rw [hD]; exact (inv_ne_zero hc).isUnit)]
+    exact hreg
+
 /-- The main theorem with the linear part given by its 25 coefficient matrices. -/
 theorem rdc_perm5_ge_17' [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (B : Fin 5 → Fin 5 → Matrix (Fin m) (Fin m) F)

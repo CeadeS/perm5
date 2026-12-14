@@ -13,7 +13,8 @@ theorem Perm5.rdc_perm5_ge_17 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : �
     17 ≤ m
 ```
 
-`perm₅` is Mathlib's `Matrix.permanent`. Variants `rdc_perm5_ge_17'` (linear part given by 25
+`perm₅` is Mathlib's `Matrix.permanent`. Variants `rdc_perm5_ge_17_scaled`
+(`det = c · perm₅` for any `c ≠ 0`), `rdc_perm5_ge_17'` (linear part given by 25
 coefficient matrices) and `rdc_perm5_complex` (`F = ℂ`) are in `Perm5/Main.lean`.
 
 ## Scope — what is and is not proved
@@ -32,7 +33,7 @@ coefficient matrices) and `rdc_perm5_complex` (`F = ℂ`) are in `Perm5/Main.lea
 lake exe cache get      # fetch the Mathlib build cache
 lake build              # checks everything with the Lean kernel
 ./scripts/audit.sh      # no sorry / extra axioms: only propext, Classical.choice, Quot.sound
-lake env leanchecker Perm5   # independent replay of all project declarations
+lake env leanchecker Perm5.Main   # replay a module's declarations (repeat per module)
 ```
 
 `./scripts/kernels.sh` additionally re-checks the proof with two independent kernel

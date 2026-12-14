@@ -1,0 +1,2012 @@
+========== lean-toolchain ==========
+leanprover/lean4:v4.36.0
+
+========== lakefile.toml ==========
+name = "perm5"
+version = "0.1.0"
+defaultTargets = ["Perm5"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Perm5"
+
+========== Audit.lean ==========
+import Perm5
+
+/-! Axiom audit: every main result may depend only on Lean's three standard axioms
+`propext`, `Classical.choice`, `Quot.sound`. -/
+
+#print axioms Perm5.rdc_perm5_ge_17
+#print axioms Perm5.rdc_perm5_ge_17'
+#print axioms Perm5.rdc_perm5_complex
+#print axioms Perm5.schur_normal_form
+#print axioms Perm5.krylov_bound
+#print axioms Perm5.lagrangian_cubic
+#print axioms Perm5.torus
+#print axioms Perm5.emb4
+
+========== Perm5.lean ==========
+import Perm5.Basic
+import Perm5.Schur
+import Perm5.Krylov
+import Perm5.Torus
+import Perm5.Combinatorics
+import Perm5.Witness
+import Perm5.Main
+
+========== Perm5/Basic.lean ==========
+/-
+Basic toolkit for the 5×5 permanent:
+finite differences, torus weights, polynomial functions, symmetries.
+-/
+import Mathlib
+
+open Matrix Finset
+
+namespace Perm5
+
+/-- 5×5 matrices. -/
+abbrev M5 (R : Type*) := Matrix (Fin 5) (Fin 5) R
+
+/-- A cell (row, column) of a 5×5 matrix. -/
+abbrev Cell := Fin 5 × Fin 5
+
+section CommRing
+
+variable {R : Type*} [CommRing R]
+
+/-- Elementary matrix with a single `1` at the cell `p`. -/
+def E (p : Cell) : M5 R := Matrix.single p.1 p.2 1
+
+theorem E_apply (p : Cell) (i j : Fin 5) :
+    (E p : M5 R) i j = if p.1 = i ∧ p.2 = j then 1 else 0 := by
+  simp only [E, Matrix.single, Matrix.of_apply]
+
+/-- Finite difference in the direction of the cell `p`. -/
+def Δ (p : Cell) (f : M5 R → R) : M5 R → R := fun z => f (z + E p) - f z
+
+/-- `f` is affine in every single matrix entry. -/
+def AffEntry (f : M5 R → R) : Prop :=
+  ∀ (p : Cell) (z : M5 R) (s : R), f (z + s • E p) = f z + s * Δ p f z
+
+theorem affEntry_permanent : AffEntry (permanent : M5 R → R) := by
+  intro p z s
+  simp only [Δ, permanent]
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  have key : ∀ u : R, ∏ i, (z + u • (E p : M5 R)) (σ i) i
+      = (z (σ p.2) p.2 + u * (if p.1 = σ p.2 then 1 else 0))
+        * ∏ i ∈ ({p.2} : Finset (Fin 5))ᶜ, z (σ i) i := by
+    intro u
+    rw [Fintype.prod_eq_mul_prod_compl p.2]
+    congr 1
+    · simp [E_apply]
+    · refine Finset.prod_congr rfl fun i hi => ?_
+      have : p.2 ≠ i := by
+        intro h; simp [h] at hi
+      simp [E_apply, this]
+  have h1 := key s
+  have h2 := key 1
+  have h0 : ∏ i, z (σ i) i
+      = z (σ p.2) p.2 * ∏ i ∈ ({p.2} : Finset (Fin 5))ᶜ, z (σ i) i :=
+    Fintype.prod_eq_mul_prod_compl p.2 _
+  simp only [one_smul] at h2
+  rw [h1, h2, h0]; ring
+
+theorem AffEntry.diff {f : M5 R → R} (hf : AffEntry f) (q : Cell) : AffEntry (Δ q f) := by
+  intro p z s
+  have a1 := hf p (z + E q) s
+  have a2 := hf p z s
+  simp only [Perm5.Δ] at *
+  rw [add_right_comm z (s • E p) (E q), add_right_comm z (E p) (E q)]
+  linear_combination a1 - a2
+
+/-- Two-step expansion of an entrywise affine function. -/
+theorem AffEntry.two {f : M5 R → R} (hf : AffEntry f) (p q : Cell) (z : M5 R) (s u : R) :
+    f (z + s • E p + u • E q) = f z + s * Δ p f z + u * (Δ q f z + s * Δ p (Δ q f) z) := by
+  have a1 := hf q (z + s • E p) u
+  have a2 := hf p z s
+  have a3 := (hf.diff q) p z s
+  rw [a1, a3, a2]
+
+/-- Three-step expansion of an entrywise affine function. -/
+theorem AffEntry.three {f : M5 R → R} (hf : AffEntry f) (p q r : Cell) (z : M5 R) (s u v : R) :
+    f (z + s • E p + u • E q + v • E r)
+      = f z + s * Δ p f z + u * (Δ q f z + s * Δ p (Δ q f) z)
+        + v * (Δ r f z + s * Δ p (Δ r f) z
+          + u * (Δ q (Δ r f) z + s * Δ p (Δ q (Δ r f)) z)) := by
+  have a1 := hf r (z + s • E p + u • E q) v
+  have a2 := hf.two p q z s u
+  have a3 := (hf.diff r).two p q z s u
+  rw [a1, a3, a2]
+
+/-! ### Torus weights -/
+
+/-- The weight `w(i,j) = i + 5 j` (0-based), pairwise distinct on the 25 cells. -/
+def wt (p : Cell) : ℕ := p.1.val + 5 * p.2.val
+
+theorem wt_injective : Function.Injective wt := by
+  intro p q h
+  obtain ⟨i, j⟩ := p
+  obtain ⟨i', j'⟩ := q
+  simp only [wt] at h
+  have hi := i.isLt
+  have hi' := i'.isLt
+  have h1 : i.val = i'.val := by omega
+  have h2 : j.val = j'.val := by omega
+  exact Prod.ext (Fin.ext h1) (Fin.ext h2)
+
+/-- The torus action `X_{ij} ↦ t^{w(i,j)} X_{ij}`. -/
+def τ (t : R) (z : M5 R) : M5 R := Matrix.of fun i j => t ^ wt (i, j) * z i j
+
+theorem τ_apply (t : R) (z : M5 R) (i j : Fin 5) : τ t z i j = t ^ wt (i, j) * z i j := rfl
+
+theorem τ_add (t : R) (z z' : M5 R) : τ t (z + z') = τ t z + τ t z' := by
+  ext i j; simp [τ_apply, mul_add]
+
+theorem τ_E (t : R) (p : Cell) : τ t (E p : M5 R) = t ^ wt p • E p := by
+  ext i j
+  simp only [τ_apply, E_apply, Matrix.smul_apply, smul_eq_mul]
+  by_cases h : p.1 = i ∧ p.2 = j
+  · obtain ⟨rfl, rfl⟩ := h; simp
+  · simp [h]
+
+/-- Weighted homogeneity: `t^a f(τ_t z) = t^b f(z)`. -/
+def Hom (a b : ℕ) (f : M5 R → R) : Prop :=
+  ∀ (t : R) (z : M5 R), t ^ a * f (τ t z) = t ^ b * f z
+
+theorem hom_permanent : Hom 0 60 (permanent : M5 R → R) := by
+  intro t z
+  simp only [permanent, pow_zero, one_mul, Finset.mul_sum, τ_apply]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
+  congr 2
+  simp only [wt, Finset.sum_add_distrib, ← Finset.mul_sum]
+  have h1 : ∑ i : Fin 5, ((σ i : Fin 5) : ℕ) = ∑ i : Fin 5, (i : ℕ) :=
+    Equiv.sum_comp σ (fun i : Fin 5 => (i : ℕ))
+  have h2 : ∑ i : Fin 5, (i : ℕ) = 10 := by decide
+  omega
+
+/-! ### Polynomial functions -/
+
+/-- Coordinate function of a cell. -/
+def coord (p : Cell) : M5 R → R := fun z => z p.1 p.2
+
+/-- The algebra of polynomial functions on 5×5 matrices. -/
+def polyAlg (R : Type*) [CommRing R] : Subalgebra R (M5 R → R) :=
+  Algebra.adjoin R (Set.range coord)
+
+theorem coord_mem (p : Cell) : (coord p : M5 R → R) ∈ polyAlg R :=
+  Algebra.subset_adjoin ⟨p, rfl⟩
+
+theorem permanent_mem : (permanent : M5 R → R) ∈ polyAlg R := by
+  have : (permanent : M5 R → R) = ∑ σ : Equiv.Perm (Fin 5), ∏ i, coord (σ i, i) := by
+    funext z
+    simp [permanent, coord, Finset.sum_apply, Finset.prod_apply]
+  rw [this]
+  exact sum_mem fun σ _ => prod_mem fun i _ => coord_mem _
+
+theorem shift_mem {f : M5 R → R} (hf : f ∈ polyAlg R) (c : M5 R) :
+    (fun z => f (z + c)) ∈ polyAlg R := by
+  unfold polyAlg at hf ⊢
+  induction hf using Algebra.adjoin_induction with
+  | mem x hx =>
+    obtain ⟨p, rfl⟩ := hx
+    have : (fun z : M5 R => coord p (z + c))
+        = coord p + algebraMap R (M5 R → R) (c p.1 p.2) := by
+      funext z; simp [coord]
+    rw [this]
+    exact add_mem (coord_mem p) (Subalgebra.algebraMap_mem _ _)
+  | algebraMap r => exact Subalgebra.algebraMap_mem _ r
+  | add x y _ _ hx hy => exact add_mem hx hy
+  | mul x y _ _ hx hy => exact mul_mem hx hy
+
+theorem Δ_mem {f : M5 R → R} (hf : f ∈ polyAlg R) (p : Cell) : Δ p f ∈ polyAlg R :=
+  sub_mem (shift_mem hf (E p)) hf
+
+/-- Substituting one-variable polynomials into a polynomial function gives a polynomial. -/
+theorem exists_poly_of_mem {f : M5 R → R} (hf : f ∈ polyAlg R) (Zp : Cell → Polynomial R) :
+    ∃ G : Polynomial R, ∀ t, G.eval t = f (Matrix.of fun i j => (Zp (i, j)).eval t) := by
+  unfold polyAlg at hf
+  induction hf using Algebra.adjoin_induction with
+  | mem x hx =>
+    obtain ⟨p, rfl⟩ := hx
+    exact ⟨Zp p, fun t => rfl⟩
+  | algebraMap r => exact ⟨Polynomial.C r, fun t => by simp⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨G, hG⟩ := hx
+    obtain ⟨H, hH⟩ := hy
+    exact ⟨G + H, fun t => by simp [hG, hH]⟩
+  | mul x y _ _ hx hy =>
+    obtain ⟨G, hG⟩ := hx
+    obtain ⟨H, hH⟩ := hy
+    exact ⟨G * H, fun t => by simp [hG, hH]⟩
+
+theorem det_mem {κ : Type*} [Fintype κ] [DecidableEq κ] (g : κ → κ → M5 R → R)
+    (hg : ∀ i j, g i j ∈ polyAlg R) :
+    (fun z => det (Matrix.of fun i j => g i j z)) ∈ polyAlg R := by
+  have : (fun z => det (Matrix.of fun i j => g i j z))
+      = ∑ σ : Equiv.Perm κ, ((Equiv.Perm.sign σ : ℤ) : M5 R → R) * ∏ i, g (σ i) i := by
+    funext z
+    simp [Matrix.det_apply', Finset.sum_apply, Finset.prod_apply]
+  rw [this]
+  exact sum_mem fun σ _ => mul_mem (intCast_mem _ _) (prod_mem fun i _ => hg _ _)
+
+theorem det_hom {κ : Type*} [Fintype κ] [DecidableEq κ] (g : κ → κ → M5 R → R)
+    (wP wQ : κ → ℕ) (hg : ∀ i j, Hom (wP i + wQ j) 60 (g i j)) :
+    Hom (∑ i, wP i + ∑ j, wQ j) (60 * Fintype.card κ)
+      (fun z => det (Matrix.of fun i j => g i j z)) := by
+  intro t z
+  show t ^ (∑ i, wP i + ∑ j, wQ j) * det (Matrix.of fun i j => g i j (τ t z))
+    = t ^ (60 * Fintype.card κ) * det (Matrix.of fun i j => g i j z)
+  have e1 : t ^ (∑ i, wP i + ∑ j, wQ j) * det (Matrix.of fun i j => g i j (τ t z))
+      = det (Matrix.of fun i j => t ^ wP i *
+          (Matrix.of fun i j => t ^ wQ j * (Matrix.of fun i j => g i j (τ t z)) i j) i j) := by
+    rw [det_mul_column, det_mul_row, pow_add, Finset.prod_pow_eq_pow_sum,
+      Finset.prod_pow_eq_pow_sum]
+    ring
+  have e2 : (Matrix.of fun i j => t ^ wP i *
+          (Matrix.of fun i j => t ^ wQ j * (Matrix.of fun i j => g i j (τ t z)) i j) i j)
+      = t ^ 60 • (Matrix.of fun i j => g i j z) := by
+    ext i j
+    simp only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
+    have := hg i j t z
+    rw [pow_add] at this
+    linear_combination this
+  rw [e1, e2, det_smul, pow_mul]
+
+/-- Polynomial, entrywise affine, weighted homogeneous functions. -/
+structure Good (a b : ℕ) (f : M5 R → R) : Prop where
+  poly : f ∈ polyAlg R
+  aff : AffEntry f
+  hom : Hom a b f
+
+theorem good_permanent : Good 0 60 (permanent : M5 R → R) :=
+  ⟨permanent_mem, affEntry_permanent, hom_permanent⟩
+
+theorem Good.diff {a b : ℕ} {f : M5 R → R} (hf : Good a b f) (p : Cell) :
+    Good (a + wt p) b (Δ p f) := by
+  refine ⟨Δ_mem hf.poly p, hf.aff.diff p, ?_⟩
+  intro t z
+  have h1 := hf.hom t (z + E p)
+  have h0 := hf.hom t z
+  have haff := hf.aff p (τ t z) (t ^ wt p)
+  rw [τ_add, τ_E] at h1
+  simp only [Perm5.Δ] at haff ⊢
+  rw [pow_add]
+  linear_combination h1 - h0 - t ^ a * haff
+
+/-! ### Row/column permutations -/
+
+theorem E_submatrix (ρ γ : Equiv.Perm (Fin 5)) (p : Cell) :
+    (E (ρ p.1, γ p.2) : M5 R).submatrix ρ γ = E p := by
+  ext i j
+  simp [E_apply]
+
+theorem permanent_submatrix (ρ γ : Equiv.Perm (Fin 5)) (z : M5 R) :
+    (z.submatrix ρ γ).permanent = z.permanent := by
+  have : z.submatrix ρ γ = ((z.submatrix ρ id).submatrix id γ) := by
+    ext i j; rfl
+  rw [this, permanent_permute_rows, permanent_permute_cols]
+
+/-- Transport of finite differences along a row/column permutation. -/
+theorem Δ_submatrix (ρ γ : Equiv.Perm (Fin 5)) {g g' : M5 R → R}
+    (h : ∀ z, g (z.submatrix ρ γ) = g' z) (p : Cell) (z : M5 R) :
+    Δ p g (z.submatrix ρ γ) = Δ (ρ p.1, γ p.2) g' z := by
+  have e : (z + E (ρ p.1, γ p.2)).submatrix ρ γ = z.submatrix ρ γ + E p := by
+    rw [← E_submatrix ρ γ p]; rfl
+  simp only [Δ]
+  rw [← h, ← h, e]
+
+end CommRing
+
+/-! ### Base change from `ℤ` -/
+
+section Cast
+
+variable {F : Type*} [CommRing F]
+
+/-- `g'` is the base change of the integer function `g`. -/
+def IsCast (g : M5 ℤ → ℤ) (g' : M5 F → F) : Prop :=
+  ∀ z : M5 ℤ, g' (z.map (Int.cast : ℤ → F)) = ((g z : ℤ) : F)
+
+theorem isCast_permanent : IsCast permanent (permanent : M5 F → F) := by
+  intro z
+  simp [permanent, Matrix.map_apply]
+
+theorem IsCast.diff {g : M5 ℤ → ℤ} {g' : M5 F → F} (h : IsCast g g') (p : Cell) :
+    IsCast (Δ p g) (Δ p g') := by
+  intro z
+  have hE : (E p : M5 F) = (E p : M5 ℤ).map (Int.cast : ℤ → F) := by
+    ext i j
+    by_cases h : p.1 = i ∧ p.2 = j <;> simp [E_apply, Matrix.map_apply, h]
+  have hadd : z.map (Int.cast : ℤ → F) + (E p : M5 ℤ).map (Int.cast : ℤ → F)
+      = (z + E p).map (Int.cast : ℤ → F) := by
+    ext i j; simp [Matrix.map_apply]
+  simp only [Perm5.Δ]
+  rw [hE, hadd, h, h]
+  push_cast
+  ring
+
+end Cast
+
+/-! ### A kernel-friendly recursive permanent over `ℤ` -/
+
+/-- Laplace-type expansion along column `0`. -/
+theorem permanent_succ {R : Type*} [CommRing R] {n : ℕ}
+    (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) :
+    M.permanent = ∑ p : Fin (n + 1), M p 0 *
+      permanent (Matrix.of fun a x : Fin n => M (Equiv.swap 0 p a.succ) x.succ) := by
+  simp only [permanent]
+  rw [← (Equiv.Perm.decomposeFin (n := n)).symm.sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [Fin.prod_univ_succ]
+  simp [Equiv.Perm.decomposeFin_symm_apply_zero, Equiv.Perm.decomposeFin_symm_apply_succ]
+
+/-- Recursive permanent for integer matrices (with zero short-cut). -/
+def permRec : (n : ℕ) → Matrix (Fin n) (Fin n) ℤ → ℤ
+  | 0, _ => 1
+  | n + 1, M => ((List.finRange (n + 1)).map fun p =>
+      if M p 0 = 0 then 0
+      else M p 0 * permRec n (fun a x => M (Equiv.swap 0 p a.succ) x.succ)).sum
+
+theorem permanent_eq_permRec : ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℤ),
+    M.permanent = permRec n M
+  | 0, M => by simp [permRec, permanent]
+  | n + 1, M => by
+    rw [permanent_succ, permRec, Fin.sum_univ_def]
+    congr 1
+    refine List.map_congr_left fun p _ => ?_
+    split_ifs with h
+    · simp [h]
+    · rw [permanent_eq_permRec n]; rfl
+
+end Perm5
+
+========== Perm5/Combinatorics.lean ==========
+/-
+Lemma 6, combinatorial part: König-type statements for subsets of the 5×5 grid,
+derived from Hall's marriage theorem.
+-/
+import Perm5.Basic
+
+open Finset
+
+namespace Perm5
+
+/-- Pattern: a matching of size 2 in standard position. -/
+def P2 (p : Cell) : Prop := p = (0, 0) ∨ p = (1, 1)
+/-- Pattern: a matching of size 3 in standard position. -/
+def P3 (p : Cell) : Prop := p = (0, 0) ∨ p = (1, 1) ∨ p = (2, 2)
+/-- Pattern: a matching of size 4 in standard position. -/
+def P4 (p : Cell) : Prop := p = (0, 0) ∨ p = (1, 1) ∨ p = (2, 2) ∨ p = (3, 3)
+/-- Pattern: the first three rows without the cell `(0,4)`. -/
+def PR (p : Cell) : Prop := p.1.val < 3 ∧ ¬(p.1 = 0 ∧ p.2 = 4)
+/-- Pattern: the first three columns without the cell `(4,0)`. -/
+def PC (p : Cell) : Prop := PR (p.2, p.1)
+
+instance : DecidablePred P2 := fun p => by unfold P2; infer_instance
+instance : DecidablePred P3 := fun p => by unfold P3; infer_instance
+instance : DecidablePred P4 := fun p => by unfold P4; infer_instance
+instance : DecidablePred PR := fun p => by unfold PR; infer_instance
+instance : DecidablePred PC := fun p => by unfold PC; infer_instance
+
+/-- The pattern `P` embeds into `S` after permuting rows and columns. -/
+def Emb (P : Cell → Prop) (S : Finset Cell) : Prop :=
+  ∃ ρ γ : Equiv.Perm (Fin 5), ∀ p, P p → (ρ p.1, γ p.2) ∈ S
+
+/-- Hall's theorem with deficiency: a matching of size `t` or a small cover. -/
+theorem matching_or_cover (S : Finset Cell) (t : ℕ) (ht : t ≤ 5) :
+    (∃ f : Fin t → Cell, (∀ k, f k ∈ S) ∧ Function.Injective (fun k => (f k).1) ∧
+        Function.Injective (fun k => (f k).2)) ∨
+    (∃ A N : Finset (Fin 5), (∀ p ∈ S, p.1 ∈ A → p.2 ∈ N) ∧ N.card + 6 ≤ A.card + t) := by
+  classical
+  let nb : Fin 5 → Finset (Fin 5 ⊕ Fin (5 - t)) := fun i =>
+    (S.filter (fun p => p.1 = i)).image (fun p => Sum.inl p.2) ∪ Finset.univ.image Sum.inr
+  by_cases hH : ∀ s : Finset (Fin 5), s.card ≤ (s.biUnion nb).card
+  · left
+    obtain ⟨f, hfinj, hf⟩ := (Finset.all_card_le_biUnion_card_iff_exists_injective nb).mp hH
+    let A' : Finset (Fin 5) := Finset.univ.filter (fun i => (f i).isLeft)
+    have hcompl : (A'ᶜ).card ≤ 5 - t := by
+      have h1 : (A'ᶜ).card ≤ (Finset.univ.image (Sum.inr : Fin (5 - t) → Fin 5 ⊕ Fin (5 - t))).card := by
+        apply Finset.card_le_card_of_injOn (fun i => f i)
+        · intro i hi
+          have hi' : ¬(f i).isLeft := by simpa [A'] using hi
+          cases hfi : f i with
+          | inl j => simp [hfi] at hi'
+          | inr j => exact Finset.mem_image.mpr ⟨j, Finset.mem_univ _, hfi.symm⟩
+        · intro i _ j _ h
+          exact hfinj h
+      have h2 : (Finset.univ.image (Sum.inr : Fin (5 - t) → Fin 5 ⊕ Fin (5 - t))).card ≤ 5 - t := by
+        have := Finset.card_image_le (s := (Finset.univ : Finset (Fin (5 - t))))
+          (f := (Sum.inr : Fin (5 - t) → Fin 5 ⊕ Fin (5 - t)))
+        simpa using this
+      omega
+    have hcard : t ≤ A'.card := by
+      have := Finset.card_add_card_compl A'
+      simp only [Fintype.card_fin] at this
+      omega
+    obtain ⟨B, hBA, hB⟩ := Finset.exists_subset_card_eq hcard
+    have hex : ∀ k : Fin t, ∃ j, f (B.orderEmbOfFin hB k) = Sum.inl j ∧
+        (B.orderEmbOfFin hB k, j) ∈ S := by
+      intro k
+      have hmem : B.orderEmbOfFin hB k ∈ A' := hBA (Finset.orderEmbOfFin_mem B hB k)
+      have hleft : (f (B.orderEmbOfFin hB k)).isLeft := by simpa [A'] using hmem
+      have hnb := hf (B.orderEmbOfFin hB k)
+      cases hfi : f (B.orderEmbOfFin hB k) with
+      | inl j =>
+        refine ⟨j, rfl, ?_⟩
+        rw [hfi] at hnb
+        simp only [nb, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+          true_and, Sum.inl.injEq, reduceCtorEq, exists_false, or_false] at hnb
+        obtain ⟨p, ⟨hpS, hp1⟩, hp2⟩ := hnb
+        have : p = (B.orderEmbOfFin hB k, j) := Prod.ext hp1 hp2
+        rw [← this]; exact hpS
+      | inr j => simp [hfi] at hleft
+    choose j hj hjS using hex
+    refine ⟨fun k => (B.orderEmbOfFin hB k, j k), hjS, ?_, ?_⟩
+    · intro k k' h
+      exact (B.orderEmbOfFin hB).injective h
+    · intro k k' h
+      have h' : j k = j k' := h
+      have : f (B.orderEmbOfFin hB k) = f (B.orderEmbOfFin hB k') := by
+        rw [hj k, hj k', h']
+      exact (B.orderEmbOfFin hB).injective (hfinj this)
+  · right
+    push Not at hH
+    obtain ⟨s, hs⟩ := hH
+    refine ⟨s, Finset.univ.filter (fun j => ∃ i ∈ s, (i, j) ∈ S), ?_, ?_⟩
+    · intro p hp hpA
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨p.1, hpA, hp⟩
+    · have hne : s.Nonempty := by
+        by_contra h
+        rw [Finset.not_nonempty_iff_eq_empty] at h
+        simp [h] at hs
+      obtain ⟨i0, hi0⟩ := hne
+      set N := Finset.univ.filter (fun j => ∃ i ∈ s, (i, j) ∈ S) with hN
+      have hsub : N.image (Sum.inl : Fin 5 → Fin 5 ⊕ Fin (5 - t))
+          ∪ Finset.univ.image (Sum.inr : Fin (5 - t) → Fin 5 ⊕ Fin (5 - t)) ⊆ s.biUnion nb := by
+        intro x hx
+        rw [Finset.mem_union] at hx
+        rw [Finset.mem_biUnion]
+        rcases hx with hx | hx
+        · obtain ⟨j, hjN, rfl⟩ := Finset.mem_image.mp hx
+          obtain ⟨i, his, hij⟩ := (Finset.mem_filter.mp hjN).2
+          refine ⟨i, his, ?_⟩
+          simp only [nb, Finset.mem_union, Finset.mem_image, Finset.mem_filter]
+          exact Or.inl ⟨(i, j), ⟨hij, rfl⟩, rfl⟩
+        · exact ⟨i0, hi0, Finset.mem_union_right _ hx⟩
+      have hdisj : Disjoint (N.image (Sum.inl : Fin 5 → Fin 5 ⊕ Fin (5 - t)))
+          (Finset.univ.image (Sum.inr : Fin (5 - t) → Fin 5 ⊕ Fin (5 - t))) := by
+        rw [Finset.disjoint_left]
+        intro x hx hx'
+        obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx
+        obtain ⟨j', _, h⟩ := Finset.mem_image.mp hx'
+        simp at h
+      have hc := Finset.card_le_card hsub
+      rw [Finset.card_union_of_disjoint hdisj,
+        Finset.card_image_of_injective _ Sum.inl_injective,
+        Finset.card_image_of_injective _ Sum.inr_injective, Finset.card_univ,
+        Fintype.card_fin] at hc
+      omega
+
+/-- A cover bounds the number of cells. -/
+theorem card_le_of_cover (S : Finset Cell) (A N : Finset (Fin 5))
+    (h : ∀ p ∈ S, p.1 ∈ A → p.2 ∈ N) : S.card ≤ A.card * N.card + (5 - A.card) * 5 := by
+  classical
+  have hsub : S ⊆ A ×ˢ N ∪ Aᶜ ×ˢ (Finset.univ : Finset (Fin 5)) := by
+    intro p hp
+    by_cases hpA : p.1 ∈ A
+    · exact Finset.mem_union_left _ (Finset.mem_product.mpr ⟨hpA, h p hp hpA⟩)
+    · exact Finset.mem_union_right _
+        (Finset.mem_product.mpr ⟨Finset.mem_compl.mpr hpA, Finset.mem_univ _⟩)
+  have h1 := Finset.card_le_card hsub
+  have h2 := Finset.card_union_le (A ×ˢ N) (Aᶜ ×ˢ (Finset.univ : Finset (Fin 5)))
+  rw [Finset.card_product, Finset.card_product, Finset.card_compl, Finset.card_univ,
+    Fintype.card_fin] at h2
+  omega
+
+theorem perm_of_inj (v : Fin 5 → Fin 5) (hv : Function.Injective v) :
+    ∃ ρ : Equiv.Perm (Fin 5), ∀ k, ρ k = v k :=
+  ⟨Equiv.ofBijective v (Finite.injective_iff_bijective.mp hv), fun _ => rfl⟩
+
+theorem complete2 : ∀ a b : Fin 5, a ≠ b → ∃ c d e, Function.Injective ![a, b, c, d, e] := by
+  decide
+
+theorem complete3 : ∀ a b c : Fin 5, Function.Injective ![a, b, c] →
+    ∃ d e, Function.Injective ![a, b, c, d, e] := by
+  decide
+
+theorem complete4 : ∀ a b c d : Fin 5, Function.Injective ![a, b, c, d] →
+    ∃ e, Function.Injective ![a, b, c, d, e] := by
+  decide
+
+theorem emb2 (S : Finset Cell) (h : 6 ≤ S.card) : Emb P2 S := by
+  rcases matching_or_cover S 2 (by norm_num) with ⟨f, hfS, hrow, hcol⟩ | ⟨A, N, hcov, hAN⟩
+  · have hr : (f 0).1 ≠ (f 1).1 := fun h => by simpa using hrow h
+    have hc : (f 0).2 ≠ (f 1).2 := fun h => by simpa using hcol h
+    obtain ⟨c, d, e, hv⟩ := complete2 _ _ hr
+    obtain ⟨c', d', e', hv'⟩ := complete2 _ _ hc
+    obtain ⟨ρ, hρ⟩ := perm_of_inj _ hv
+    obtain ⟨γ, hγ⟩ := perm_of_inj _ hv'
+    refine ⟨ρ, γ, ?_⟩
+    rintro p (rfl | rfl)
+    · simpa [hρ, hγ] using hfS 0
+    · simpa [hρ, hγ] using hfS 1
+  · exfalso
+    have hc := card_le_of_cover S A N hcov
+    have hA : A.card ≤ 5 := by simpa using Finset.card_le_univ A
+    have hN : N.card ≤ 5 := by simpa using Finset.card_le_univ N
+    generalize A.card = a at *
+    generalize N.card = n at *
+    interval_cases a <;> interval_cases n <;> omega
+
+theorem emb3 (S : Finset Cell) (h : 11 ≤ S.card) : Emb P3 S := by
+  rcases matching_or_cover S 3 (by norm_num) with ⟨f, hfS, hrow, hcol⟩ | ⟨A, N, hcov, hAN⟩
+  · have hr : Function.Injective ![(f 0).1, (f 1).1, (f 2).1] := by
+      have : ![(f 0).1, (f 1).1, (f 2).1] = fun k => (f k).1 := by
+        funext k; fin_cases k <;> rfl
+      rw [this]; exact hrow
+    have hc : Function.Injective ![(f 0).2, (f 1).2, (f 2).2] := by
+      have : ![(f 0).2, (f 1).2, (f 2).2] = fun k => (f k).2 := by
+        funext k; fin_cases k <;> rfl
+      rw [this]; exact hcol
+    obtain ⟨d, e, hv⟩ := complete3 _ _ _ hr
+    obtain ⟨d', e', hv'⟩ := complete3 _ _ _ hc
+    obtain ⟨ρ, hρ⟩ := perm_of_inj _ hv
+    obtain ⟨γ, hγ⟩ := perm_of_inj _ hv'
+    refine ⟨ρ, γ, ?_⟩
+    rintro p (rfl | rfl | rfl)
+    · simpa [hρ, hγ] using hfS 0
+    · simpa [hρ, hγ] using hfS 1
+    · simpa [hρ, hγ] using hfS 2
+  · exfalso
+    have hc := card_le_of_cover S A N hcov
+    have hA : A.card ≤ 5 := by simpa using Finset.card_le_univ A
+    have hN : N.card ≤ 5 := by simpa using Finset.card_le_univ N
+    generalize A.card = a at *
+    generalize N.card = n at *
+    interval_cases a <;> interval_cases n <;> omega
+
+theorem three_of (R : Finset (Fin 5)) (hR : R.card = 3) (r : Fin 5) :
+    ∃ r1 r2 r3, Function.Injective ![r1, r2, r3] ∧ r1 ∈ R ∧ r2 ∈ R ∧ r3 ∈ R ∧
+      (r ∈ R → r = r1) := by
+  classical
+  have hinj : ∀ u v w : Fin 5, u ≠ v → u ≠ w → v ≠ w → Function.Injective ![u, v, w] := by
+    decide
+  by_cases hr : r ∈ R
+  · have h2 : (R.erase r).card = 2 := by rw [Finset.card_erase_of_mem hr, hR]
+    obtain ⟨u, v, huv, he⟩ := Finset.card_eq_two.mp h2
+    have hu : u ∈ R.erase r := by rw [he]; simp
+    have hv : v ∈ R.erase r := by rw [he]; simp
+    rw [Finset.mem_erase] at hu hv
+    exact ⟨r, u, v, hinj _ _ _ (Ne.symm hu.1) (Ne.symm hv.1) huv, hr, hu.2, hv.2, fun _ => rfl⟩
+  · obtain ⟨u, v, w, huv, huw, hvw, he⟩ := Finset.card_eq_three.mp hR
+    refine ⟨u, v, w, hinj _ _ _ huv huw hvw, ?_, ?_, ?_, fun h => absurd h hr⟩ <;>
+      (rw [he]; simp)
+
+/-- Three rows covering at least 14 cells. -/
+theorem rowcase (S : Finset Cell) (R : Finset (Fin 5)) (hR : R.card = 3)
+    (hsub : ∀ p ∈ S, p.1 ∈ R) (h14 : 14 ≤ S.card) : Emb PR S := by
+  classical
+  set Full : Finset Cell := R ×ˢ (Finset.univ : Finset (Fin 5)) with hFull
+  have hSF : S ⊆ Full := fun p hp =>
+    Finset.mem_product.mpr ⟨hsub p hp, Finset.mem_univ _⟩
+  have hcardF : Full.card = 15 := by
+    rw [hFull, Finset.card_product, hR, Finset.card_univ, Fintype.card_fin]
+  have hmiss : (Full \ S).card ≤ 1 := by
+    rw [Finset.card_sdiff_of_subset hSF]; omega
+  obtain ⟨x, hx⟩ := Finset.card_le_one_iff_subset_singleton.mp hmiss
+  obtain ⟨r1, r2, r3, hinj, h1, h2, h3, hxr⟩ := three_of R hR x.1
+  obtain ⟨d, e, hv⟩ := complete3 _ _ _ hinj
+  obtain ⟨ρ, hρ⟩ := perm_of_inj _ hv
+  refine ⟨ρ, Equiv.swap 4 x.2, ?_⟩
+  rintro ⟨i, j⟩ ⟨hi, hij⟩
+  simp only at hi hij ⊢
+  have hρR : ρ i ∈ R := by
+    rw [hρ]
+    fin_cases i
+    · exact h1
+    · exact h2
+    · exact h3
+    · simp at hi
+    · simp at hi
+  by_contra hnot
+  have hmem : (ρ i, Equiv.swap 4 x.2 j) ∈ Full \ S :=
+    Finset.mem_sdiff.mpr ⟨Finset.mem_product.mpr ⟨hρR, Finset.mem_univ _⟩, hnot⟩
+  have hxeq := Finset.mem_singleton.mp (hx hmem)
+  have hx1 : ρ i = x.1 := congrArg Prod.fst hxeq
+  have hx2 : Equiv.swap 4 x.2 j = x.2 := congrArg Prod.snd hxeq
+  have hj : j = 4 := by
+    have : Equiv.swap 4 x.2 j = Equiv.swap 4 x.2 4 := by rw [hx2, Equiv.swap_apply_left]
+    exact (Equiv.swap 4 x.2).injective this
+  have hi0 : i = 0 := by
+    have hxR : x.1 ∈ R := hx1 ▸ hρR
+    have : ρ i = ρ 0 := by rw [hx1, hxr hxR, hρ]; rfl
+    exact ρ.injective this
+  exact hij ⟨hi0, hj⟩
+
+theorem colcase (S : Finset Cell) (R : Finset (Fin 5)) (hR : R.card = 3)
+    (hsub : ∀ p ∈ S, p.2 ∈ R) (h14 : 14 ≤ S.card) : Emb PC S := by
+  classical
+  have hinj : Function.Injective (Prod.swap : Cell → Cell) := Prod.swap_injective
+  obtain ⟨ρ, γ, h⟩ := rowcase (S.image Prod.swap) R hR
+    (by
+      intro p hp
+      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+      exact hsub q hq)
+    (by rw [Finset.card_image_of_injective _ hinj]; exact h14)
+  refine ⟨γ, ρ, ?_⟩
+  intro p hp
+  have := h (p.2, p.1) hp
+  obtain ⟨q, hq, hqe⟩ := Finset.mem_image.mp this
+  have : q = (γ p.1, ρ p.2) := by
+    have := congrArg Prod.swap hqe
+    simpa using this
+  rw [← this]; exact hq
+
+/-- At least 14 cells: a 4-matching, or (at most 15 cells and) three full lines up to one
+cell. -/
+theorem emb4 (S : Finset Cell) (h : 14 ≤ S.card) :
+    Emb P4 S ∨ (S.card ≤ 15 ∧ (Emb PR S ∨ Emb PC S)) := by
+  classical
+  rcases matching_or_cover S 4 (by norm_num) with ⟨f, hfS, hrow, hcol⟩ | ⟨A, N, hcov, hAN⟩
+  · left
+    have hr : Function.Injective ![(f 0).1, (f 1).1, (f 2).1, (f 3).1] := by
+      have : ![(f 0).1, (f 1).1, (f 2).1, (f 3).1] = fun k => (f k).1 := by
+        funext k; fin_cases k <;> rfl
+      rw [this]; exact hrow
+    have hc : Function.Injective ![(f 0).2, (f 1).2, (f 2).2, (f 3).2] := by
+      have : ![(f 0).2, (f 1).2, (f 2).2, (f 3).2] = fun k => (f k).2 := by
+        funext k; fin_cases k <;> rfl
+      rw [this]; exact hcol
+    obtain ⟨e, hv⟩ := complete4 _ _ _ _ hr
+    obtain ⟨e', hv'⟩ := complete4 _ _ _ _ hc
+    obtain ⟨ρ, hρ⟩ := perm_of_inj _ hv
+    obtain ⟨γ, hγ⟩ := perm_of_inj _ hv'
+    refine ⟨ρ, γ, ?_⟩
+    rintro p (rfl | rfl | rfl | rfl)
+    · simpa [hρ, hγ] using hfS 0
+    · simpa [hρ, hγ] using hfS 1
+    · simpa [hρ, hγ] using hfS 2
+    · simpa [hρ, hγ] using hfS 3
+  · right
+    have hc := card_le_of_cover S A N hcov
+    have hA : A.card ≤ 5 := by simpa using Finset.card_le_univ A
+    have hN : N.card ≤ 5 := by simpa using Finset.card_le_univ N
+    have hcases : (A.card = 2 ∧ N.card = 0) ∨ (A.card = 5 ∧ N.card = 3) := by
+      generalize A.card = a at *
+      generalize N.card = n at *
+      interval_cases a <;> interval_cases n <;> omega
+    have h15 : S.card ≤ 15 := by
+      rcases hcases with ⟨ha, hn⟩ | ⟨ha, hn⟩ <;> rw [ha, hn] at hc <;> omega
+    refine ⟨h15, ?_⟩
+    rcases hcases with ⟨ha, hn⟩ | ⟨ha, hn⟩
+    · left
+      have hN0 : N = ∅ := Finset.card_eq_zero.mp hn
+      apply rowcase S Aᶜ
+      · rw [Finset.card_compl, ha]; rfl
+      · intro p hp
+        rw [Finset.mem_compl]
+        intro hpA
+        have := hcov p hp hpA
+        rw [hN0] at this
+        exact absurd this (Finset.notMem_empty _)
+      · exact h
+    · right
+      have hAu : A = Finset.univ := by
+        apply Finset.eq_univ_of_card
+        rw [ha]; rfl
+      apply colcase S N hn
+      · intro p hp
+        exact hcov p hp (by rw [hAu]; exact Finset.mem_univ _)
+      · exact h
+
+end Perm5
+
+========== Perm5/Krylov.lean ==========
+/-
+Lemma 3 (endpoint-kernel Krylov inequality) and Lemma 4 (Lagrangian cubic lemma),
+in abstract form for linear maps `b, c : V → F^ι`, `D : V → M_ι(F)`.
+-/
+import Perm5.Basic
+
+open Matrix Module
+
+set_option linter.unusedSectionVars false
+
+namespace Perm5
+
+variable {F : Type*} [Field F] {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The trilinear pairing `β · M · γ`. -/
+def tri (β : ι → F) (M : Matrix ι ι F) (γ : ι → F) : F := β ⬝ᵥ (M *ᵥ γ)
+
+section tri
+
+variable (β β' : ι → F) (M N : Matrix ι ι F) (γ γ' : ι → F) (s : F)
+
+theorem tri_add_left : tri (β + β') M γ = tri β M γ + tri β' M γ := by simp [tri, add_dotProduct]
+theorem tri_add_mid : tri β (M + N) γ = tri β M γ + tri β N γ := by
+  simp [tri, add_mulVec, dotProduct_add]
+theorem tri_add_right : tri β M (γ + γ') = tri β M γ + tri β M γ' := by
+  simp [tri, mulVec_add, dotProduct_add]
+theorem tri_neg_left : tri (-β) M γ = -tri β M γ := by simp [tri]
+theorem tri_neg_mid : tri β (-M) γ = -tri β M γ := by simp [tri, neg_mulVec]
+theorem tri_neg_right : tri β M (-γ) = -tri β M γ := by simp [tri, mulVec_neg]
+theorem tri_smul_left : tri (s • β) M γ = s * tri β M γ := by simp [tri]
+theorem tri_smul_mid : tri β (s • M) γ = s * tri β M γ := by
+  simp [tri, smul_mulVec, dotProduct_smul]
+theorem tri_smul_right : tri β M (s • γ) = s * tri β M γ := by
+  simp [tri, mulVec_smul, dotProduct_smul]
+theorem tri_zero_left : tri (0 : ι → F) M γ = 0 := by simp [tri]
+theorem tri_zero_right : tri β M (0 : ι → F) = 0 := by simp [tri]
+theorem tri_vecMul_left : tri (β ᵥ* N) M γ = tri β (N * M) γ := by
+  simp only [tri]
+  rw [← dotProduct_mulVec, mulVec_mulVec]
+theorem tri_mulVec_right : tri β M (N *ᵥ γ) = tri β (M * N) γ := by
+  simp only [tri]
+  rw [mulVec_mulVec]
+
+theorem tri_sum_left {κ : Type*} (t : Finset κ) (a : κ → F) (βs : κ → ι → F) :
+    tri (∑ i ∈ t, a i • βs i) M γ = ∑ i ∈ t, a i * tri (βs i) M γ := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp [tri_zero_left]
+  | insert i t hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, tri_add_left,
+      tri_smul_left, ih]
+
+theorem tri_sum_right {κ : Type*} (t : Finset κ) (a : κ → F) (γs : κ → ι → F) :
+    tri β M (∑ i ∈ t, a i • γs i) = ∑ i ∈ t, a i * tri β M (γs i) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp [tri_zero_right]
+  | insert i t hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, tri_add_right,
+      tri_smul_right, ih]
+
+end tri
+
+/-- A subspace of the hyperbolic space `F^ι × F^ι` that is totally isotropic has
+dimension at most `|ι|`. -/
+theorem finrank_le_of_isotropic (Wsub : Submodule F ((ι → F) × (ι → F)))
+    (h : ∀ u ∈ Wsub, ∀ v ∈ Wsub, u.1 ⬝ᵥ v.2 + v.1 ⬝ᵥ u.2 = 0) :
+    finrank F Wsub ≤ Fintype.card ι := by
+  let J : ((ι → F) × (ι → F)) →ₗ[F] Module.Dual F ((ι → F) × (ι → F)) :=
+    LinearMap.mk₂ F (fun u v => u.1 ⬝ᵥ v.2 + v.1 ⬝ᵥ u.2)
+      (by intro u u' v; simp [add_dotProduct, dotProduct_add]; ring)
+      (by intro s u v; simp [smul_dotProduct, dotProduct_smul]; ring)
+      (by intro u v v'; simp [add_dotProduct, dotProduct_add]; ring)
+      (by intro s u v; simp [smul_dotProduct, dotProduct_smul]; ring)
+  have hJ : Function.Injective J := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro u hu
+    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · have := LinearMap.congr_fun hu (0, Pi.single i 1)
+      simpa [J] using this
+    · have := LinearMap.congr_fun hu (Pi.single i 1, 0)
+      simpa [J] using this
+  have hmap : Wsub.map J ≤ Wsub.dualAnnihilator := by
+    rintro φ ⟨u, hu, rfl⟩
+    rw [Submodule.mem_dualAnnihilator]
+    intro v hv
+    exact h u hu v hv
+  have h1 : finrank F (Wsub.map J) = finrank F Wsub :=
+    (Submodule.equivMapOfInjective J hJ Wsub).finrank_eq.symm
+  have h3 := Subspace.finrank_add_finrank_dualAnnihilator_eq Wsub
+  have h4 := Submodule.finrank_mono hmap
+  have h5 : finrank F ((ι → F) × (ι → F)) = Fintype.card ι + Fintype.card ι := by
+    simp [Module.finrank_prod]
+  omega
+
+variable {V : Type*} [AddCommGroup V] [Module F V]
+variable (b c : V →ₗ[F] (ι → F)) (D : V →ₗ[F] Matrix ι ι F)
+
+section polar
+
+variable (hQ0 : ∀ y, b y ⬝ᵥ c y = 0) (hQ1 : ∀ y, tri (b y) (D y) (c y) = 0)
+  (hQ2 : ∀ y, tri (b y) (D y ^ 2) (c y) = 0)
+  {z : V} (hbz : b z = 0) (hcz : c z = 0)
+
+include hQ0 in
+theorem pol0 (y y' : V) : b y ⬝ᵥ c y' + b y' ⬝ᵥ c y = 0 := by
+  have h := hQ0 (y + y')
+  have h1 := hQ0 y
+  have h2 := hQ0 y'
+  simp only [map_add, add_dotProduct, dotProduct_add] at h
+  linear_combination h - h1 - h2
+
+include hQ1 hbz hcz in
+theorem q1 (y : V) : tri (b y) (D z) (c y) = 0 := by
+  have h := hQ1 (z + y)
+  have h1 := hQ1 y
+  simp only [map_add, hbz, hcz, zero_add, tri_add_mid] at h
+  linear_combination h - h1
+
+include hQ1 hbz hcz in
+theorem pol1 (y y' : V) : tri (b y) (D z) (c y') + tri (b y') (D z) (c y) = 0 := by
+  have h := q1 b c D hQ1 hbz hcz (y + y')
+  have h1 := q1 b c D hQ1 hbz hcz y
+  have h2 := q1 b c D hQ1 hbz hcz y'
+  simp only [map_add, tri_add_left, tri_add_right] at h
+  linear_combination h - h1 - h2
+
+include hQ2 hbz hcz in
+theorem q2 (h2 : (2 : F) ≠ 0) (y : V) : tri (b y) (D z ^ 2) (c y) = 0 := by
+  have hp := hQ2 (z + y)
+  have hm := hQ2 (z + -y)
+  have h0 := hQ2 y
+  simp only [map_add, map_neg, hbz, hcz, zero_add, pow_two, add_mul, mul_add, neg_mul, mul_neg,
+    neg_neg, tri_add_mid, tri_neg_left, tri_neg_mid, tri_neg_right] at hp hm h0
+  have : (2 : F) * tri (b y) (D z * D z) (c y) = 0 := by
+    linear_combination hp + hm - 2 * h0
+  rw [pow_two]
+  exact (mul_eq_zero.mp this).resolve_left h2
+
+include hQ2 hbz hcz in
+theorem pol2 (h2 : (2 : F) ≠ 0) (y y' : V) :
+    tri (b y) (D z ^ 2) (c y') + tri (b y') (D z ^ 2) (c y) = 0 := by
+  have h := q2 b c D hQ2 hbz hcz h2 (y + y')
+  have h1 := q2 b c D hQ2 hbz hcz h2 y
+  have h2 := q2 b c D hQ2 hbz hcz h2 y'
+  simp only [map_add, tri_add_left, tri_add_right] at h
+  linear_combination h - h1 - h2
+
+end polar
+
+/-- `Φ(y) = (b y, c y)`. -/
+def Φ : V →ₗ[F] (ι → F) × (ι → F) := b.prod c
+
+/-- The operator `𝒟_z (β, γ) = (β D(z), D(z) γ)`. -/
+def Dop (z : V) : ((ι → F) × (ι → F)) →ₗ[F] (ι → F) × (ι → F) where
+  toFun u := (u.1 ᵥ* D z, D z *ᵥ u.2)
+  map_add' u v := by simp [add_vecMul, mulVec_add]
+  map_smul' s u := by simp [smul_vecMul, mulVec_smul]
+
+/-- `Ψ(y, x) = Φ y + 𝒟_z Φ (L x)`. -/
+def Ψ {X : Type*} [AddCommGroup X] [Module F X] (z : V) (L : X →ₗ[F] V) :
+    (V × X) →ₗ[F] (ι → F) × (ι → F) :=
+  (Φ b c).comp (LinearMap.fst F V X) +
+    ((Dop D z).comp ((Φ b c).comp (L.comp (LinearMap.snd F V X))))
+
+theorem Ψ_apply {X : Type*} [AddCommGroup X] [Module F X] (z : V) (L : X →ₗ[F] V) (y : V)
+    (x : X) : Ψ b c D z L (y, x) = (b y + b (L x) ᵥ* D z, c y + D z *ᵥ c (L x)) := by
+  simp [Ψ, Φ, Dop]
+
+section main
+
+variable (hQ0 : ∀ y, b y ⬝ᵥ c y = 0) (hQ1 : ∀ y, tri (b y) (D y) (c y) = 0)
+  (hQ2 : ∀ y, tri (b y) (D y ^ 2) (c y) = 0) (h2 : (2 : F) ≠ 0)
+  {z : V} (hbz : b z = 0) (hcz : c z = 0)
+
+include hQ0 hQ1 hQ2 h2 hbz hcz in
+theorem range_isotropic {X : Type*} [AddCommGroup X] [Module F X] (L : X →ₗ[F] V) :
+    ∀ u ∈ LinearMap.range (Ψ b c D z L), ∀ v ∈ LinearMap.range (Ψ b c D z L),
+      u.1 ⬝ᵥ v.2 + v.1 ⬝ᵥ u.2 = 0 := by
+  rintro _ ⟨⟨y, x⟩, rfl⟩ _ ⟨⟨y', x'⟩, rfl⟩
+  have e1 : ∀ β γ : ι → F, (β ᵥ* D z) ⬝ᵥ γ = tri β (D z) γ :=
+    fun β γ => (dotProduct_mulVec β (D z) γ).symm
+  have e3 : ∀ β γ : ι → F, β ⬝ᵥ (D z *ᵥ γ) = tri β (D z) γ := fun _ _ => rfl
+  have p0 := pol0 b c hQ0 y y'
+  have p1 := pol1 b c D hQ1 hbz hcz y (L x')
+  have p1' := pol1 b c D hQ1 hbz hcz (L x) y'
+  have p2 := pol2 b c D hQ2 hbz hcz h2 (L x) (L x')
+  rw [pow_two] at p2
+  simp only [Ψ_apply, add_dotProduct, dotProduct_add, e1, e3, tri_mulVec_right, tri_add_left,
+    tri_vecMul_left]
+  linear_combination p0 + p1 + p1' + p2
+
+include hQ0 hQ1 hQ2 h2 hbz hcz in
+/-- **Lemma 3 (Krylov inequality)**, in Gram form. -/
+theorem krylov_bound [FiniteDimensional F V] {κ : Type*} [Fintype κ] (yv yv' : κ → V)
+    (hinj : ∀ a : κ → F,
+      (∀ j, ∑ i, a i * (tri (b (yv i)) (D z ^ 3) (c (yv' j))
+        + tri (b (yv' j)) (D z ^ 3) (c (yv i))) = 0) → a = 0) :
+    finrank F V + Fintype.card κ
+      ≤ Fintype.card ι + finrank F (LinearMap.ker b ⊓ LinearMap.ker c : Submodule F V) := by
+  classical
+  set L : (κ → F) →ₗ[F] V := Fintype.linearCombination F yv with hL
+  have hker : LinearMap.ker (Ψ b c D z L)
+      ≤ Submodule.map (LinearMap.inl F V (κ → F)) (LinearMap.ker b ⊓ LinearMap.ker c) := by
+    rintro ⟨y, a⟩ hya
+    rw [LinearMap.mem_ker, Ψ_apply] at hya
+    have hb1 : b y + b (L a) ᵥ* D z = 0 := congrArg Prod.fst hya
+    have hc1 : c y + D z *ᵥ c (L a) = 0 := congrArg Prod.snd hya
+    have ha : a = 0 := by
+      apply hinj
+      intro j
+      have P := pol2 b c D hQ2 hbz hcz h2 y (yv' j)
+      rw [eq_neg_of_add_eq_zero_left hb1, eq_neg_of_add_eq_zero_left hc1] at P
+      simp only [tri_neg_left, tri_neg_right, tri_vecMul_left, tri_mulVec_right, ← pow_succ,
+        ← pow_succ'] at P
+      have hbL : b (L a) = ∑ i, a i • b (yv i) := by
+        simp [hL, Fintype.linearCombination_apply, map_sum]
+      have hcL : c (L a) = ∑ i, a i • c (yv i) := by
+        simp [hL, Fintype.linearCombination_apply, map_sum]
+      rw [hbL, hcL, tri_sum_left, tri_sum_right] at P
+      simp only [mul_add, Finset.sum_add_distrib]
+      linear_combination -P
+    subst ha
+    simp only [map_zero, zero_vecMul, mulVec_zero, add_zero] at hb1 hc1
+    exact ⟨y, ⟨hb1, hc1⟩, rfl⟩
+  have r1 := LinearMap.finrank_range_add_finrank_ker (Ψ b c D z L)
+  have r2 : finrank F (V × (κ → F)) = finrank F V + Fintype.card κ := by
+    simp [Module.finrank_prod]
+  have r3 := Submodule.finrank_mono hker
+  have r4 := Submodule.finrank_map_le (LinearMap.inl F V (κ → F))
+    (LinearMap.ker b ⊓ LinearMap.ker c)
+  have r5 := finrank_le_of_isotropic _ (range_isotropic b c D hQ0 hQ1 hQ2 h2 hbz hcz L)
+  omega
+
+include hQ0 hQ1 hQ2 h2 hbz hcz in
+theorem lagrangian_exists [FiniteDimensional F V]
+    (hLag : finrank F V
+      = Fintype.card ι + finrank F (LinearMap.ker b ⊓ LinearMap.ker c : Submodule F V))
+    (y : V) : ∃ w, b w = b y ᵥ* D z ∧ c w = D z *ᵥ c y := by
+  have hle : LinearMap.range (Φ b c) ≤ LinearMap.range (Ψ b c D z LinearMap.id) := by
+    rintro _ ⟨y', rfl⟩
+    refine ⟨(y', 0), ?_⟩
+    rw [Ψ_apply]
+    simp [Φ]
+  have r1 := LinearMap.finrank_range_add_finrank_ker (Φ b c)
+  have r2 : LinearMap.ker (Φ b c) = LinearMap.ker b ⊓ LinearMap.ker c := LinearMap.ker_prod b c
+  rw [r2] at r1
+  have r5 := finrank_le_of_isotropic _
+    (range_isotropic b c D hQ0 hQ1 hQ2 h2 hbz hcz (LinearMap.id : V →ₗ[F] V))
+  have heq := Submodule.eq_of_le_of_finrank_le hle (by omega)
+  have hmem : Ψ b c D z LinearMap.id (0, y) ∈ LinearMap.range (Φ b c) := by
+    rw [heq]; exact ⟨_, rfl⟩
+  obtain ⟨w, hw⟩ := hmem
+  rw [Ψ_apply] at hw
+  simp only [map_zero, zero_add, LinearMap.id_coe, id_eq] at hw
+  exact ⟨w, congrArg Prod.fst hw, congrArg Prod.snd hw⟩
+
+include hQ0 hQ1 hQ2 h2 hbz hcz in
+/-- **Lemma 4 (Lagrangian cubic lemma).** -/
+theorem lagrangian_cubic [FiniteDimensional F V]
+    (hLag : finrank F V
+      = Fintype.card ι + finrank F (LinearMap.ker b ⊓ LinearMap.ker c : Submodule F V))
+    (y : V) :
+    tri (b y) (D z ^ 2 * D y + D z * D y * D z + D y * D z ^ 2) (c y) = 0 := by
+  obtain ⟨w, hbw, hcw⟩ := lagrangian_exists b c D hQ0 hQ1 hQ2 h2 hbz hcz hLag y
+  have f1 := hQ2 (z + y + w)
+  have f2 := hQ2 (-z + y + w)
+  have f3 := hQ2 (z + y + -w)
+  have f4 := hQ2 (-z + y + -w)
+  have f5 := hQ2 (z + w)
+  have f6 := hQ2 (-z + w)
+  have g1 := hQ1 (y + w)
+  have g2 := hQ1 (-y + w)
+  have g3 := hQ1 y
+  simp only [map_add, map_neg, hbz, hcz, hbw, hcw, neg_zero, zero_add, pow_two, add_mul,
+    mul_add, neg_mul, mul_neg, neg_neg, tri_add_left, tri_add_mid, tri_add_right, tri_neg_left,
+    tri_neg_mid, tri_neg_right, tri_vecMul_left, tri_mulVec_right, Matrix.mul_assoc]
+    at f1 f2 f3 f4 f5 f6 g1 g2 g3 ⊢
+  have h4 : (4 : F) ≠ 0 := by
+    have : (4 : F) = 2 * 2 := by norm_num
+    rw [this]; exact mul_ne_zero h2 h2
+  have key : (4 : F) * (tri (b y) (D z * (D z * D y)) (c y)
+      + tri (b y) (D z * (D y * D z)) (c y) + tri (b y) (D y * (D z * D z)) (c y)) = 0 := by
+    linear_combination f1 - f2 - f3 + f4 - 2 * f5 + 2 * f6 - 2 * (g1 - g2 - 2 * g3)
+  exact (mul_eq_zero.mp key).resolve_left h4
+
+end main
+
+/-- Expansion of `b D³ c` along a line through a point of the endpoint kernel. -/
+theorem cubic_expand {z : V} (hbz : b z = 0) (hcz : c z = 0) (y : V) (lam : F) :
+    tri (b (z + lam • y)) (D (z + lam • y) ^ 3) (c (z + lam • y))
+      = lam ^ 2 * (tri (b y) (D z ^ 3) (c y)
+        + lam * tri (b y) (D z ^ 2 * D y + D z * D y * D z + D y * D z ^ 2) (c y)
+        + lam ^ 2 * tri (b y) (D z * D y ^ 2 + D y * D z * D y + D y ^ 2 * D z) (c y)
+        + lam ^ 3 * tri (b y) (D y ^ 3) (c y)) := by
+  have hexp : (D z + lam • D y) ^ 3 = D z ^ 3
+      + lam • (D z ^ 2 * D y + D z * D y * D z + D y * D z ^ 2)
+      + lam ^ 2 • (D z * D y ^ 2 + D y * D z * D y + D y ^ 2 * D z)
+      + lam ^ 3 • D y ^ 3 := by
+    simp only [pow_succ, pow_zero, one_mul, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+      smul_add, smul_smul, Matrix.mul_assoc]
+    module
+  simp only [map_add, map_smul, hbz, hcz, zero_add, tri_smul_left, tri_smul_right, hexp,
+    tri_add_mid, tri_smul_mid]
+  ring
+
+end Perm5
+
+========== Perm5/Main.lean ==========
+/-
+Main theorem: every regular determinantal representation of the 5×5 permanent over an
+infinite field of characteristic ≠ 2 has size at least 17.
+-/
+import Perm5.Schur
+import Perm5.Krylov
+import Perm5.Torus
+import Perm5.Witness
+
+open Matrix Module Polynomial
+
+namespace Perm5
+
+variable {F : Type*} [Field F]
+
+/-- Coefficient comparison for polynomial functions on an infinite field. -/
+theorem poly6 [Infinite F] (c0 c1 c2 c3 d0 d1 d2 d3 : F)
+    (h : ∀ x : F, c0 + c1 * x + c2 * x ^ 2 + c3 * x ^ 3
+      = x ^ 2 * (d0 + x * d1 + x ^ 2 * d2 + x ^ 3 * d3)) :
+    c0 = 0 ∧ c1 = 0 ∧ c2 = d0 ∧ c3 = d1 := by
+  set p : F[X] := C c0 + C c1 * X + C (c2 - d0) * X ^ 2 + C (c3 - d1) * X ^ 3
+    + C (-d2) * X ^ 4 + C (-d3) * X ^ 5 with hp
+  have hp0 : p = 0 := by
+    apply Polynomial.funext
+    intro x
+    simp only [hp, eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_zero]
+    linear_combination h x
+  have e : ∀ n, p.coeff n = 0 := fun n => by rw [hp0, coeff_zero]
+  have e0 := e 0
+  have e1 := e 1
+  have e2 := e 2
+  have e3 := e 3
+  simp [hp, coeff_C, coeff_X, coeff_X_pow, coeff_C_mul, sub_mul] at e0 e1 e2 e3
+  exact ⟨e0, e1, sub_eq_zero.mp e2, sub_eq_zero.mp e3⟩
+
+section Schur
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι] (S : SchurData F ι)
+
+/-- The endpoint kernel `K = ker b ∩ ker c`. -/
+def SchurData.K : Submodule F (M5 F) := LinearMap.ker S.b ⊓ LinearMap.ker S.c
+
+theorem SchurData.hb {z : M5 F} (hz : z ∈ S.K) : S.b z = 0 := LinearMap.mem_ker.mp hz.1
+theorem SchurData.hc {z : M5 F} (hz : z ∈ S.K) : S.c z = 0 := LinearMap.mem_ker.mp hz.2
+
+/-- The quadratic part `b(y) D(z)³ c(y)`. -/
+def SchurData.G (z y : M5 F) : F := tri (S.b y) (S.D z ^ 3) (S.c y)
+
+/-- The cubic part `b(y) (D(z)²D(y) + D(z)D(y)D(z) + D(y)D(z)²) c(y)`. -/
+def SchurData.C3 (z y : M5 F) : F :=
+  tri (S.b y) (S.D z ^ 2 * S.D y + S.D z * S.D y * S.D z + S.D y * S.D z ^ 2) (S.c y)
+
+theorem perm_line {z : M5 F} (hz : z ∈ S.K) (y : M5 F) :
+    ∃ g2 g3 : F, ∀ lam : F, permanent (z + lam • y)
+      = lam ^ 2 * (S.G z y + lam * S.C3 z y + lam ^ 2 * g2 + lam ^ 3 * g3) :=
+  ⟨_, _, fun lam => (S.h3 _).symm.trans (cubic_expand S.b S.c S.D (S.hb hz) (S.hc hz) y lam)⟩
+
+variable [Infinite F]
+
+/-- On `K` the gradient of the permanent vanishes. -/
+theorem grad_zero {z : M5 F} (hz : z ∈ S.K) (p : Cell) :
+    Δ p permanent z = 0 ∧ S.G z (E p) = 0 := by
+  obtain ⟨g2, g3, hl⟩ := perm_line S hz (E p)
+  obtain ⟨-, h1, h2, -⟩ := poly6 (permanent z) (Δ p permanent z) 0 0 (S.G z (E p))
+    (S.C3 z (E p)) g2 g3 (fun x => by rw [← hl x, affEntry_permanent p z x]; ring)
+  exact ⟨h1, h2.symm⟩
+
+/-- On `K` the Hessian of the permanent is the polarisation of `b D(z)³ c`. -/
+theorem hess_eq {z : M5 F} (hz : z ∈ S.K) (p q : Cell) :
+    Δ p (Δ q permanent) z
+      = tri (S.b (E p)) (S.D z ^ 3) (S.c (E q)) + tri (S.b (E q)) (S.D z ^ 3) (S.c (E p)) := by
+  obtain ⟨g2, g3, hl⟩ := perm_line S hz (E p + E q)
+  obtain ⟨-, -, h2, -⟩ := poly6 (permanent z) (Δ p permanent z + Δ q permanent z)
+    (Δ p (Δ q permanent) z) 0 (S.G z (E p + E q)) (S.C3 z (E p + E q)) g2 g3
+    (fun x => by
+      rw [← hl x, smul_add, ← add_assoc, affEntry_permanent.two p q z x x]; ring)
+  have hp := (grad_zero S hz p).2
+  have hq := (grad_zero S hz q).2
+  rw [h2]
+  simp only [SchurData.G, map_add, tri_add_left, tri_add_right] at hp hq ⊢
+  linear_combination hp + hq
+
+/-- On `K` the third differences are given by the cubic part. -/
+theorem third_eq {z : M5 F} (hz : z ∈ S.K) (p q r : Cell) :
+    Δ p (Δ q (Δ r permanent)) z = S.C3 z (E p + E q + E r) := by
+  obtain ⟨g2, g3, hl⟩ := perm_line S hz (E p + E q + E r)
+  obtain ⟨-, -, -, h3⟩ := poly6 (permanent z)
+    (Δ p permanent z + Δ q permanent z + Δ r permanent z)
+    (Δ p (Δ q permanent) z + Δ p (Δ r permanent) z + Δ q (Δ r permanent) z)
+    (Δ p (Δ q (Δ r permanent)) z) (S.G z (E p + E q + E r)) (S.C3 z (E p + E q + E r)) g2 g3
+    (fun x => by
+      rw [← hl x, smul_add, smul_add, ← add_assoc, ← add_assoc,
+        affEntry_permanent.three p q r z x x x]; ring)
+  exact h3
+
+theorem finrank_M5 : finrank F (M5 F) = 25 := by
+  simp [Module.finrank_matrix]
+
+/-- **Lemma 3**: `h ≥ 25 - dim K + rank`, with the rank certified by a nonzero minor of the
+Hessian. -/
+theorem rank_bound (h2 : (2 : F) ≠ 0) {z : M5 F} (hz : z ∈ S.K) {κ : Type} [Fintype κ]
+    [DecidableEq κ] (Pc Qc : κ → Cell)
+    (hdet : (Matrix.of fun i j => Δ (Pc i) (Δ (Qc j) permanent) z).det ≠ 0) :
+    25 + Fintype.card κ ≤ Fintype.card ι + finrank F S.K := by
+  have key := krylov_bound S.b S.c S.D S.h0 S.h1 S.h2 h2 (S.hb hz) (S.hc hz)
+    (fun i => E (Pc i)) (fun j => E (Qc j)) (by
+      intro a ha
+      apply Matrix.eq_zero_of_vecMul_eq_zero hdet
+      funext j
+      simp only [vecMul, dotProduct, Matrix.of_apply, Pi.zero_apply]
+      rw [← ha j]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [hess_eq S hz])
+  rw [finrank_M5] at key
+  exact key
+
+theorem dim_bound (h2 : (2 : F) ≠ 0) : 25 ≤ Fintype.card ι + finrank F S.K := by
+  have key := krylov_bound S.b S.c S.D S.h0 S.h1 S.h2 h2 (S.hb (z := 0) (zero_mem _))
+    (S.hc (z := 0) (zero_mem _)) (κ := Fin 0) Fin.elim0 Fin.elim0
+    (fun a _ => Subsingleton.elim _ _)
+  rw [finrank_M5] at key
+  simp only [Fintype.card_fin, add_zero] at key
+  exact key
+
+/-- **Lemma 4**: in the Lagrangian case all third differences vanish on `K`. -/
+theorem lagr (h2 : (2 : F) ≠ 0) (hLag : 25 = Fintype.card ι + finrank F S.K) {z : M5 F}
+    (hz : z ∈ S.K) (p q r : Cell) : Δ p (Δ q (Δ r permanent)) z = 0 := by
+  rw [third_eq S hz]
+  exact lagrangian_cubic S.b S.c S.D S.h0 S.h1 S.h2 h2 (S.hb hz) (S.hc hz)
+    (by rw [finrank_M5]; exact hLag) _
+
+/-- A pattern among the pivots with a nonsingular integer Gram matrix forces a rank bound. -/
+theorem pattern_rank (h2 : (2 : F) ≠ 0) {κ : Type} [Fintype κ] [DecidableEq κ]
+    (P : Cell → Prop) [DecidablePred P] (ρ γ : Equiv.Perm (Fin 5))
+    (hemb : ∀ p, P p → (ρ p.1, γ p.2) ∈ pivots S.K) (Pc Qc : κ → Cell) (Gz : κ → κ → ℤ)
+    (hG : ∀ i j, Δ (Pc i) (Δ (Qc j) permanent) (Ind ℤ P) = Gz i j)
+    (hdet : (Matrix.of fun i j => ((Gz i j : ℤ) : F)).det ≠ 0) :
+    25 + Fintype.card κ ≤ Fintype.card ι + finrank F S.K := by
+  let π : Cell → Cell := fun p => (ρ p.1, γ p.2)
+  let f : M5 F → F := fun z =>
+    (Matrix.of fun i j => Δ (π (Pc i)) (Δ (π (Qc j)) permanent) z).det
+  have hpoly : f ∈ polyAlg F :=
+    det_mem _ (fun i j => ((good_permanent.diff _).diff _).poly)
+  have hhom : Hom (∑ i, wt (π (Pc i)) + ∑ j, wt (π (Qc j))) (60 * Fintype.card κ) f :=
+    det_hom _ _ _ (fun i j => by
+      have h := (((good_permanent (R := F)).diff (π (Qc j))).diff (π (Pc i))).hom
+      rw [show 0 + wt (π (Qc j)) + wt (π (Pc i)) = wt (π (Pc i)) + wt (π (Qc j)) by omega] at h
+      exact h)
+  obtain ⟨c, hc⟩ := z0_span (F := F) ρ γ P (pivots S.K) hemb
+  have hf0 : f (z0 ρ γ P) ≠ 0 := by
+    have hmat : (Matrix.of fun i j => Δ (π (Pc i)) (Δ (π (Qc j)) permanent) (z0 ρ γ P : M5 F))
+        = Matrix.of fun i j => ((Gz i j : ℤ) : F) := by
+      ext i j
+      exact witnessG ρ γ P Pc Qc Gz hG i j
+    show (Matrix.of fun i j => Δ (π (Pc i)) (Δ (π (Qc j)) permanent) (z0 ρ γ P : M5 F)).det ≠ 0
+    rw [hmat]
+    exact hdet
+  have hex : ∃ z ∈ S.K, f z ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    have := torus S.K hpoly hhom hall c
+    rw [← hc] at this
+    exact hf0 this
+  obtain ⟨z, hz, hfz⟩ := hex
+  exact rank_bound S h2 hz _ _ hfz
+
+include S in
+/-- The Schur data of a regular representation of `perm₅` has `h ≥ 16`. -/
+theorem card_ge_16 (h2 : (2 : F) ≠ 0) : 16 ≤ Fintype.card ι := by
+  by_contra hlt
+  have hh : Fintype.card ι ≤ 15 := by omega
+  have hdim := dim_bound S h2
+  have hds := finrank_le_card_pivots S.K
+  have T1 : ∀ (p : Cell) (c : Cell → F),
+      Δ p permanent (∑ q ∈ pivots S.K, c q • (E q : M5 F)) = 0 := fun p c =>
+    torus S.K ((good_permanent (R := F)).diff p).poly ((good_permanent (R := F)).diff p).hom
+      (fun z hz => (grad_zero S hz p).1) c
+  by_cases h14 : 14 ≤ (pivots S.K).card
+  · rcases emb4 _ h14 with ⟨ρ, γ, hemb⟩ | ⟨h15, ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩⟩
+    · obtain ⟨c, hc⟩ := z0_span (F := F) ρ γ P4 _ hemb
+      have h := T1 (ρ 4, γ 4) c
+      rw [← hc, witness4] at h
+      exact one_ne_zero h
+    · have := pattern_rank S h2 PR ρ γ hemb PcR QcR g6 wR (det_g6 h2)
+      simp only [Fintype.card_sum, Fintype.card_fin] at this
+      omega
+    · have := pattern_rank S h2 PC ρ γ hemb PcC QcC g6 wC (det_g6 h2)
+      simp only [Fintype.card_sum, Fintype.card_fin] at this
+      omega
+  · by_cases h11 : 11 ≤ (pivots S.K).card
+    · obtain ⟨ρ, γ, hemb⟩ := emb3 _ h11
+      have := pattern_rank S h2 P3 ρ γ hemb Pc4 Qc4 g4 w3 det_g4
+      simp only [Fintype.card_fin] at this
+      omega
+    · have hLag : 25 = Fintype.card ι + finrank F S.K := by omega
+      obtain ⟨ρ, γ, hemb⟩ := emb2 (pivots S.K) (by omega)
+      have hgood := (((good_permanent (R := F)).diff (ρ 4, γ 4)).diff (ρ 3, γ 3)).diff (ρ 2, γ 2)
+      obtain ⟨c, hc⟩ := z0_span (F := F) ρ γ P2 _ hemb
+      have h := torus S.K hgood.poly hgood.hom (fun z hz => lagr S h2 hLag hz _ _ _) c
+      rw [← hc, witness2] at h
+      exact one_ne_zero h
+
+end Schur
+
+/-- **Main theorem.** Let `F` be an infinite field of characteristic `≠ 2`. If
+`det (A₀ + A₁(X)) = perm₅(X)` for an affine-linear `m × m` matrix with `rank A₀ = m - 1`
+(a *regular* determinantal representation), then `m ≥ 17`. -/
+theorem rdc_perm5_ge_17 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    17 ≤ m := by
+  obtain ⟨ι, _, _, hcard, ⟨S⟩⟩ := schur_normal_form A₀ A₁ hdet hreg
+  have := card_ge_16 S h2
+  omega
+
+/-- The main theorem with the linear part given by its 25 coefficient matrices. -/
+theorem rdc_perm5_ge_17' [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (B : Fin 5 → Fin 5 → Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : Matrix (Fin 5) (Fin 5) F,
+      (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
+    (hreg : A₀.rank + 1 = m) : 17 ≤ m := by
+  let A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F :=
+    { toFun := fun X => ∑ i, ∑ j, X i j • B i j
+      map_add' := fun X Y => by simp [add_smul, Finset.sum_add_distrib]
+      map_smul' := fun s X => by simp [mul_smul, Finset.smul_sum] }
+  exact rdc_perm5_ge_17 h2 A₀ A₁ hdet hreg
+
+/-- The complex case: `rdc_ℂ(perm₅) ≥ 17`. -/
+theorem rdc_perm5_complex {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℂ)
+    (B : Fin 5 → Fin 5 → Matrix (Fin m) (Fin m) ℂ)
+    (hdet : ∀ X : Matrix (Fin 5) (Fin 5) ℂ,
+      (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
+    (hreg : A₀.rank + 1 = m) : 17 ≤ m :=
+  rdc_perm5_ge_17' (by norm_num) A₀ B hdet hreg
+
+end Perm5
+
+========== Perm5/Schur.lean ==========
+/-
+Schur normal form (Lemma 2): a regular determinantal representation of `perm₅`
+of size `m` yields linear maps `b, c, D` with `h = m - 1` and
+`b c = b D c = b D² c = 0`, `b D³ c = perm₅`.
+-/
+import Perm5.Basic
+
+open Matrix Polynomial
+
+namespace Perm5
+
+variable {F : Type*} [Field F]
+
+/-- The Schur data attached to a regular determinantal representation. -/
+structure SchurData (F : Type*) [Field F] (ι : Type) [Fintype ι] [DecidableEq ι] where
+  b : M5 F →ₗ[F] (ι → F)
+  c : M5 F →ₗ[F] (ι → F)
+  D : M5 F →ₗ[F] Matrix ι ι F
+  h0 : ∀ X, b X ⬝ᵥ c X = 0
+  h1 : ∀ X, b X ⬝ᵥ (D X *ᵥ c X) = 0
+  h2 : ∀ X, b X ⬝ᵥ ((D X) ^ 2 *ᵥ c X) = 0
+  h3 : ∀ X, b X ⬝ᵥ ((D X) ^ 3 *ᵥ c X) = X.permanent
+
+/-- Rank normal form of a corank-one matrix. -/
+theorem exists_normal_form {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F) (h : A₀.rank + 1 = m) :
+    ∃ (P Q : Matrix (Fin m) (Fin m) F) (i₀ : Fin m), P.det ≠ 0 ∧ Q.det ≠ 0 ∧
+      P * A₀ * Q = diagonal (fun i => if i = i₀ then 0 else 1) := by
+  classical
+  obtain ⟨L, L', d, hd⟩ := Matrix.Pivot.exists_list_transvec_mul_mul_list_transvec_eq_diagonal A₀
+  have hP0 : (L.map TransvectionStruct.toMatrix).prod.det = 1 :=
+    TransvectionStruct.det_toMatrix_prod L
+  have hQ0 : (L'.map TransvectionStruct.toMatrix).prod.det = 1 :=
+    TransvectionStruct.det_toMatrix_prod L'
+  set P0 := (L.map TransvectionStruct.toMatrix).prod with hP0def
+  set Q0 := (L'.map TransvectionStruct.toMatrix).prod with hQ0def
+  have hrank : (diagonal d).rank = A₀.rank := by
+    rw [← hd, rank_mul_eq_left_of_isUnit_det _ _ (by rw [hQ0]; exact isUnit_one),
+      rank_mul_eq_right_of_isUnit_det _ _ (by rw [hP0]; exact isUnit_one)]
+  rw [rank_diagonal] at hrank
+  have hcard : Fintype.card {i // d i = 0} = 1 := by
+    have h1 := Fintype.card_subtype_compl (fun i => d i = 0)
+    have h2 : Fintype.card {i // d i = 0} ≤ Fintype.card (Fin m) := Fintype.card_subtype_le _
+    simp only [Fintype.card_fin] at h1 h2
+    have h3 : Fintype.card {i // ¬d i = 0} = A₀.rank := by
+      rw [← hrank]
+    omega
+  obtain ⟨⟨i₀, hi₀⟩, huniq⟩ := Fintype.card_eq_one_iff.mp hcard
+  have hne : ∀ i, i ≠ i₀ → d i ≠ 0 := fun i hi h0 =>
+    hi (congrArg Subtype.val (huniq ⟨i, h0⟩))
+  refine ⟨diagonal (fun i => if i = i₀ then 1 else (d i)⁻¹) * P0, Q0, i₀, ?_, ?_, ?_⟩
+  · rw [det_mul, hP0, mul_one, det_diagonal]
+    apply Finset.prod_ne_zero_iff.mpr
+    intro i _
+    split_ifs with hi
+    · exact one_ne_zero
+    · exact inv_ne_zero (hne i hi)
+  · rw [hQ0]; exact one_ne_zero
+  · rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc P0, hd, diagonal_mul_diagonal]
+    congr 1
+    funext i
+    split_ifs with hi
+    · subst hi; simp [hi₀]
+    · exact inv_mul_cancel₀ (hne i hi)
+
+/-- Division-free Schur complement formula for a `1×1` top-left block. -/
+theorem det_fromBlocks_mul_det {o ι R : Type*} [CommRing R] [Fintype o] [DecidableEq o]
+    [Unique o] [Fintype ι] [DecidableEq ι]
+    (A : Matrix o o R) (B : Matrix o ι R) (C : Matrix ι o R) (M : Matrix ι ι R) :
+    (fromBlocks A B C M).det * M.det = (M.det • A - B * adjugate M * C).det * M.det := by
+  have key : fromBlocks A B C M *
+      fromBlocks (M.det • (1 : Matrix o o R)) 0 (-(adjugate M * C)) 1
+      = fromBlocks (M.det • A - B * adjugate M * C) B 0 M := by
+    rw [fromBlocks_multiply]
+    congr 1
+    · simp [Matrix.mul_assoc, sub_eq_add_neg]
+    · simp
+    · rw [Matrix.mul_neg, ← Matrix.mul_assoc, mul_adjugate]
+      simp
+    · simp
+  have h := congrArg det key
+  rw [det_mul, det_fromBlocks_zero₁₂, det_fromBlocks_zero₂₁, det_one, mul_one, det_smul,
+    det_one, mul_one, Fintype.card_unique, pow_one] at h
+  exact h
+
+theorem eval_det' {ι : Type*} [Fintype ι] [DecidableEq ι] (t : F) (M : Matrix ι ι F[X]) :
+    eval t M.det = (M.map (eval t)).det := by
+  have := RingHom.map_det (evalRingHom t) M
+  simpa using this
+
+/-- Coefficient comparison in the Schur complement expansion. -/
+theorem schur_core {o ι : Type*} [Fintype o] [DecidableEq o] [Unique o] [Fintype ι]
+    [DecidableEq ι] [Infinite F]
+    (A : Matrix o o F) (B : Matrix o ι F) (Cc : Matrix ι o F) (D : Matrix ι ι F) (π : F)
+    (h : ∀ t : F, (fromBlocks (t • A) (-(t • B)) (t • Cc) (1 - t • D)).det = t ^ 5 * π) :
+    (B * Cc : Matrix o o F) default default = 0 ∧
+    (B * D * Cc : Matrix o o F) default default = 0 ∧
+    (B * D ^ 2 * Cc : Matrix o o F) default default = 0 ∧
+    (B * D ^ 3 * Cc : Matrix o o F) default default = π := by
+  set Ax : Matrix o o F[X] := A.map C with hAx
+  set Bx : Matrix o ι F[X] := B.map C with hBx
+  set Cx : Matrix ι o F[X] := Cc.map C with hCx
+  set Dx : Matrix ι ι F[X] := D.map C with hDx
+  set Mx : Matrix ι ι F[X] := 1 - (X : F[X]) • Dx with hMx
+  set blockX : Matrix (o ⊕ ι) (o ⊕ ι) F[X] :=
+    fromBlocks ((X : F[X]) • Ax) (-((X : F[X]) • Bx)) ((X : F[X]) • Cx) Mx with hblockX
+  have hMxmap : ∀ t : F, Mx.map (eval t) = 1 - t • D := by
+    intro t
+    ext i j
+    by_cases hij : i = j <;> simp [hMx, hDx, Matrix.one_apply, hij] <;> ring
+  have h1 : blockX.det = X ^ 5 * C π := by
+    apply Polynomial.funext
+    intro t
+    have hmap : blockX.map (eval t) = fromBlocks (t • A) (-(t • B)) (t • Cc) (1 - t • D) := by
+      rw [hblockX, fromBlocks_map, hMxmap]
+      congr 1 <;> (ext i j; simp [hAx, hBx, hCx] <;> ring)
+    rw [eval_det', hmap, h t, eval_mul, eval_pow, eval_X, eval_C]
+  set Pp : F[X] := Mx.det with hPp
+  have hP0 : Pp.eval 0 = 1 := by
+    rw [hPp, eval_det', hMxmap]
+    simp
+  have hPne : Pp ≠ 0 := by
+    intro h0
+    rw [h0] at hP0
+    simp at hP0
+  set Aj : Matrix ι ι F[X] := adjugate Mx with hAj
+  have h2 : blockX.det
+      = (Pp • ((X : F[X]) • Ax) - (-((X : F[X]) • Bx)) * Aj * ((X : F[X]) • Cx)).det :=
+    mul_right_cancel₀ hPne (det_fromBlocks_mul_det _ _ _ _)
+  have e1 : Aj = Pp • (1 : Matrix ι ι F[X]) + (X : F[X]) • (Aj * Dx) := by
+    have := adjugate_mul Mx
+    rw [hMx, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_smul] at this
+    exact sub_eq_iff_eq_add.mp this
+  have ek : ∀ k : ℕ, Aj * Dx ^ k = Pp • Dx ^ k + (X : F[X]) • (Aj * Dx ^ (k + 1)) := by
+    intro k
+    conv_lhs => rw [e1]
+    rw [add_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_assoc,
+      ← pow_succ']
+  have f1 : Aj * Dx = Pp • Dx + (X : F[X]) • (Aj * Dx ^ 2) := by simpa using ek 1
+  have f2 : Aj * Dx ^ 2 = Pp • Dx ^ 2 + (X : F[X]) • (Aj * Dx ^ 3) := by simpa using ek 2
+  have f3 : Aj * Dx ^ 3 = Pp • Dx ^ 3 + (X : F[X]) • (Aj * Dx ^ 4) := by simpa using ek 3
+  have hAjx : Aj = Pp • (1 : Matrix ι ι F[X]) + (X : F[X]) • (Pp • Dx + (X : F[X]) •
+      (Pp • Dx ^ 2 + (X : F[X]) • (Pp • Dx ^ 3 + (X : F[X]) • (Aj * Dx ^ 4)))) := by
+    calc Aj = Pp • (1 : Matrix ι ι F[X]) + (X : F[X]) • (Aj * Dx) := e1
+      _ = _ := by rw [f1, f2, f3]
+  -- scalars
+  set a : F := A default default with ha
+  set s0 : F := (B * Cc : Matrix o o F) default default with hs0
+  set s1 : F := (B * D * Cc : Matrix o o F) default default with hs1
+  set s2 : F := (B * D ^ 2 * Cc : Matrix o o F) default default with hs2
+  set s3 : F := (B * D ^ 3 * Cc : Matrix o o F) default default with hs3
+  set U : F[X] := (Bx * (Aj * Dx ^ 4) * Cx : Matrix o o F[X]) default default with hU
+  have hT0 : (Bx * Cx) default default = C s0 := by
+    rw [hBx, hCx, ← Matrix.map_mul]; rfl
+  have hDpow : ∀ k : ℕ, Dx ^ k = (D ^ k).map C := by
+    intro k
+    have := (map_pow (C : F →+* F[X]).mapMatrix D k)
+    simpa [RingHom.mapMatrix_apply] using this.symm
+  have hT : ∀ k : ℕ, (Bx * Dx ^ k * Cx : Matrix o o F[X]) default default
+      = C ((B * D ^ k * Cc : Matrix o o F) default default) := by
+    intro k
+    rw [hBx, hCx, hDpow, ← Matrix.map_mul, ← Matrix.map_mul]; rfl
+  have hT1 : (Bx * Dx * Cx) default default = C s1 := by
+    have := hT 1; simpa using this
+  have hBAC : (Bx * Aj * Cx) default default
+      = Pp * (C s0 + X * C s1 + X ^ 2 * C s2 + X ^ 3 * C s3) + X ^ 4 * U := by
+    have hexp : Bx * Aj * Cx = Pp • (Bx * Cx) + (X : F[X]) • (Pp • (Bx * Dx * Cx) +
+        (X : F[X]) • (Pp • (Bx * Dx ^ 2 * Cx) + (X : F[X]) • (Pp • (Bx * Dx ^ 3 * Cx)
+          + (X : F[X]) • (Bx * (Aj * Dx ^ 4) * Cx)))) := by
+      conv_lhs => rw [hAjx]
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
+        Matrix.mul_one]
+    rw [hexp]
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hT0, hT1, hT 2, hT 3, ← hU,
+      ← hs2, ← hs3]
+    ring
+  have heq : X ^ 5 * C π
+      = Pp * (X * C a) + X ^ 2 * (Pp * (C s0 + X * C s1 + X ^ 2 * C s2 + X ^ 3 * C s3)
+        + X ^ 4 * U) := by
+    rw [← h1, h2, det_unique]
+    have hneg : (-((X : F[X]) • Bx)) * Aj * ((X : F[X]) • Cx)
+        = -((X : F[X]) ^ 2 • (Bx * Aj * Cx)) := by
+      simp only [Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, pow_two, smul_neg]
+    rw [hneg]
+    simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul, hBAC,
+      sub_neg_eq_add]
+    have : Ax default default = C a := rfl
+    rw [this]
+  -- divisibility argument
+  obtain ⟨q, hq⟩ : (X : F[X]) ∣ Pp - C (Pp.coeff 0) := Polynomial.X_dvd_sub_C
+  rw [Polynomial.coeff_zero_eq_eval_zero, hP0] at hq
+  set r : F[X] := C a + C s0 * X + C s1 * X ^ 2 + C s2 * X ^ 3 + C (s3 - π) * X ^ 4 with hr
+  have hmul : Pp * r = X ^ 5 * (-(C π * q) - U) := by
+    apply mul_left_cancel₀ (Polynomial.X_ne_zero (R := F))
+    have hq' : Pp = 1 + X * q := by
+      have : Pp - C 1 = X * q := hq
+      rw [C_1] at this
+      linear_combination this
+    rw [hr, C_sub]
+    linear_combination (-1 : F[X]) * heq - (X ^ 5 * C π) * hq'
+  have hcop : IsCoprime ((X : F[X]) ^ 5) Pp := by
+    apply IsCoprime.pow_left
+    refine ⟨-q, 1, ?_⟩
+    have : Pp - C 1 = X * q := hq
+    rw [C_1] at this
+    linear_combination this
+  have hdvd : (X : F[X]) ^ 5 ∣ r :=
+    hcop.dvd_of_dvd_mul_left ⟨_, hmul⟩
+  rw [Polynomial.X_pow_dvd_iff] at hdvd
+  have c1 := hdvd 1 (by norm_num)
+  have c2 := hdvd 2 (by norm_num)
+  have c3 := hdvd 3 (by norm_num)
+  have c4 := hdvd 4 (by norm_num)
+  simp [hr, coeff_X, coeff_C, coeff_X_pow, coeff_C_mul, sub_mul] at c1 c2 c3 c4
+  exact ⟨c1, c2, c3, sub_eq_zero.mp c4⟩
+
+theorem mul_mul_apply_eq {o ι : Type*} [Fintype ι] (B : Matrix o ι F) (M : Matrix ι ι F)
+    (Cc : Matrix ι o F) (u u' : o) :
+    (B * M * Cc) u u' = (B u) ⬝ᵥ (M *ᵥ fun j => Cc j u') := by
+  rw [Matrix.mul_assoc]; rfl
+
+/-- **Lemma 2 (Schur normal form).** -/
+theorem schur_normal_form [Infinite F] {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : M5 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : M5 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι),
+      Fintype.card ι + 1 = m ∧ Nonempty (SchurData F ι) := by
+  classical
+  obtain ⟨P, Q, i₀, hP, hQ, hPQ⟩ := exists_normal_form A₀ hreg
+  set κ := P.det * Q.det with hκ
+  have hκne : κ ≠ 0 := mul_ne_zero hP hQ
+  let ι := {i : Fin m // ¬i = i₀}
+  let o := {i : Fin m // i = i₀}
+  let e : o ⊕ ι ≃ Fin m := Equiv.sumCompl (fun i : Fin m => i = i₀)
+  let Nf : M5 F → Matrix (Fin m) (Fin m) F := fun X => P * A₁ X * Q
+  have hNadd : ∀ X Y, Nf (X + Y) = Nf X + Nf Y := by
+    intro X Y; simp [Nf, mul_add, add_mul]
+  have hNsmul : ∀ (s : F) X, Nf (s • X) = s • Nf X := by
+    intro s X; simp [Nf]
+  let Am : M5 F → Matrix o o F := fun X => Matrix.of fun i j => Nf X i.1 j.1
+  let Bm : M5 F → Matrix o ι F := fun X => Matrix.of fun i j => -Nf X i.1 j.1
+  let Cm : M5 F → Matrix ι o F := fun X => Matrix.of fun i j => Nf X i.1 j.1
+  let Dm : M5 F → Matrix ι ι F := fun X => Matrix.of fun i j => -Nf X i.1 j.1
+  have hcore : ∀ X : M5 F,
+      (Bm X * Cm X : Matrix o o F) default default = 0 ∧
+      (Bm X * Dm X * Cm X : Matrix o o F) default default = 0 ∧
+      (Bm X * Dm X ^ 2 * Cm X : Matrix o o F) default default = 0 ∧
+      (Bm X * Dm X ^ 3 * Cm X : Matrix o o F) default default = κ * X.permanent := by
+    intro X
+    apply schur_core (Am X) (Bm X) (Cm X) (Dm X) (κ * X.permanent)
+    intro t
+    have hsub : (diagonal (fun i => if i = i₀ then (0 : F) else 1) + t • Nf X).submatrix e e
+        = fromBlocks (t • Am X) (-(t • Bm X)) (t • Cm X) (1 - t • Dm X) := by
+      have he1 : ∀ i : o, e (Sum.inl i) = i.1 := fun i => rfl
+      have he2 : ∀ i : ι, e (Sum.inr i) = i.1 := fun i => rfl
+      ext (i | i) (j | j)
+      · have hi : (i : Fin m) = i₀ := i.2
+        have hj : (j : Fin m) = i₀ := j.2
+        simp [he1, he2, Am, Matrix.diagonal_apply, hi, hj]
+      · have hij : (i : Fin m) ≠ j := fun h => j.2 (h ▸ i.2)
+        simp [he1, he2, Bm, Matrix.diagonal_apply, hij]
+      · have hij : (i : Fin m) ≠ j := fun h => i.2 (h ▸ j.2)
+        simp [he1, he2, Cm, Matrix.diagonal_apply, hij]
+      · by_cases h : i = j
+        · subst h
+          have hi : ¬(i : Fin m) = i₀ := i.2
+          simp [he1, he2, Dm, Matrix.diagonal_apply, hi]
+        · have hij : (i : Fin m) ≠ j := fun h' => h (Subtype.ext h')
+          simp [he1, he2, Dm, Matrix.diagonal_apply, Matrix.one_apply, hij, h]
+    have hfull : diagonal (fun i => if i = i₀ then (0 : F) else 1) + t • Nf X
+        = P * (A₀ + A₁ (t • X)) * Q := by
+      rw [map_smul, ← hPQ]
+      simp [Nf, mul_add, add_mul]
+    rw [← hsub, det_submatrix_equiv_self, hfull, det_mul, det_mul, hdet, permanent_smul]
+    simp only [Fintype.card_fin, hκ]
+    ring
+  have hd : ((default : o) : Fin m) = i₀ := (default : o).2
+  have hcardι : Fintype.card ι + 1 = m := by
+    have h1 := Fintype.card_subtype_compl (fun i : Fin m => i = i₀)
+    simp only [Fintype.card_subtype_eq, Fintype.card_fin] at h1
+    have := i₀.isLt
+    show Fintype.card {i : Fin m // ¬i = i₀} + 1 = m
+    omega
+  let b : M5 F →ₗ[F] (ι → F) :=
+    { toFun := fun X j => κ⁻¹ * -Nf X i₀ j.1
+      map_add' := fun X Y => by funext j; simp [hNadd]; ring
+      map_smul' := fun s X => by funext j; simp [hNsmul]; ring }
+  let c : M5 F →ₗ[F] (ι → F) :=
+    { toFun := fun X i => Nf X i.1 i₀
+      map_add' := fun X Y => by funext j; simp [hNadd]
+      map_smul' := fun s X => by funext j; simp [hNsmul] }
+  let D : M5 F →ₗ[F] Matrix ι ι F :=
+    { toFun := fun X => Dm X
+      map_add' := fun X Y => by ext i j; simp [Dm, hNadd]; ring
+      map_smul' := fun s X => by ext i j; simp [Dm, hNsmul] }
+  have hb : ∀ X, b X = κ⁻¹ • (Bm X default) := by
+    intro X; funext j; simp [b, Bm, hd]
+  have hc : ∀ X, c X = fun j => Cm X j default := by
+    intro X; funext j; simp [c, Cm, hd]
+  refine ⟨ι, inferInstance, inferInstance, hcardι, ⟨{
+    b := b, c := c, D := D, h0 := ?_, h1 := ?_, h2 := ?_, h3 := ?_ }⟩⟩
+  · intro X
+    obtain ⟨c0, -, -, -⟩ := hcore X
+    rw [hb, hc, smul_dotProduct]
+    have : (Bm X * Cm X : Matrix o o F) default default
+        = Bm X default ⬝ᵥ fun j => Cm X j default := rfl
+    rw [← this, c0, smul_zero]
+  · intro X
+    obtain ⟨-, c1, -, -⟩ := hcore X
+    rw [hb, hc, smul_dotProduct]
+    show κ⁻¹ • (Bm X default ⬝ᵥ (Dm X *ᵥ fun j => Cm X j default)) = 0
+    rw [← mul_mul_apply_eq, c1, smul_zero]
+  · intro X
+    obtain ⟨-, -, c2, -⟩ := hcore X
+    rw [hb, hc, smul_dotProduct]
+    show κ⁻¹ • (Bm X default ⬝ᵥ (Dm X ^ 2 *ᵥ fun j => Cm X j default)) = 0
+    rw [← mul_mul_apply_eq, c2, smul_zero]
+  · intro X
+    obtain ⟨-, -, -, c3⟩ := hcore X
+    rw [hb, hc, smul_dotProduct]
+    show κ⁻¹ • (Bm X default ⬝ᵥ (Dm X ^ 3 *ᵥ fun j => Cm X j default)) = X.permanent
+    rw [← mul_mul_apply_eq, c3, smul_eq_mul, inv_mul_cancel_left₀ hκne]
+
+end Perm5
+
+========== Perm5/Torus.lean ==========
+/-
+Elementary torus degeneration (Lemma 5): a weighted-homogeneous polynomial function
+vanishing on a subspace `K` also vanishes on the coordinate subspace spanned by the
+leading cells ("pivots") of `K`.
+-/
+import Perm5.Basic
+
+open Matrix Finset
+
+namespace Perm5
+
+variable {F : Type*} [Field F]
+
+open Classical in
+/-- The set of leading cells (w.r.t. the weight order) of vectors of `K`. -/
+noncomputable def pivots (K : Submodule F (M5 F)) : Finset Cell :=
+  Finset.univ.filter fun p =>
+    ∃ v ∈ K, v p.1 p.2 = 1 ∧ ∀ q : Cell, wt q < wt p → v q.1 q.2 = 0
+
+theorem mem_pivots {K : Submodule F (M5 F)} {p : Cell} :
+    p ∈ pivots K ↔ ∃ v ∈ K, v p.1 p.2 = 1 ∧ ∀ q : Cell, wt q < wt p → v q.1 q.2 = 0 := by
+  classical
+  simp [pivots]
+
+/-- There are at least `dim K` pivots. -/
+theorem finrank_le_card_pivots (K : Submodule F (M5 F)) :
+    Module.finrank F K ≤ (pivots K).card := by
+  classical
+  let L : K →ₗ[F] (pivots K → F) :=
+    { toFun := fun v p => (v : M5 F) p.1.1 p.1.2
+      map_add' := fun v w => by funext p; simp
+      map_smul' := fun s v => by funext p; simp }
+  have hinj : Function.Injective L := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro v hv
+    by_contra hne
+    have hex : ∃ q : Cell, (v : M5 F) q.1 q.2 ≠ 0 := by
+      by_contra h
+      push Not at h
+      apply hne
+      ext i j
+      exact h (i, j)
+    obtain ⟨q0, hq0⟩ := hex
+    obtain ⟨p, hp, hmin⟩ := Finset.exists_min_image
+      (univ.filter fun q : Cell => (v : M5 F) q.1 q.2 ≠ 0) wt ⟨q0, by simp [hq0]⟩
+    have hpv : (v : M5 F) p.1 p.2 ≠ 0 := by simpa using hp
+    have hpiv : p ∈ pivots K := by
+      rw [mem_pivots]
+      refine ⟨((v : M5 F) p.1 p.2)⁻¹ • (v : M5 F), K.smul_mem _ v.2, by simp [hpv], ?_⟩
+      intro q hq
+      have : (v : M5 F) q.1 q.2 = 0 := by
+        by_contra h
+        exact absurd (hmin q (by simp [h])) (not_le.mpr hq)
+      simp [this]
+    have := congrFun hv ⟨p, hpiv⟩
+    exact hpv this
+  have h := LinearMap.finrank_le_finrank_of_injective hinj
+  simpa using h
+
+/-- **Torus degeneration.** -/
+theorem torus [Infinite F] (K : Submodule F (M5 F)) {f : M5 F → F} {a b : ℕ}
+    (hpoly : f ∈ polyAlg F) (hhom : Hom a b f) (hK : ∀ z ∈ K, f z = 0) (c : Cell → F) :
+    f (∑ p ∈ pivots K, c p • E p) = 0 := by
+  classical
+  have hv : ∀ p ∈ pivots K, ∃ v ∈ K, v p.1 p.2 = 1 ∧
+      ∀ q : Cell, wt q < wt p → v q.1 q.2 = 0 := fun p hp => mem_pivots.1 hp
+  choose! v hvK hv1 hv0 using hv
+  let Zp : Cell → Polynomial F := fun q => ∑ p ∈ pivots K,
+    Polynomial.C (c p * v p q.1 q.2) *
+      (if wt p ≤ wt q then Polynomial.X ^ (wt q - wt p) else 0)
+  obtain ⟨G, hG⟩ := exists_poly_of_mem hpoly Zp
+  have hroot : ∀ t : F, t ≠ 0 → G.eval t = 0 := by
+    intro t ht
+    rw [hG]
+    have hmat : (Matrix.of fun i j => (Zp (i, j)).eval t)
+        = τ t (∑ p ∈ pivots K, (c p * (t⁻¹) ^ wt p) • v p) := by
+      ext i j
+      simp only [Matrix.of_apply, τ_apply, Zp, Polynomial.eval_finsetSum, Matrix.sum_apply,
+        Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p hp => ?_
+      by_cases hle : wt p ≤ wt (i, j)
+      · simp only [hle, ↓reduceIte, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+          Polynomial.eval_X]
+        have : t ^ wt (i, j) = t ^ (wt (i, j) - wt p) * t ^ wt p := by
+          rw [← pow_add, Nat.sub_add_cancel hle]
+        rw [this, inv_pow]
+        field_simp
+      · have := hv0 p hp (i, j) (not_le.mp hle)
+        simp [hle, this]
+    rw [hmat]
+    have hk : (∑ p ∈ pivots K, (c p * (t⁻¹) ^ wt p) • v p) ∈ K :=
+      K.sum_mem fun p hp => K.smul_mem _ (hvK p hp)
+    have := hhom t (∑ p ∈ pivots K, (c p * (t⁻¹) ^ wt p) • v p)
+    rw [hK _ hk, mul_zero] at this
+    exact (mul_eq_zero.mp this).resolve_left (pow_ne_zero _ ht)
+  have hG0 : G = 0 := by
+    apply Polynomial.eq_zero_of_infinite_isRoot
+    apply Set.Infinite.mono (s := {t : F | t ≠ 0})
+    · intro t ht; exact hroot t ht
+    · exact (Set.finite_singleton (0 : F)).infinite_compl
+  have h0 := hG 0
+  rw [hG0, Polynomial.eval_zero] at h0
+  have hmat0 : (Matrix.of fun i j => (Zp (i, j)).eval 0) = ∑ p ∈ pivots K, c p • E p := by
+    ext i j
+    simp only [Matrix.of_apply, Zp, Polynomial.eval_finsetSum, Matrix.sum_apply,
+      Matrix.smul_apply, smul_eq_mul, E_apply]
+    refine Finset.sum_congr rfl fun p hp => ?_
+    by_cases hpq : p = (i, j)
+    · subst hpq
+      simp [hv1 _ hp]
+    · have hne : wt p ≠ wt (i, j) := fun h => hpq (wt_injective h)
+      have hcond : ¬(p.1 = i ∧ p.2 = j) := fun h => hpq (Prod.ext h.1 h.2)
+      simp only [hcond, ↓reduceIte, mul_zero]
+      by_cases hle : wt p ≤ wt (i, j)
+      · have : wt (i, j) - wt p ≠ 0 := by omega
+        simp [hle, this]
+      · simp [hle]
+  rw [← hmat0]
+  exact h0.symm
+
+end Perm5
+
+========== Perm5/Witness.lean ==========
+/-
+Lemma 6, explicit witnesses: values of finite differences of the permanent at
+0/1 matrices in standard position (kernel-checked over `ℤ`), and their transport
+to general position and to an arbitrary field.
+-/
+import Perm5.Combinatorics
+
+open Matrix Finset
+
+namespace Perm5
+
+/-- Indicator matrix of a pattern. -/
+def Ind (R : Type*) [CommRing R] (P : Cell → Prop) [DecidablePred P] : M5 R :=
+  Matrix.of fun i j => if P (i, j) then 1 else 0
+
+theorem Ind_map {F : Type*} [CommRing F] (P : Cell → Prop) [DecidablePred P] :
+    (Ind ℤ P).map (Int.cast : ℤ → F) = Ind F P := by
+  ext i j
+  by_cases h : P (i, j) <;> simp [Ind, h]
+
+/-! ### Kernel computations over `ℤ` -/
+
+/-- Row cells for the rank-4 witness. -/
+def Pc4 : Fin 4 → Cell := ![(3, 3), (4, 4), (3, 4), (4, 3)]
+/-- Column cells for the rank-4 witness. -/
+def Qc4 : Fin 4 → Cell := ![(4, 4), (3, 3), (4, 3), (3, 4)]
+
+/-- Row cells for the rank-6 witness (three full rows). -/
+def PcR : Fin 3 ⊕ Fin 3 → Cell :=
+  Sum.elim (fun a => (3, Fin.castLE (by norm_num) a)) (fun a => (4, Fin.castLE (by norm_num) a))
+/-- Column cells for the rank-6 witness (three full rows). -/
+def QcR : Fin 3 ⊕ Fin 3 → Cell :=
+  Sum.elim (fun a => (4, Fin.castLE (by norm_num) a)) (fun a => (3, Fin.castLE (by norm_num) a))
+/-- Row cells for the rank-6 witness (three full columns). -/
+def PcC : Fin 3 ⊕ Fin 3 → Cell := fun i => ((PcR i).2, (PcR i).1)
+/-- Column cells for the rank-6 witness (three full columns). -/
+def QcC : Fin 3 ⊕ Fin 3 → Cell := fun i => ((QcR i).2, (QcR i).1)
+
+/-- Gram matrix of the rank-4 witness: the identity. -/
+def g4 : Fin 4 → Fin 4 → ℤ := fun i j => if i = j then 1 else 0
+
+/-- Gram matrix of the rank-6 witness: two diagonal blocks `4 (J - I)`. -/
+def g6 : Fin 3 ⊕ Fin 3 → Fin 3 ⊕ Fin 3 → ℤ
+  | Sum.inl a, Sum.inl b => if a = b then 0 else 4
+  | Sum.inr a, Sum.inr b => if a = b then 0 else 4
+  | _, _ => 0
+
+theorem w4 : Δ (4, 4) permanent (Ind ℤ P4) = 1 := by
+  simp only [Δ, permanent_eq_permRec]
+  decide
+
+theorem w2 : Δ (2, 2) (Δ (3, 3) (Δ (4, 4) permanent)) (Ind ℤ P2) = 1 := by
+  simp only [Δ, permanent_eq_permRec]
+  decide
+
+theorem w3 : ∀ i j : Fin 4,
+    Δ (Pc4 i) (Δ (Qc4 j) permanent) (Ind ℤ P3) = g4 i j := by
+  simp only [Δ, permanent_eq_permRec]
+  decide
+
+theorem wR : ∀ i j : Fin 3 ⊕ Fin 3,
+    Δ (PcR i) (Δ (QcR j) permanent) (Ind ℤ PR) = g6 i j := by
+  simp only [Δ, permanent_eq_permRec]
+  decide
+
+theorem wC : ∀ i j : Fin 3 ⊕ Fin 3,
+    Δ (PcC i) (Δ (QcC j) permanent) (Ind ℤ PC) = g6 i j := by
+  simp only [Δ, permanent_eq_permRec]
+  decide
+
+/-! ### Transport -/
+
+section Field
+
+variable {F : Type*} [CommRing F]
+
+theorem det_g4 [Nontrivial F] :
+    (Matrix.of fun i j => ((g4 i j : ℤ) : F)).det ≠ 0 := by
+  have : (Matrix.of fun i j => ((g4 i j : ℤ) : F)) = 1 := by
+    ext i j
+    by_cases h : i = j
+    · subst h; simp [g4]
+    · simp [g4, h]
+  rw [this, det_one]
+  exact one_ne_zero
+
+theorem det_g6 (h2 : (2 : F) ≠ 0) [NoZeroDivisors F] :
+    (Matrix.of fun i j => ((g6 i j : ℤ) : F)).det ≠ 0 := by
+  set B : Matrix (Fin 3) (Fin 3) F := Matrix.of fun a b => if a = b then 0 else 4 with hBdef
+  have hB : B.det = 2 ^ 7 := by
+    rw [det_fin_three]
+    simp [hBdef]
+    norm_num
+  have : (Matrix.of fun i j => ((g6 i j : ℤ) : F)) = fromBlocks B 0 0 B := by
+    ext (a | a) (b | b)
+    · by_cases h : a = b <;> simp [g6, hBdef, h]
+    · simp [g6]
+    · simp [g6]
+    · by_cases h : a = b <;> simp [g6, hBdef, h]
+  rw [this, det_fromBlocks_zero₁₂, hB]
+  exact mul_ne_zero (pow_ne_zero _ h2) (pow_ne_zero _ h2)
+
+variable (ρ γ : Equiv.Perm (Fin 5))
+
+/-- The witness matrix in general position. -/
+def z0 (P : Cell → Prop) [DecidablePred P] : M5 F :=
+  ∑ p ∈ Finset.univ.filter P, E (ρ p.1, γ p.2)
+
+theorem z0_submatrix (P : Cell → Prop) [DecidablePred P] :
+    (z0 ρ γ P : M5 F).submatrix ρ γ = (Ind ℤ P).map (Int.cast : ℤ → F) := by
+  rw [Ind_map]
+  ext i j
+  have hiff : ∀ p : Cell, (p.1 = i ∧ p.2 = j) ↔ p = (i, j) := fun p =>
+    ⟨fun h => Prod.ext h.1 h.2, fun h => by rw [h]; exact ⟨rfl, rfl⟩⟩
+  simp only [z0, submatrix_apply, Matrix.sum_apply, E_apply, EmbeddingLike.apply_eq_iff_eq, hiff,
+    Finset.sum_ite_eq', Finset.mem_filter, Finset.mem_univ, true_and, Ind, Matrix.of_apply]
+
+theorem z0_span (P : Cell → Prop) [DecidablePred P] (S : Finset Cell)
+    (hS : ∀ p, P p → (ρ p.1, γ p.2) ∈ S) :
+    ∃ c : Cell → F, (z0 ρ γ P : M5 F) = ∑ q ∈ S, c q • E q := by
+  classical
+  set T : Finset Cell := (Finset.univ.filter P).image (fun p => (ρ p.1, γ p.2)) with hT
+  have hTS : T ⊆ S := by
+    intro q hq
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+    exact hS p (Finset.mem_filter.mp hp).2
+  have hinj : Function.Injective (fun p : Cell => (ρ p.1, γ p.2)) := by
+    intro p q h
+    simp only [Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq] at h
+    exact Prod.ext h.1 h.2
+  refine ⟨fun q => if q ∈ T then 1 else 0, ?_⟩
+  have h1 : ∑ q ∈ S, (if q ∈ T then (1 : F) else 0) • (E q : M5 F)
+      = ∑ q ∈ S, if q ∈ T then (E q : M5 F) else 0 := by
+    refine Finset.sum_congr rfl fun q _ => ?_
+    split_ifs <;> simp
+  rw [h1, Finset.sum_ite_mem, Finset.inter_eq_right.mpr hTS, hT,
+    Finset.sum_image (fun p _ q _ h => hinj h)]
+  rfl
+
+theorem sub1 (p : Cell) (z : M5 F) :
+    Δ p permanent (z.submatrix ρ γ) = Δ (ρ p.1, γ p.2) permanent z :=
+  Δ_submatrix ρ γ (permanent_submatrix ρ γ) p z
+
+theorem sub2 (p q : Cell) (z : M5 F) :
+    Δ p (Δ q permanent) (z.submatrix ρ γ)
+      = Δ (ρ p.1, γ p.2) (Δ (ρ q.1, γ q.2) permanent) z :=
+  Δ_submatrix ρ γ (sub1 ρ γ q) p z
+
+theorem sub3 (p q r : Cell) (z : M5 F) :
+    Δ p (Δ q (Δ r permanent)) (z.submatrix ρ γ)
+      = Δ (ρ p.1, γ p.2) (Δ (ρ q.1, γ q.2) (Δ (ρ r.1, γ r.2) permanent)) z :=
+  Δ_submatrix ρ γ (sub2 ρ γ q r) p z
+
+/-- General-position 4-matching witness. -/
+theorem witness4 :
+    Δ (ρ 4, γ 4) permanent (z0 ρ γ P4 : M5 F) = 1 := by
+  have h := sub1 ρ γ (4, 4) (z0 ρ γ P4 : M5 F)
+  rw [z0_submatrix, (isCast_permanent.diff (4, 4)) (Ind ℤ P4), w4] at h
+  simpa using h.symm
+
+/-- General-position 2-matching witness. -/
+theorem witness2 :
+    Δ (ρ 2, γ 2) (Δ (ρ 3, γ 3) (Δ (ρ 4, γ 4) permanent)) (z0 ρ γ P2 : M5 F) = 1 := by
+  have h := sub3 ρ γ (2, 2) (3, 3) (4, 4) (z0 ρ γ P2 : M5 F)
+  rw [z0_submatrix, (((isCast_permanent.diff (4, 4)).diff (3, 3)).diff (2, 2)) (Ind ℤ P2), w2] at h
+  simpa using h.symm
+
+/-- General-position Hessian witness: transports an integer Gram matrix. -/
+theorem witnessG {κ : Type*} (P : Cell → Prop) [DecidablePred P] (Pc Qc : κ → Cell)
+    (Gz : κ → κ → ℤ) (hG : ∀ i j, Δ (Pc i) (Δ (Qc j) permanent) (Ind ℤ P) = Gz i j)
+    (i j : κ) :
+    Δ (ρ (Pc i).1, γ (Pc i).2) (Δ (ρ (Qc j).1, γ (Qc j).2) permanent) (z0 ρ γ P : M5 F)
+      = ((Gz i j : ℤ) : F) := by
+  have h := sub2 ρ γ (Pc i) (Qc j) (z0 ρ γ P : M5 F)
+  rw [z0_submatrix, ((isCast_permanent.diff (Qc j)).diff (Pc i)) (Ind ℤ P), hG] at h
+  exact h.symm
+
+end Field
+
+end Perm5
+
+========== scripts/audit.sh ==========
+#!/usr/bin/env bash
+# Axiom audit: fails unless every audited theorem depends exactly on
+# [propext, Classical.choice, Quot.sound], and no escape hatches occur in the sources.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if grep -rnE '\bsorry\b|native_decide|^[[:space:]]*axiom[[:space:]]|\badmit\b|implemented_by|\bunsafe\b|@\[extern|ofReduceBool|csimp' Perm5 Perm5.lean; then
+  echo "FAIL: forbidden construct found in sources" >&2
+  exit 1
+fi
+
+out="$(lake env lean Audit.lean 2>&1)"
+echo "$out"
+expected="depends on axioms: [propext, Classical.choice, Quot.sound]"
+n_total=$(grep -c "^#print axioms" Audit.lean)
+n_ok=$(echo "$out" | grep -cF "$expected" || true)
+n_lines=$(echo "$out" | grep -c . || true)
+if [ "$n_ok" -ne "$n_total" ] || [ "$n_lines" -ne "$n_total" ]; then
+  echo "FAIL: axiom audit ($n_ok of $n_total theorems clean, $n_lines output lines)" >&2
+  exit 1
+fi
+echo "OK: all $n_total audited theorems depend only on propext, Classical.choice, Quot.sound"
+
+========== scripts/kernels.sh ==========
+#!/usr/bin/env bash
+# Re-check the proof with independent kernels:
+#   1. Lean's kernel            (lake build)
+#   2. leanchecker              (replay of the project's .olean files)
+#   3. lean4lean                (kernel re-implemented in Lean, by M. Carneiro)
+#   4. nanoda                   (kernel re-implemented in Rust, by C. Bailey), run on the
+#                               full export incl. all Mathlib dependencies, permitting only
+#                               propext, Classical.choice, Quot.sound
+# Usage: scripts/kernels.sh [tools-dir]   (needs lake, git, cargo)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TOOLS="${1:-$ROOT/.kernels}"
+LEAN4LEAN_REV=d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436
+LEAN4EXPORT_REV=26cd00e9c7aee06dffe313226ada0edafb58a717
+NANODA_REV=7aa17cf6d5aca6a298db935f5a317076db2d1e25
+mkdir -p "$TOOLS"
+
+fetch() { # name url rev
+  if [ ! -d "$TOOLS/$1/.git" ]; then git clone -q "$2" "$TOOLS/$1"; fi
+  git -C "$TOOLS/$1" fetch -q origin "$3" 2>/dev/null || true
+  git -C "$TOOLS/$1" checkout -q "$3"
+}
+
+echo "== [1/4] Lean kernel: lake build"
+cd "$ROOT" && lake build
+
+echo "== [2/4] leanchecker"
+lake env leanchecker Perm5
+
+echo "== [3/4] lean4lean"
+fetch lean4lean https://github.com/digama0/lean4lean "$LEAN4LEAN_REV"
+cp "$ROOT/lean-toolchain" "$TOOLS/lean4lean/lean-toolchain"
+(cd "$TOOLS/lean4lean" && lake build lean4lean)
+for m in Basic Schur Krylov Torus Combinatorics Witness Main; do
+  lake env "$TOOLS/lean4lean/.lake/build/bin/lean4lean" "Perm5.$m"
+done
+
+echo "== [4/4] nanoda (full dependency closure)"
+fetch lean4export https://github.com/leanprover/lean4export "$LEAN4EXPORT_REV"
+cp "$ROOT/lean-toolchain" "$TOOLS/lean4export/lean-toolchain"
+(cd "$TOOLS/lean4export" && lake build)
+fetch nanoda_lib https://github.com/ammkrn/nanoda_lib "$NANODA_REV"
+(cd "$TOOLS/nanoda_lib" && cargo build --release -q)
+lake env "$TOOLS/lean4export/.lake/build/bin/lean4export" Perm5 -- \
+  Perm5.rdc_perm5_ge_17 "Perm5.rdc_perm5_ge_17'" Perm5.rdc_perm5_complex > "$TOOLS/perm5.ndjson"
+cat > "$TOOLS/nanoda.json" <<JSON
+{
+  "export_file_path": "$TOOLS/perm5.ndjson",
+  "use_stdin": false,
+  "num_threads": 4,
+  "stack_size_bytes": 1073741824,
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_declars": ["Perm5.rdc_perm5_ge_17"],
+  "pp_to_stdout": true,
+  "print_success_message": true
+}
+JSON
+"$TOOLS/nanoda_lib/target/release/nanoda_bin" "$TOOLS/nanoda.json"
+echo "== all four kernels accepted the proof"
+
+========== .github/workflows/lean.yml ==========
+name: Lean verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Build, axiom audit, kernel replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs elan + the pinned toolchain, fetches the Mathlib cache, runs `lake build`.
+      - uses: leanprover/lean-action@v1
+
+      - name: Axiom audit (no sorry, no extra axioms)
+        run: ./scripts/audit.sh
+
+      - name: Independent replay of all project declarations (leanchecker)
+        run: lake env leanchecker Perm5
+
+  kernels:
+    name: Independent kernels (lean4lean, nanoda)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: Check with all four kernels
+        run: ./scripts/kernels.sh
+

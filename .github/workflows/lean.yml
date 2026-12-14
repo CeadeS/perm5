@@ -19,7 +19,11 @@ jobs:
         run: ./scripts/audit.sh
 
       - name: Independent replay of all project declarations (leanchecker)
-        run: lake env leanchecker Perm5
+        # one module at a time: each replay needs ~6 GB of RAM
+        run: |
+          for m in Basic Schur Krylov Torus Combinatorics Witness Main; do
+            echo "leanchecker Perm5.$m"; lake env leanchecker "Perm5.$m"
+          done
 
   kernels:
     name: Independent kernels (lean4lean, nanoda)

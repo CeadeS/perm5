@@ -25,7 +25,9 @@ echo "== [1/4] Lean kernel: lake build"
 cd "$ROOT" && lake build
 
 echo "== [2/4] leanchecker"
-lake env leanchecker Perm5
+for m in Basic Schur Krylov Torus Combinatorics Witness Main; do
+  lake env leanchecker "Perm5.$m"   # sequential: each replay needs ~6 GB of RAM
+done
 
 echo "== [3/4] lean4lean"
 fetch lean4lean https://github.com/digama0/lean4lean "$LEAN4LEAN_REV"
@@ -42,7 +44,8 @@ cp "$ROOT/lean-toolchain" "$TOOLS/lean4export/lean-toolchain"
 fetch nanoda_lib https://github.com/ammkrn/nanoda_lib "$NANODA_REV"
 (cd "$TOOLS/nanoda_lib" && cargo build --release -q)
 lake env "$TOOLS/lean4export/.lake/build/bin/lean4export" Perm5 -- \
-  Perm5.rdc_perm5_ge_17 "Perm5.rdc_perm5_ge_17'" Perm5.rdc_perm5_complex > "$TOOLS/perm5.ndjson"
+  Perm5.rdc_perm5_ge_17 "Perm5.rdc_perm5_ge_17'" Perm5.rdc_perm5_ge_17_scaled \
+  Perm5.rdc_perm5_complex > "$TOOLS/perm5.ndjson"
 cat > "$TOOLS/nanoda.json" <<JSON
 {
   "export_file_path": "$TOOLS/perm5.ndjson",
