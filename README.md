@@ -35,6 +35,12 @@ lake build              # checks everything with the Lean kernel
 lake env leanchecker Perm5   # independent replay of all project declarations
 ```
 
+`./scripts/kernels.sh` additionally re-checks the proof with two independent kernel
+implementations: [lean4lean](https://github.com/digama0/lean4lean) (all project declarations)
+and [nanoda](https://github.com/ammkrn/nanoda_lib) (Rust; the main theorems with their *entire*
+dependency closure, about 56,000 declarations including the Mathlib part, permitting only the
+three standard axioms).
+
 The same steps run in CI (`.github/workflows/lean.yml`). All explicit computations are done by
 kernel `decide` (no `native_decide`).
 
