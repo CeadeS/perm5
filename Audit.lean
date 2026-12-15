@@ -55,3 +55,6 @@ import Chow
 #print axioms Perm6.rsdc_perm6_ge_45
 #print axioms Perm7.rsdc_perm7_ge_51
 #print axioms Chow.rsdc_chow5_ge
+#print axioms PermN.det_symOf
+#print axioms PermN.ABP.exists_regular_symm_det
+#print axioms Chow.rsdc_chow5_le

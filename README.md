@@ -44,6 +44,9 @@ and in the same way `Perm6.abp_perm6_ge_24` and `Perm7.abp_perm7_ge_27`.
 **Symmetric representations.** If `A₀` and all `A₁ X` are symmetric, the bounds double:
 `Perm5.rsdc_perm5_ge_39`, `Perm6.rsdc_perm6_ge_45` and `Perm7.rsdc_perm7_ge_51` give
 `m ≥ 39`, `m ≥ 45` and `m ≥ 51`, and `Chow.rsdc_chow5_ge` gives `m ≥ 8r + 1` for `F_{r,5}`.
+`Chow.rsdc_chow5_le` gives a symmetric regular representation of `F_{r,5}` of size `8r + 1`,
+so this bound is exact. In general a branching program with `h + 2` vertices gives a
+symmetric regular representation of size `2h + 1` (`PermN.ABP.exists_regular_symm_det`).
 The reason: in the symmetric normal form `c = M b` for a nonsingular symmetric matrix `M`,
 and a totally isotropic subspace of the graph of `M` has at most half the dimension.
 
@@ -116,6 +119,7 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/SchurHom.lean` | Schur normal form for a homogeneous function on a vector space |
 | `PermN/Budget.lean` | the Krylov inequalities and the codimension map with the dimension bound for isotropic subspaces as a parameter |
 | `PermN/Symm.lean` | the dimension bounds in the general case and in the symmetric case |
+| `PermN/SymmUpper.lean` | a symmetric representation of size `2h + 1` from a block normal form and from a branching program |
 | `PermN/SymmSchur.lean` | normal form of a symmetric regular representation (congruence to a diagonal matrix) |
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |

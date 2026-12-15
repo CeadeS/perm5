@@ -4,6 +4,7 @@ Upper bound: `F_{r,5}` has a regular determinantal representation of size `4 r +
 the bound for algebraic branching programs.
 -/
 import PermN.ABP
+import PermN.SymmUpper
 import Chow.Main
 
 open Matrix Finset Module PermN
@@ -11,16 +12,6 @@ open Matrix Finset Module PermN
 namespace Chow
 
 variable {F : Type*} [Field F] {r : ℕ}
-
-/-- The rank of a submatrix is at most the rank of the matrix. -/
-theorem rank_submatrix_le_gen {m k : Type*} [Fintype m] [Fintype k] [DecidableEq m]
-    (A : Matrix m m F) (f g : k → m) : (A.submatrix f g).rank ≤ A.rank := by
-  have e : A.submatrix f g
-      = (1 : Matrix m m F).submatrix f id * A * (1 : Matrix m m F).submatrix id g := by
-    ext p q
-    simp [Matrix.mul_apply, Matrix.one_apply]
-  rw [e]
-  exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
 /-- The row block: the first variable of every monomial, with sign. -/
 def Bm (X : Fin r → Fin 5 → F) : Matrix Unit (Fin r × Fin 4) F :=
@@ -173,5 +164,25 @@ theorem abp_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) {s : ℕ} (hs : 2 ≤ s)
   have := rdc_chow5_ge_scaled h2 A₀ A₁ ((-1) ^ m) (pow_ne_zero m (by simp))
     (fun X => by rw [hdet, heval]) hreg
   omega
+
+/-- **Upper bound for symmetric representations.** `F_{r,5}` has a regular determinantal
+representation by symmetric matrices of size `8 r + 1`, over every field with `2 ≠ 0`. -/
+theorem rsdc_chow5_le {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) (r : ℕ) :
+    ∃ (A₀ : Matrix (Fin (8 * r + 1)) (Fin (8 * r + 1)) F)
+      (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin (8 * r + 1)) (Fin (8 * r + 1)) F),
+      A₀ᵀ = A₀ ∧ (∀ X, (A₁ X)ᵀ = A₁ X) ∧ (∀ X, (A₀ + A₁ X).det = chow5 X)
+        ∧ A₀.rank + 1 = 8 * r + 1 := by
+  have hsum : ∀ X : Fin r → Fin 5 → F,
+      (fromBlocks 0 0 0 1 : Matrix (Unit ⊕ Fin r × Fin 4) (Unit ⊕ Fin r × Fin 4) F) + A₁J X
+        = fromBlocks (0 : Matrix Unit Unit F) (Bm X) (Cm X) (1 - Dm X) := by
+    intro X
+    simp only [A₁J, LinearMap.coe_mk, AddHom.coe_mk, fromBlocks_add, add_zero, zero_add,
+      sub_eq_add_neg]
+  refine exists_symm_of_block (ι := Fin r × Fin 4) (n := 8 * r + 1) (by simp; omega) 2⁻¹
+    (fromBlocks 0 0 0 1) A₁J chow5 (fun X => ?_) (fun X => ?_) chow5_zero
+  · rw [hsum, toBlocks_fromBlocks₂₂, det_one_sub_Dm]
+  · rw [hsum, det_block, mul_inv_cancel₀ h2, Fintype.card_prod, Fintype.card_fin,
+      Fintype.card_fin, Even.neg_one_pow ⟨r * 2, by ring⟩]
+    ring
 
 end Chow
