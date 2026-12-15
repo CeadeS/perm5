@@ -1,6 +1,6 @@
 name = "perm5"
 version = "0.3.0"
-defaultTargets = ["PermN", "Perm5", "Perm6", "Perm7"]
+defaultTargets = ["PermN", "Perm5", "Perm6", "Perm7", "Chow"]
 
 [leanOptions]
 autoImplicit = false
@@ -21,3 +21,6 @@ name = "Perm6"
 
 [[lean_lib]]
 name = "Perm7"
+
+[[lean_lib]]
+name = "Chow"

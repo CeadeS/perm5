@@ -10,3 +10,4 @@ import PermN.Codim
 import PermN.NoVanish
 import PermN.General
 import PermN.ABP
+import PermN.SchurHom

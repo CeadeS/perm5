@@ -41,6 +41,26 @@ theorem Perm5.abp_perm5_ge_21 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {s : �
 
 and in the same way `Perm6.abp_perm6_ge_24` and `Perm7.abp_perm7_ge_27`.
 
+**The polynomial `F_{r,5}`.** The library `Chow` treats `F_{r,5} = ∑ᵢ xᵢ₁xᵢ₂xᵢ₃xᵢ₄xᵢ₅`
+(`r` monomials of degree 5 in disjoint variables), for every `r`. Its regular determinantal
+complexity over an infinite field with `2 ≠ 0` is exactly `4r + 1`:
+
+```lean
+theorem Chow.rdc_chow5_ge [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {r m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X, (A₀ + A₁ X).det = chow5 X) (hreg : A₀.rank + 1 = m) : 4 * r + 1 ≤ m
+
+theorem Chow.rdc_chow5_le (F : Type*) [Field F] (r : ℕ) :
+    ∃ (A₀ : Matrix (Fin (4 * r + 1)) (Fin (4 * r + 1)) F)
+      (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin (4 * r + 1)) (Fin (4 * r + 1)) F),
+      (∀ X, (A₀ + A₁ X).det = chow5 X) ∧ A₀.rank + 1 = 4 * r + 1
+```
+
+Also `Chow.abp_chow5_ge`: a branching program for `F_{r,5}` has at least `4r + 2` vertices.
+The upper bound is the representation of Ju (arXiv:2612.16495, Lemma 4.5). As for the
+permanent, the statement for arbitrary representations over `ℂ` (for `r ≥ 3`) needs the
+reduction to regular representations, which is not formalised here.
+
 ## Scope — what is and is not proved
 
 * **Proved:** the bounds for *regular* representations (`rank A₀ = m − 1`).
@@ -87,9 +107,11 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/NoVanish.lean` | cubic forms that do not vanish on large subspaces: `perm₃` (codim 2), the sum of the `3 × 3` subpermanents of a `3 × 4` matrix (codim 3), `x₀x₁x₂ + x₃x₄x₅ + x₆x₇x₈` (codim 1) |
 | `PermN/General.lean` | degree-independent line expansion, gradient/Hessian/cubic identification, pointwise cubic identity; Krylov inequality for degree 7 |
 | `PermN/ABP.lean` | algebraic branching programs; a program whose function vanishes at `0` gives a regular determinantal representation |
+| `PermN/SchurHom.lean` | Schur normal form for a homogeneous function on a vector space |
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |
 | `Perm7/*.lean` | the same for `n = 7` |
+| `Chow/*.lean` | `F_{r,5}`: line expansion, a cubic form that does not vanish on large subspaces, lower bound `4r + 1`, matching upper bound, branching programs |
 
 ## Proof outline
 

@@ -1,6 +1,7 @@
 import Perm5
 import Perm6
 import Perm7
+import Chow
 
 /-! Axiom audit: every main result may depend only on Lean's three standard axioms
 `propext`, `Classical.choice`, `Quot.sound`. -/
@@ -42,3 +43,9 @@ import Perm7
 #print axioms Perm5.abp_perm5_ge_21
 #print axioms Perm6.abp_perm6_ge_24
 #print axioms Perm7.abp_perm7_ge_27
+#print axioms PermN.schur_normal_form_hom
+#print axioms Chow.finrank_le_of_cubic_zero
+#print axioms Chow.rdc_chow5_ge
+#print axioms Chow.rdc_chow5_ge_scaled
+#print axioms Chow.rdc_chow5_le
+#print axioms Chow.abp_chow5_ge
