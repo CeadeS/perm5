@@ -70,7 +70,7 @@ The upper bound is the representation of Ju (arXiv:2612.16495, Lemma 4.5). As fo
 permanent, the statement for arbitrary representations over `ℂ` (for `r ≥ 3`) needs the
 reduction to regular representations, which is not formalised here.
 
-**The hafnian of order 14.** The library `Hafnian` defines the hafnian as the sum over the
+**The hafnian.** The library `Hafnian` defines the hafnian as the sum over the
 perfect matchings of the complete graph on `Fin (2n)` (`Hafnian.haf`, with one variable for
 each edge) and proves for `n = 7`, over an infinite field with `2 ≠ 0`:
 
@@ -81,7 +81,18 @@ theorem Hafnian.rdc_haf14_ge_49 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m :
 ```
 
 Also `Hafnian.abp_haf14_ge_50` (branching programs: at least `50` vertices) and
-`Hafnian.rsdc_haf14_ge_97` (symmetric regular representations: size at least `97`). The
+`Hafnian.rsdc_haf14_ge_97` (symmetric regular representations: size at least `97`). For the
+orders 8, 10 and 12 the same method, with one Hessian minor of size 6 and the Erdős–Gallai
+bound, gives:
+
+| order | regular | branching programs | symmetric regular |
+|---|---|---|---|
+| 8 | `rdc_haf8_ge_19` | `abp_haf8_ge_20` | `rsdc_haf8_ge_37` |
+| 10 | `rdc_haf10_ge_28` | `abp_haf10_ge_29` | `rsdc_haf10_ge_55` |
+| 12 | `rdc_haf12_ge_38` | `abp_haf12_ge_39` | `rsdc_haf12_ge_75` |
+| 14 | `rdc_haf14_ge_49` | `abp_haf14_ge_50` | `rsdc_haf14_ge_97` |
+
+ The
 proof uses the Erdős–Gallai bound for the number of edges of a graph without a matching of a
 given size; it is proved here by compression (`Hafnian/Shift.lean`).
 
@@ -141,7 +152,7 @@ computations are done by kernel `decide` (no `native_decide`).
 | `Perm7/*.lean` | the same for `n = 7` |
 | `Chow/*.lean` | `F_{r,5}`: line expansion, a cubic form that does not vanish on large subspaces, lower bound `4r + 1`, matching upper bound, branching programs |
 | `PermN/TorusGen.lean` | torus degeneration for functions on `σ → F` with arbitrary injective weights |
-| `Hafnian/*.lean` | the hafnian as a sum over perfect matchings; coefficients at a matching; the Erdős–Gallai bound by compression; lower bounds for order 14 |
+| `Hafnian/*.lean` | the hafnian as a sum over perfect matchings; coefficients at a matching; the Erdős–Gallai bound by compression; lower bounds for the orders 8, 10, 12 and 14 |
 
 ## Proof outline
 

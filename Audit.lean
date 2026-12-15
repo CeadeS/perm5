@@ -76,3 +76,17 @@ import Hafnian
 #print axioms Hafnian.rdc_haf14_ge_49_scaled
 #print axioms Hafnian.abp_haf14_ge_50
 #print axioms Hafnian.rsdc_haf14_ge_97
+#print axioms Hafnian.gen_minor6
+#print axioms Hafnian.gen_cubic
+#print axioms Hafnian.rdc_haf8_ge_19
+#print axioms Hafnian.rdc_haf8_ge_19_scaled
+#print axioms Hafnian.abp_haf8_ge_20
+#print axioms Hafnian.rsdc_haf8_ge_37
+#print axioms Hafnian.rdc_haf10_ge_28
+#print axioms Hafnian.rdc_haf10_ge_28_scaled
+#print axioms Hafnian.abp_haf10_ge_29
+#print axioms Hafnian.rsdc_haf10_ge_55
+#print axioms Hafnian.rdc_haf12_ge_38
+#print axioms Hafnian.rdc_haf12_ge_38_scaled
+#print axioms Hafnian.abp_haf12_ge_39
+#print axioms Hafnian.rsdc_haf12_ge_75

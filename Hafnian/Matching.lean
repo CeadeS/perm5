@@ -48,6 +48,10 @@ theorem IsPM.isMatching {R : Finset (Fin m)} {A : Finset (Edge m)} (h : IsPM R A
 theorem IsMatching.subset {M N : Finset (Edge m)} (h : IsMatching M) (hN : N ⊆ M) :
     IsMatching N := fun e he f hf hne => h e (hN he) f (hN hf) hne
 
+/-- `S` contains `t` pairwise disjoint edges. -/
+def HasMatching (S : Finset (Edge m)) (t : ℕ) : Prop :=
+  ∃ M : Finset (Edge m), M ⊆ S ∧ M.card = t ∧ IsMatching M
+
 section ring
 
 variable {S : Type*} [CommRing S]

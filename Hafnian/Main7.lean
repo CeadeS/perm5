@@ -15,10 +15,6 @@ namespace Hafnian
 
 variable {F : Type*} [Field F]
 
-/-- `S` contains `t` pairwise disjoint edges. -/
-def HasMatching {m : ℕ} (S : Finset (Edge m)) (t : ℕ) : Prop :=
-  ∃ M : Finset (Edge m), M ⊆ S ∧ M.card = t ∧ IsMatching M
-
 /-- A vertex set with `k` elements is the image of an order embedding of `Fin k`. -/
 theorem exists_emb {m k : ℕ} (R : Finset (Fin m)) (h : R.card = k) :
     ∃ r : Fin k ↪o Fin m, univ.map r.toEmbedding = R :=
