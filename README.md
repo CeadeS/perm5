@@ -41,6 +41,12 @@ theorem Perm5.abp_perm5_ge_21 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {s : �
 
 and in the same way `Perm6.abp_perm6_ge_24` and `Perm7.abp_perm7_ge_27`.
 
+**Symmetric representations.** If `A₀` and all `A₁ X` are symmetric, the bounds double:
+`Perm5.rsdc_perm5_ge_39`, `Perm6.rsdc_perm6_ge_45` and `Perm7.rsdc_perm7_ge_51` give
+`m ≥ 39`, `m ≥ 45` and `m ≥ 51`, and `Chow.rsdc_chow5_ge` gives `m ≥ 8r + 1` for `F_{r,5}`.
+The reason: in the symmetric normal form `c = M b` for a nonsingular symmetric matrix `M`,
+and a totally isotropic subspace of the graph of `M` has at most half the dimension.
+
 **The polynomial `F_{r,5}`.** The library `Chow` treats `F_{r,5} = ∑ᵢ xᵢ₁xᵢ₂xᵢ₃xᵢ₄xᵢ₅`
 (`r` monomials of degree 5 in disjoint variables), for every `r`. Its regular determinantal
 complexity over an infinite field with `2 ≠ 0` is exactly `4r + 1`:
@@ -108,6 +114,9 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/General.lean` | degree-independent line expansion, gradient/Hessian/cubic identification, pointwise cubic identity; Krylov inequality for degree 7 |
 | `PermN/ABP.lean` | algebraic branching programs; a program whose function vanishes at `0` gives a regular determinantal representation |
 | `PermN/SchurHom.lean` | Schur normal form for a homogeneous function on a vector space |
+| `PermN/Budget.lean` | the Krylov inequalities and the codimension map with the dimension bound for isotropic subspaces as a parameter |
+| `PermN/Symm.lean` | the dimension bounds in the general case and in the symmetric case |
+| `PermN/SymmSchur.lean` | normal form of a symmetric regular representation (congruence to a diagonal matrix) |
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |
 | `Perm7/*.lean` | the same for `n = 7` |

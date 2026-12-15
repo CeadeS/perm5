@@ -11,3 +11,6 @@ import PermN.NoVanish
 import PermN.General
 import PermN.ABP
 import PermN.SchurHom
+import PermN.Budget
+import PermN.Symm
+import PermN.SymmSchur

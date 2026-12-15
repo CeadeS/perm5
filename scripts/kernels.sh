@@ -14,7 +14,7 @@ LEAN4LEAN_REV=d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436
 LEAN4EXPORT_REV=26cd00e9c7aee06dffe313226ada0edafb58a717
 NANODA_REV=7aa17cf6d5aca6a298db935f5a317076db2d1e25
 mkdir -p "$TOOLS"
-MODULES="PermN.Basic PermN.Cubic PermN.Torus PermN.Schur PermN.Krylov PermN.Hyperbolic PermN.Matching PermN.Limit PermN.Codim PermN.NoVanish PermN.General PermN.ABP PermN.SchurHom Perm5.Combinatorics Perm5.Witness Perm5.Links Perm5.Witness2 Perm5.Main Perm6.Combinatorics Perm6.Witness Perm6.Links Perm6.Main Perm7.Combinatorics Perm7.Links Perm7.Main Chow.Basic Chow.NoVanish Chow.Main Chow.Upper"
+MODULES="PermN.Basic PermN.Cubic PermN.Torus PermN.Schur PermN.Krylov PermN.Hyperbolic PermN.Matching PermN.Limit PermN.Codim PermN.NoVanish PermN.General PermN.ABP PermN.SchurHom PermN.Budget PermN.Symm PermN.SymmSchur Perm5.Combinatorics Perm5.Witness Perm5.Links Perm5.Witness2 Perm5.Main Perm6.Combinatorics Perm6.Witness Perm6.Links Perm6.Main Perm7.Combinatorics Perm7.Links Perm7.Main Chow.Basic Chow.NoVanish Chow.Main Chow.Upper"
 
 fetch() { # name url rev
   if [ ! -d "$TOOLS/$1/.git" ]; then git clone -q "$2" "$TOOLS/$1"; fi
@@ -51,7 +51,8 @@ lake env "$TOOLS/lean4export/.lake/build/bin/lean4export" Perm5 Perm6 Perm7 Chow
   Perm7.rdc_perm7_ge_26 "Perm7.rdc_perm7_ge_26'" Perm7.rdc_perm7_ge_26_scaled \
   Perm7.rdc_perm7_complex \
   Perm5.abp_perm5_ge_21 Perm6.abp_perm6_ge_24 Perm7.abp_perm7_ge_27 \
-  Chow.rdc_chow5_ge Chow.rdc_chow5_le Chow.abp_chow5_ge > "$TOOLS/perm5.ndjson"
+  Chow.rdc_chow5_ge Chow.rdc_chow5_le Chow.abp_chow5_ge \
+  Perm5.rsdc_perm5_ge_39 Perm6.rsdc_perm6_ge_45 Perm7.rsdc_perm7_ge_51 Chow.rsdc_chow5_ge > "$TOOLS/perm5.ndjson"
 cat > "$TOOLS/nanoda.json" <<JSON
 {
   "export_file_path": "$TOOLS/perm5.ndjson",

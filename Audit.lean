@@ -49,3 +49,9 @@ import Chow
 #print axioms Chow.rdc_chow5_ge_scaled
 #print axioms Chow.rdc_chow5_le
 #print axioms Chow.abp_chow5_ge
+#print axioms PermN.sym_pair_bound
+#print axioms PermN.symm_schur_normal_form
+#print axioms Perm5.rsdc_perm5_ge_39
+#print axioms Perm6.rsdc_perm6_ge_45
+#print axioms Perm7.rsdc_perm7_ge_51
+#print axioms Chow.rsdc_chow5_ge

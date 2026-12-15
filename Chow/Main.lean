@@ -3,6 +3,8 @@ Lower bound: every regular determinantal representation of `F_{r,5}` over an inf
 field with `2 ≠ 0` has size at least `4 r + 1`.
 -/
 import PermN.SchurHom
+import PermN.Symm
+import PermN.SymmSchur
 import PermN.Codim
 import PermN.NoVanish
 import Chow.Basic
@@ -53,10 +55,12 @@ def coordL (i : Fin r) (j : Fin 5) : (Fin r → Fin 5 → F) →ₗ[F] F where
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 open Classical in
-/-- The size of the Schur data of `F_{r,5}` is at least `4 r`. -/
-theorem card_ge [Infinite F] (h2 : (2 : F) ≠ 0)
-    (S : SchurDataV (chow5 : (Fin r → Fin 5 → F) → F) 5 ι) : 4 * r ≤ Fintype.card ι := by
+/-- The dimension bound `N` of the Schur data of `F_{r,5}` is at least `4 r`. -/
+theorem card_ge_B [Infinite F] (h2 : (2 : F) ≠ 0)
+    (S : SchurDataV (chow5 : (Fin r → Fin 5 → F) → F) 5 ι) {N : ℕ}
+    (hN : Budget5 S.b S.c S.D N) : 4 * r ≤ N := by
   obtain ⟨b, c, D, hlow, htop'⟩ := S
+  replace hN : Budget5 b c D N := hN
   have hQ0 : ∀ y, b y ⬝ᵥ c y = 0 := fun y => by simpa using hlow 0 (by norm_num) y
   have hQ1 : ∀ y, tri (b y) (D y) (c y) = 0 := fun y => by
     simpa [tri] using hlow 1 (by norm_num) y
@@ -163,8 +167,8 @@ theorem card_ge [Infinite F] (h2 : (2 : F) ≠ 0)
       · rw [if_pos (by omega), hy i h', zero_mul]
       · rw [if_neg (by omega)]
   -- the subspace from the Krylov argument
-  obtain ⟨q, L, hrank, hker⟩ := exists_codim_map b c D hQ0 hQ1 hQ2 h2
-  have hr : finrank F (LinearMap.range (L p)) + 5 * r ≤ Fintype.card ι + finrank F K := by
+  obtain ⟨q, L, hrank, hker⟩ := exists_codim_map_B b c D hN.id
+  have hr : finrank F (LinearMap.range (L p)) + 5 * r ≤ N + finrank F K := by
     have := hrank p hbp hcp
     rwa [finrank_V] at this
   set N₁ : Submodule F (Fin r → Fin 5 → F) := LinearMap.ker (L p) with hN₁
@@ -318,6 +322,28 @@ theorem card_ge [Infinite F] (h2 : (2 : F) ≠ 0)
     Fintype.card_fin, smul_eq_mul] at hpt
   omega
 
+/-- The polarized identities at a point of the endpoint kernel. -/
+theorem hpolK (h2 : (2 : F) ≠ 0) (S : SchurDataV (chow5 : (Fin r → Fin 5 → F) → F) 5 ι)
+    (z : Fin r → Fin 5 → F) (hbz : S.b z = 0) (hcz : S.c z = 0) :
+    ∀ k, k ≤ 2 → ∀ y y' : Fin r → Fin 5 → F,
+      tri (S.b y) (S.D z ^ k) (S.c y') + tri (S.b y') (S.D z ^ k) (S.c y) = 0 := by
+  have hQ0 : ∀ y, S.b y ⬝ᵥ S.c y = 0 := fun y => by simpa using S.hlow 0 (by norm_num) y
+  have hQ1 : ∀ y, tri (S.b y) (S.D y) (S.c y) = 0 := fun y => by
+    simpa [tri] using S.hlow 1 (by norm_num) y
+  have hQ2 : ∀ y, tri (S.b y) (S.D y ^ 2) (S.c y) = 0 := fun y => S.hlow 2 (by norm_num) y
+  intro k hk y y'
+  interval_cases k
+  · have := pol0 S.b S.c hQ0 y y'
+    simpa [tri] using this
+  · have := pol1 S.b S.c S.D hQ1 hbz hcz y y'
+    simpa using this
+  · exact pol2 S.b S.c S.D hQ2 hbz hcz h2 y y'
+
+/-- The size of the Schur data of `F_{r,5}` is at least `4 r`. -/
+theorem card_ge [Infinite F] (h2 : (2 : F) ≠ 0)
+    (S : SchurDataV (chow5 : (Fin r → Fin 5 → F) → F) 5 ι) : 4 * r ≤ Fintype.card ι :=
+  card_ge_B h2 S (budget5_ord S.b S.c S.D (hpolK h2 S))
+
 /-- **Lower bound.** Every regular determinantal representation of `F_{r,5}` over an
 infinite field with `2 ≠ 0` has size at least `4 r + 1`. -/
 theorem rdc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
@@ -327,6 +353,18 @@ theorem rdc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     schur_normal_form_hom (V := Fin r → Fin 5 → F) (d := 5) (by norm_num)
       (chow5 : (Fin r → Fin 5 → F) → F) chow5_smul A₀ A₁ hdet hreg
   have := card_ge h2 S
+  omega
+
+/-- **Symmetric representations.** A regular determinantal representation of `F_{r,5}` by
+symmetric matrices has size at least `8 r + 1`. -/
+theorem rsdc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hsym₀ : A₀ᵀ = A₀) (hsym₁ : ∀ X, (A₁ X)ᵀ = A₁ X)
+    (hdet : ∀ X, (A₀ + A₁ X).det = chow5 X) (hreg : A₀.rank + 1 = m) : 8 * r + 1 ≤ m := by
+  obtain ⟨ι, _, _, hcard, S, M, hM, hinj, hcM, hDM⟩ :=
+    symm_schur_normal_form (V := Fin r → Fin 5 → F) (d := 5) h2 (by norm_num)
+      (chow5 : (Fin r → Fin 5 → F) → F) chow5_smul A₀ A₁ hsym₀ hsym₁ hdet hreg
+  have := card_ge_B h2 S (budget5_sym S.b S.c S.D M hcM hDM h2 hM hinj (hpolK h2 S))
   omega
 
 end Chow

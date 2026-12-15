@@ -20,16 +20,19 @@ structure SchurDataV (f : V → F) (d : ℕ) (ι : Type) [Fintype ι] [Decidable
   hlow : ∀ k, k + 2 < d → ∀ X, b X ⬝ᵥ ((D X) ^ k *ᵥ c X) = 0
   htop : ∀ X, b X ⬝ᵥ ((D X) ^ (d - 2) *ᵥ c X) = f X
 
-/-- **Schur normal form for homogeneous functions.** -/
-theorem schur_normal_form_hom [Infinite F] {d : ℕ} (hd : 2 ≤ d) (f : V → F)
+/-- The Schur data from a rank normal form `P * A₀ * Q = diag(0, 1, …, 1)`, with explicit
+formulas for `b`, `c` and `D`. -/
+theorem schur_data_of_normal_form [Infinite F] {d : ℕ} (hd : 2 ≤ d) (f : V → F)
     (hhom : ∀ (t : F) (X : V), f (t • X) = t ^ d * f X) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : V →ₗ[F] Matrix (Fin m) (Fin m) F)
-    (hdet : ∀ X : V, (A₀ + A₁ X).det = f X) (hreg : A₀.rank + 1 = m) :
-    ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι),
-      Fintype.card ι + 1 = m ∧ Nonempty (SchurDataV f d ι) := by
-  classical
+    (hdet : ∀ X : V, (A₀ + A₁ X).det = f X)
+    (P Q : Matrix (Fin m) (Fin m) F) (i₀ : Fin m) (hP : P.det ≠ 0) (hQ : Q.det ≠ 0)
+    (hPQ : P * A₀ * Q = diagonal (fun i => if i = i₀ then 0 else 1)) :
+    ∃ S : SchurDataV f d {i : Fin m // ¬i = i₀},
+      (∀ X j, S.b X j = (P.det * Q.det)⁻¹ * -(P * A₁ X * Q) i₀ j.1) ∧
+      (∀ X i, S.c X i = (P * A₁ X * Q) i.1 i₀) ∧
+      (∀ X i j, S.D X i j = -(P * A₁ X * Q) i.1 j.1) := by
   obtain ⟨N, rfl⟩ : ∃ N, d = N + 1 := ⟨d - 1, by omega⟩
-  obtain ⟨P, Q, i₀, hP, hQ, hPQ⟩ := exists_normal_form A₀ hreg
   set κ := P.det * Q.det with hκ
   have hκne : κ ≠ 0 := mul_ne_zero hP hQ
   let ι := {i : Fin m // ¬i = i₀}
@@ -77,12 +80,6 @@ theorem schur_normal_form_hom [Infinite F] {d : ℕ} (hd : 2 ≤ d) (f : V → F
     simp only [hκ]
     ring
   have hd : ((default : o) : Fin m) = i₀ := (default : o).2
-  have hcardι : Fintype.card ι + 1 = m := by
-    have h1 := Fintype.card_subtype_compl (fun i : Fin m => i = i₀)
-    simp only [Fintype.card_subtype_eq, Fintype.card_fin] at h1
-    have := i₀.isLt
-    show Fintype.card {i : Fin m // ¬i = i₀} + 1 = m
-    omega
   let b : V →ₗ[F] (ι → F) :=
     { toFun := fun X j => κ⁻¹ * -Nf X i₀ j.1
       map_add' := fun X Y => by funext j; simp [hNadd]; ring
@@ -104,12 +101,31 @@ theorem schur_normal_form_hom [Infinite F] {d : ℕ} (hd : 2 ≤ d) (f : V → F
     intro X k
     rw [hb, hc, smul_dotProduct, mul_mul_apply_eq]
     rfl
-  refine ⟨ι, inferInstance, inferInstance, hcardι, ⟨{
-    b := b, c := c, D := D, hlow := ?_, htop := ?_ }⟩⟩
+  refine ⟨{ b := b, c := c, D := D, hlow := ?_, htop := ?_ }, fun _ _ => rfl, fun _ _ => rfl,
+    fun _ _ _ => rfl⟩
   · intro k hk X
     rw [hbc, (hcore X).1 k (by omega), mul_zero]
   · intro X
     rw [hbc, show N + 1 - 2 = N - 1 by omega, (hcore X).2 (by omega),
       inv_mul_cancel_left₀ hκne]
+
+
+theorem card_compl_singleton {m : ℕ} (i₀ : Fin m) :
+    Fintype.card {i : Fin m // ¬i = i₀} + 1 = m := by
+  have h1 := Fintype.card_subtype_compl (fun i : Fin m => i = i₀)
+  simp only [Fintype.card_subtype_eq, Fintype.card_fin] at h1
+  have := i₀.isLt
+  omega
+
+/-- **Schur normal form for homogeneous functions.** -/
+theorem schur_normal_form_hom [Infinite F] {d : ℕ} (hd : 2 ≤ d) (f : V → F)
+    (hhom : ∀ (t : F) (X : V), f (t • X) = t ^ d * f X) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : V →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hdet : ∀ X : V, (A₀ + A₁ X).det = f X) (hreg : A₀.rank + 1 = m) :
+    ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι),
+      Fintype.card ι + 1 = m ∧ Nonempty (SchurDataV f d ι) := by
+  obtain ⟨P, Q, i₀, hP, hQ, hPQ⟩ := exists_normal_form A₀ hreg
+  obtain ⟨S, -⟩ := schur_data_of_normal_form hd f hhom A₀ A₁ hdet P Q i₀ hP hQ hPQ
+  exact ⟨_, inferInstance, inferInstance, card_compl_singleton i₀, ⟨S⟩⟩
 
 end PermN

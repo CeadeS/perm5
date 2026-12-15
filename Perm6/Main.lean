@@ -4,6 +4,8 @@ over an infinite field of characteristic ≠ 2 has size at least 23.
 -/
 import PermN.Schur
 import PermN.ABP
+import PermN.Symm
+import PermN.SymmSchur
 import PermN.Hyperbolic
 import Perm6.Links
 
@@ -119,12 +121,13 @@ theorem hpol (h2 : (2 : F) ≠ 0) {z : M6 F} (hz : z ∈ K S) :
   · exact pol3 S.b S.c S.D (hQ3 S) h2 (hb S hz) (hc S hz) y y'
 
 /-- The two-step Krylov inequality with a Hessian minor. -/
-theorem rank_bound (h2 : (2 : F) ≠ 0) {z : M6 F} (hz : z ∈ K S) {κ : Type} [Fintype κ]
+theorem rank_bound (h2 : (2 : F) ≠ 0) {B : ℕ} (hB : Budget6 S.b S.c S.D B) {z : M6 F} (hz : z ∈ K S) {κ : Type} [Fintype κ]
     [DecidableEq κ] (Pc Qc : κ → Cell 6)
     (hdet : (Matrix.of fun i j => Δ (Pc i) (Δ (Qc j) permanent) z).det ≠ 0) :
-    72 + 3 * Fintype.card κ ≤ 2 * Fintype.card ι + 2 * finrank F (K S) := by
-  have key := krylov_bound_6 S.b S.c S.D (hpol S h2 hz)
-    (fun i => E (Pc i)) (fun j => E (Qc j)) (by
+    72 + 3 * Fintype.card κ ≤ B + 2 * finrank F (K S) := by
+  have key := krylov_bound_6_B S.b S.c S.D (hpol S h2 hz)
+    (fun i => E (Pc i)) (fun j => E (Qc j))
+    (hB.lin _ (hb S hz) (hc S hz) κ (fun i => E (Pc i))) (by
       intro a ha
       apply Matrix.eq_zero_of_vecMul_eq_zero hdet
       funext j
@@ -135,11 +138,14 @@ theorem rank_bound (h2 : (2 : F) ≠ 0) {z : M6 F} (hz : z ∈ K S) {κ : Type} 
   rw [finrank_M6] at key
   exact key
 
-theorem dim_bound (h2 : (2 : F) ≠ 0) : 36 ≤ Fintype.card ι + finrank F (K S) := by
+theorem dim_bound (h2 : (2 : F) ≠ 0) {B : ℕ} (hB : Budget6 S.b S.c S.D B) :
+    72 ≤ B + 2 * finrank F (K S) := by
   have key : 2 * finrank F (M6 F) + 3 * Fintype.card (Fin 0)
-      ≤ 2 * Fintype.card ι + 2 * finrank F (K S) :=
-    krylov_bound_6 S.b S.c S.D (hpol S h2 (z := 0) (zero_mem _)) (κ := Fin 0)
-      Fin.elim0 Fin.elim0 (fun a _ => Subsingleton.elim _ _)
+      ≤ B + 2 * finrank F (K S) :=
+    krylov_bound_6_B S.b S.c S.D (hpol S h2 (z := 0) (zero_mem _)) (κ := Fin 0)
+      Fin.elim0 Fin.elim0
+      (hB.lin _ (hb S (z := 0) (zero_mem _)) (hc S (z := 0) (zero_mem _)) (Fin 0) Fin.elim0)
+      (fun a _ => Subsingleton.elim _ _)
   rw [finrank_M6] at key
   simp only [Fintype.card_fin, mul_zero, add_zero] at key
   omega
@@ -156,26 +162,27 @@ theorem exists_lam6 (h2 : (2 : F) ≠ 0) (hdim : Fintype.card ι + finrank F (K 
   exact pointwise_cubic_6 S.b S.c S.D (hQ1 S) (hQ2 S) (hQ3 S) h2 (hb S hz) (hc S hz) hbw hcw
 
 /-- A pattern among the pivots with a nonsingular integer Gram matrix forces a rank bound. -/
-theorem pattern_rank (h2 : (2 : F) ≠ 0) {κ : Type} [Fintype κ] [DecidableEq κ]
+theorem pattern_rank (h2 : (2 : F) ≠ 0) {B : ℕ} (hB : Budget6 S.b S.c S.D B) {κ : Type} [Fintype κ] [DecidableEq κ]
     (P : Cell 6 → Prop) [DecidablePred P] {ρ γ : Equiv.Perm (Fin 6)}
     (hemb : ∀ p, P p → (ρ p.1, γ p.2) ∈ pivots (K S)) (Pc Qc : κ → Cell 6) (Gz : κ → κ → ℤ)
     (hG : ∀ i j, Δ (Pc i) (Δ (Qc j) permanent) (Ind ℤ P) = Gz i j)
     (hdet : (Matrix.of fun i j => ((Gz i j : ℤ) : F)).det ≠ 0) :
-    72 + 3 * Fintype.card κ ≤ 2 * Fintype.card ι + 2 * finrank F (K S) := by
+    72 + 3 * Fintype.card κ ≤ B + 2 * finrank F (K S) := by
   obtain ⟨z, hz, hfz⟩ := pattern_minor (K S) P ρ γ hemb Pc Qc Gz hG hdet
-  exact rank_bound S h2 hz _ _ hfz
+  exact rank_bound S h2 hB hz _ _ hfz
 
 /-- At a pattern among the pivots there is a subspace of codimension at most `h + d - 36`,
 inside the kernel of the Hessian, on which the cubic coefficient vanishes. -/
-theorem codim_of_emb (h2 : (2 : F) ≠ 0) (P : Cell 6 → Prop) [DecidablePred P]
+theorem codim_of_emb (h2 : (2 : F) ≠ 0) {B : ℕ} (hB : Budget6 S.b S.c S.D B) (P : Cell 6 → Prop) [DecidablePred P]
     (hemb : Emb P (pivots (K S))) :
-    CodimData (Fintype.card ι + finrank F (K S) - 36) (Ind F P) := by
+    CodimData (B / 2 + finrank F (K S) - 36) (Ind F P) := by
   obtain ⟨ρ, γ, hemb⟩ := hemb
-  obtain ⟨q, L, hrank, hL⟩ := exists_codim_map S.b S.c S.D (hQ0 S) (hQ1 S) (hQ2 S) h2
+  obtain ⟨q, L, hrank, hL⟩ := exists_codim_map_B S.b S.c S.D (N := B / 2)
+    (fun z hbz hcz => by have := hB.id z hbz hcz; omega)
   refine pattern_codim (K S) P ρ γ hemb L _ (fun z hz => ?_) (fun z hz y hy => ?_)
     (fun z hz y hy p => ?_)
   · have h1 : finrank F (LinearMap.range (L z)) + finrank F (M6 F)
-        ≤ Fintype.card ι + finrank F (K S) := hrank z (hb S hz) (hc S hz)
+        ≤ B / 2 + finrank F (K S) := hrank z (hb S hz) (hc S hz)
     rw [finrank_M6] at h1
     omega
   · obtain ⟨w, hbw, hcw⟩ := hL z y hy
@@ -186,19 +193,19 @@ theorem codim_of_emb (h2 : (2 : F) ≠ 0) (P : Cell 6 → Prop) [DecidablePred P
       (fun y y' => hpol S h2 hz 3 (le_refl 3) y y') hbw hcw p
 
 /-- The same for a transposed pattern. -/
-theorem codim_of_embT (h2 : (2 : F) ≠ 0) (P : Cell 6 → Prop) [DecidablePred P]
+theorem codim_of_embT (h2 : (2 : F) ≠ 0) {B : ℕ} (hB : Budget6 S.b S.c S.D B) (P : Cell 6 → Prop) [DecidablePred P]
     (hemb : Emb (PT P) (pivots (K S))) :
-    CodimData (Fintype.card ι + finrank F (K S) - 36) (Ind F P) := by
-  have h := codim_of_emb S h2 (PT P) hemb
+    CodimData (B / 2 + finrank F (K S) - 36) (Ind F P) := by
+  have h := codim_of_emb S h2 hB (PT P) hemb
   rw [Ind_PT] at h
   exact h.transpose
 
 include S in
-/-- The Schur data of a regular representation of `perm₆` has `h ≥ 22`. -/
-theorem card_ge_22 (h2 : (2 : F) ≠ 0) : 22 ≤ Fintype.card ι := by
+/-- The dimension bound `B` of the Schur data of `perm₆` is at least `44`. -/
+theorem card_ge_22_B (h2 : (2 : F) ≠ 0) {B : ℕ} (hB : Budget6 S.b S.c S.D B) : 44 ≤ B := by
   by_contra hlt
-  have hh : Fintype.card ι ≤ 21 := by omega
-  have hdim := dim_bound S h2
+  have hh : B ≤ 43 := by omega
+  have hdim := dim_bound S h2 hB
   have hds : finrank F (K S) ≤ (pivots (K S)).card := finrank_le_card_pivots (K S)
   have hgrad : ∀ z ∈ K S, ∀ p, Δ p permanent z = 0 := fun z hz p => (grad_zero S hz p).1
   have hP5 : ¬Emb (Pdiag 5) (pivots (K S)) := by
@@ -207,37 +214,49 @@ theorem card_ge_22 (h2 : (2 : F) ≠ 0) : 22 ≤ Fintype.card ι := by
   by_cases h23 : 23 ≤ (pivots (K S)).card
   · rcases emb23 _ h23 with h | ⟨h24, ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩⟩
     · exact hP5 h
-    · have := pattern_rank S h2 R8 (fun p hp => hemb p (R8_sub p hp)) Pc8 Qc8
+    · have := pattern_rank S h2 hB R8 (fun p hp => hemb p (R8_sub p hp)) Pc8 Qc8
         (gBlock B8) w8R (det_gB8 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 (PT R8) (fun p hp => hemb p (R8_sub _ hp)) (swapC Pc8)
+    · have := pattern_rank S h2 hB (PT R8) (fun p hp => hemb p (R8_sub _ hp)) (swapC Pc8)
         (swapC Qc8) (gBlock B8) w8C (det_gB8 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
   by_cases h21 : 21 ≤ (pivots (K S)).card
   · rcases emb21 _ h21 with h | ⟨ρ, γ, hemb⟩ | ⟨ρ, γ, hemb⟩
     · exact hP5 h
-    · have := pattern_rank S h2 MK61 hemb Pc61 Qc61 (gBlock B1) w61R (det_gB1 h2)
+    · have := pattern_rank S h2 hB MK61 hemb Pc61 Qc61 (gBlock B1) w61R (det_gB1 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
-    · have := pattern_rank S h2 (PT MK61) hemb (swapC Pc61) (swapC Qc61) (gBlock B1) w61C
+    · have := pattern_rank S h2 hB (PT MK61) hemb (swapC Pc61) (swapC Qc61) (gBlock B1) w61C
         (det_gB1 h2)
       simp only [Fintype.card_sum, Fintype.card_fin] at this
       omega
   by_cases h4 : Emb (Pdiag 4) (pivots (K S))
   · obtain ⟨ρ, γ, hemb⟩ := h4
-    have := pattern_rank S h2 (Pdiag 4) hemb Pc4 Qc4 g4 w4 det_g4
+    have := pattern_rank S h2 hB (Pdiag 4) hemb Pc4 Qc4 g4 w4 det_g4
     simp only [Fintype.card_fin] at this
     omega
   by_cases h18 : 18 ≤ (pivots (K S)).card
   · obtain ⟨hle, h⟩ := emb18 _ h18 h4
-    have hc3 : Fintype.card ι + finrank F (K S) - 36 ≤ 3 := by omega
+    have hc3 : B / 2 + finrank F (K S) - 36 ≤ 3 := by omega
     rcases h with h | h
-    · exact no_F34 h2 ((codim_of_emb S h2 PF34 h).mono hc3)
-    · exact no_F34 h2 ((codim_of_embT S h2 PF34 h).mono hc3)
+    · exact no_F34 h2 ((codim_of_emb S h2 hB PF34 h).mono hc3)
+    · exact no_F34 h2 ((codim_of_embT S h2 hB PF34 h).mono hc3)
   · have hm := emb_diag (pivots (K S)) 3 (by norm_num) (by omega)
-    exact no_diag3 ((codim_of_emb S h2 (Pdiag 3) hm).mono (by omega))
+    exact no_diag3 ((codim_of_emb S h2 hB (Pdiag 3) hm).mono (by omega))
+
+/-- The polarized identities at a point of the endpoint kernel. -/
+theorem hpolK (h2 : (2 : F) ≠ 0) (z : M6 F) (hbz : S.b z = 0) (hcz : S.c z = 0) :
+    ∀ k, k ≤ 3 → ∀ y y' : M6 F,
+      tri (S.b y) (S.D z ^ k) (S.c y') + tri (S.b y') (S.D z ^ k) (S.c y) = 0 :=
+  hpol S h2 (z := z) ⟨LinearMap.mem_ker.mpr hbz, LinearMap.mem_ker.mpr hcz⟩
+
+include S in
+/-- The Schur data of a regular representation of `perm₆` has `h ≥ 22`. -/
+theorem card_ge_22 (h2 : (2 : F) ≠ 0) : 22 ≤ Fintype.card ι := by
+  have := card_ge_22_B S h2 (budget6_ord S.b S.c S.D (hpolK S h2))
+  omega
 
 end Schur
 
@@ -310,6 +329,22 @@ theorem abp_perm6_ge_24 [Infinite F] (h2 : (2 : F) ≠ 0) {s : ℕ} (hs : 2 ≤ 
     P.exists_regular_det hs (by rw [heval, Matrix.permanent_zero])
   have := rdc_perm6_ge_23_scaled h2 A₀ A₁ ((-1) ^ m) (pow_ne_zero m (by simp))
     (fun X => by rw [hdet, heval]) hreg
+  omega
+
+/-- **Symmetric representations.** A regular determinantal representation of `perm₆` by
+symmetric matrices has size at least `45`. -/
+theorem rsdc_perm6_ge_45 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
+    (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : M6 F →ₗ[F] Matrix (Fin m) (Fin m) F)
+    (hsym₀ : A₀ᵀ = A₀) (hsym₁ : ∀ X, (A₁ X)ᵀ = A₁ X)
+    (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
+    45 ≤ m := by
+  obtain ⟨ι, _, _, hcard, S, M, hM, hinj, hcM, hDM⟩ :=
+    symm_schur_normal_form (V := M6 F) (d := 6) h2 (by norm_num)
+      (fun X : M6 F => X.permanent) (fun t X => by rw [permanent_smul]; simp)
+      A₀ A₁ hsym₀ hsym₁ hdet hreg
+  let S' : SchurData 6 F ι := ⟨S.b, S.c, S.D, S.hlow, S.htop⟩
+  have := card_ge_22_B S' h2
+    (budget6_sym S'.b S'.c S'.D M hcM hDM h2 hM hinj (hpolK S' h2))
   omega
 
 end Perm6
