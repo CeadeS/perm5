@@ -66,9 +66,19 @@ theorem Chow.rdc_chow5_le (F : Type*) [Field F] (r : ℕ) :
 ```
 
 Also `Chow.abp_chow5_ge`: a branching program for `F_{r,5}` has at least `4r + 2` vertices.
-The upper bound is the representation of Ju (arXiv:2612.16495, Lemma 4.5). As for the
-permanent, the statement for arbitrary representations over `ℂ` (for `r ≥ 3`) needs the
-reduction to regular representations, which is not formalised here.
+The upper bound is the representation of Ju (arXiv:2612.16495, Lemma 4.5).
+
+For large `r` the regularity hypothesis is not needed. `Chow.dc_chow5_ge` gives `m ≥ 4r + 1`
+for every determinantal representation of `F_{r,5}` when `r ≥ 6`, and `Chow.sdc_chow5_ge`
+gives `m ≥ 8r + 1` for every symmetric representation when `r ≥ 5` (infinite field, `2 ≠ 0`).
+So `dc(F_{r,5}) = 4r + 1` for `r ≥ 6` and `sdc(F_{r,5}) = 8r + 1` for `r ≥ 5`. The proof
+(`PermN/Unrestricted.lean`) uses only Krull's height theorem: if `A₀` has corank `s ≥ 2`, a
+Schur complement of size `s` shows that `F_{r,5}` vanishes to order `s` at the origin, so
+`s ≤ 5`, and that all partial derivatives of `F_{r,5}` lie in a prime ideal of height at most
+`2s` (`2s − 1` for symmetric matrices). A prime ideal that contains these derivatives contains
+two variables of each block and has height at least `2r`. The cases `3 ≤ r ≤ 5` (and
+`2 ≤ r ≤ 4` for symmetric representations) need the dimension theory of determinantal
+varieties and are not formalised here.
 
 **The hafnian.** The library `Hafnian` defines the hafnian as the sum over the
 perfect matchings of the complete graph on `Fin (2n)` (`Hafnian.haf`, with one variable for
@@ -100,6 +110,7 @@ given size; it is proved here by compression (`Hafnian/Shift.lean`).
 
 * **Proved:** the bounds for *regular* representations (`rank A₀ = m − 1`).
 * **Not formalised:** the reduction from arbitrary to regular representations over `ℂ`
+  for the permanent and the hafnian
   (it needs `codim Sing(permₙ) ≥ 5`, von zur Gathen 1987, and dimension theory of
   determinantal varieties). So the unconditional statements `dc_ℂ(perm₅) ≥ 20`,
   `dc_ℂ(perm₆) ≥ 23` and `dc_ℂ(perm₇) ≥ 26` are **not** machine-checked here; only their regular versions are.
@@ -150,7 +161,8 @@ computations are done by kernel `decide` (no `native_decide`).
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |
 | `Perm7/*.lean` | the same for `n = 7` |
-| `Chow/*.lean` | `F_{r,5}`: line expansion, a cubic form that does not vanish on large subspaces, lower bound `4r + 1`, matching upper bound, branching programs |
+| `Chow/*.lean` | `F_{r,5}`: line expansion, a cubic form that does not vanish on large subspaces, lower bound `4r + 1`, matching upper bound, branching programs, representations without the regularity hypothesis |
+| `PermN/Unrestricted.lean` | a constant part of corank `s ≥ 2`: vanishing to order `s` at the origin and a prime ideal of height `≤ 2s` (`≤ 2s − 1` symmetric) containing all partial derivatives (Krull's height theorem) |
 | `PermN/TorusGen.lean` | torus degeneration for functions on `σ → F` with arbitrary injective weights |
 | `Hafnian/*.lean` | the hafnian as a sum over perfect matchings; coefficients at a matching; the Erdős–Gallai bound by compression; lower bounds for the orders 8, 10, 12 and 14 |
 

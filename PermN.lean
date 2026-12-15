@@ -16,3 +16,4 @@ import PermN.Symm
 import PermN.SymmSchur
 import PermN.SymmUpper
 import PermN.TorusGen
+import PermN.Unrestricted

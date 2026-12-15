@@ -59,6 +59,12 @@ import Hafnian
 #print axioms PermN.det_symOf
 #print axioms PermN.ABP.exists_regular_symm_det
 #print axioms Chow.rsdc_chow5_le
+#print axioms PermN.Unres.corank_two
+#print axioms PermN.Unres.corank_two_symm
+#print axioms Chow.regular_of_rep
+#print axioms Chow.regular_of_symm_rep
+#print axioms Chow.dc_chow5_ge
+#print axioms Chow.sdc_chow5_ge
 #print axioms PermN.krylov_bound_4_B
 #print axioms PermN.budget4_ord
 #print axioms PermN.budget4_sym
