@@ -3,3 +3,8 @@
 paper/*.aux
 paper/*.log
 paper/*.out
+.DS_Store
+*.zip
+*_all.txt
+*_rest.txt
+review_dump*.txt

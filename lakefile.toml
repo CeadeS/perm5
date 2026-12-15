@@ -1,5 +1,5 @@
 name = "perm5"
-version = "0.3.0"
+version = "0.5.0"
 defaultTargets = ["PermN", "Perm5", "Perm6", "Perm7", "Chow", "Hafnian"]
 
 [leanOptions]
