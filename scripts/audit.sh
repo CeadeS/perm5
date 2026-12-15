@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if grep -rnE '\bsorry\b|native_decide|^[[:space:]]*axiom[[:space:]]|\badmit\b|implemented_by|\bunsafe\b|@\[extern|ofReduceBool|csimp' PermN Perm5 Perm6 Perm7 Chow PermN.lean Perm5.lean Perm6.lean Perm7.lean Chow.lean; then
+if grep -rnE '\bsorry\b|native_decide|^[[:space:]]*axiom[[:space:]]|\badmit\b|implemented_by|\bunsafe\b|@\[extern|ofReduceBool|csimp' PermN Perm5 Perm6 Perm7 Chow Hafnian PermN.lean Perm5.lean Perm6.lean Perm7.lean Chow.lean Hafnian.lean; then
   echo "FAIL: forbidden construct found in sources" >&2
   exit 1
 fi

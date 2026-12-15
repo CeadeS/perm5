@@ -2,6 +2,7 @@ import Perm5
 import Perm6
 import Perm7
 import Chow
+import Hafnian
 
 /-! Axiom audit: every main result may depend only on Lean's three standard axioms
 `propext`, `Classical.choice`, `Quot.sound`. -/
@@ -58,3 +59,20 @@ import Chow
 #print axioms PermN.det_symOf
 #print axioms PermN.ABP.exists_regular_symm_det
 #print axioms Chow.rsdc_chow5_le
+#print axioms PermN.krylov_bound_4_B
+#print axioms PermN.budget4_ord
+#print axioms PermN.budget4_sym
+#print axioms PermN.Gen.torus
+#print axioms PermN.Gen.torus_codim
+#print axioms Hafnian.coefH_matching
+#print axioms Hafnian.card_ge_48_B
+#print axioms Hafnian.rdc_haf14_ge_49_of
+#print axioms Hafnian.abp_haf14_ge_50_of
+#print axioms Hafnian.rsdc_haf14_ge_97_of
+#print axioms Hafnian.hasMatching_sh
+#print axioms Hafnian.eg_bound
+#print axioms Hafnian.eg14
+#print axioms Hafnian.rdc_haf14_ge_49
+#print axioms Hafnian.rdc_haf14_ge_49_scaled
+#print axioms Hafnian.abp_haf14_ge_50
+#print axioms Hafnian.rsdc_haf14_ge_97

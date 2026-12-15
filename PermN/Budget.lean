@@ -316,4 +316,84 @@ theorem krylov_bound_7_B [FiniteDimensional F V] {κ : Type*} [Fintype κ] (yv y
 
 end seven
 
+section four
+
+variable {z : V}
+  (hpol : ∀ k, k ≤ 1 → ∀ y y' : V,
+    tri (b y) (D z ^ k) (c y') + tri (b y') (D z ^ k) (c y) = 0)
+
+include hpol in
+/-- In degree 4 the range of `Φ` is orthogonal to the range of `Ψ`. -/
+theorem Φ_orth_Ψ {X : Type*} [AddCommGroup X] [Module F X] (L : X →ₗ[F] V) :
+    ∀ u ∈ LinearMap.range (Φ b c), ∀ v ∈ LinearMap.range (Ψ b c D z L),
+      u.1 ⬝ᵥ v.2 + v.1 ⬝ᵥ u.2 = 0 := by
+  have hz : ∀ i j, i + j ≤ 1 → ∀ y y' : V,
+      hypB ((Dop D z ^ i) (Φ b c y)) ((Dop D z ^ j) (Φ b c y')) = 0 := by
+    intro i j hij y y'
+    rw [hyp_pow]; exact hpol _ hij y y'
+  have h0 : ∀ y : V, Φ b c y = (Dop D z ^ 0) (Φ b c y) := fun y => by simp
+  rintro _ ⟨y, rfl⟩ _ ⟨⟨y', a⟩, rfl⟩
+  show hypB (Φ b c y) (Ψ b c D z L (y', a)) = 0
+  rw [Ψ_apply', h0 y, h0 y']
+  simp only [map_add]
+  rw [hz 0 0 (by norm_num), hz 0 1 (by norm_num)]
+  simp
+
+include hpol in
+/-- The Krylov inequality for degree 4, with a given bound `B` for the sum of the
+dimensions of the ranges of `Φ` and `Ψ`. -/
+theorem krylov_bound_4_B [FiniteDimensional F V] {κ : Type*} [Fintype κ] (yv yv' : κ → V)
+    {B : ℕ} (hB : finrank F (LinearMap.range (Φ b c))
+      + finrank F (LinearMap.range (Ψ b c D z (Fintype.linearCombination F yv))) ≤ B)
+    (hinj : ∀ a : κ → F,
+      (∀ j, ∑ i, a i * (tri (b (yv i)) (D z ^ 2) (c (yv' j))
+        + tri (b (yv' j)) (D z ^ 2) (c (yv i))) = 0) → a = 0) :
+    2 * finrank F V + Fintype.card κ
+      ≤ B + 2 * finrank F (LinearMap.ker b ⊓ LinearMap.ker c : Submodule F V) := by
+  classical
+  set L : (κ → F) →ₗ[F] V := Fintype.linearCombination F yv with hL
+  have hz : ∀ i j, i + j ≤ 1 → ∀ y y' : V,
+      hypB ((Dop D z ^ i) (Φ b c y)) ((Dop D z ^ j) (Φ b c y')) = 0 := by
+    intro i j hij y y'
+    rw [hyp_pow]; exact hpol _ hij y y'
+  have h0 : ∀ y : V, Φ b c y = (Dop D z ^ 0) (Φ b c y) := fun y => by simp
+  have hΦL : ∀ a : κ → F, Φ b c (L a) = ∑ i, a i • Φ b c (yv i) := by
+    intro a
+    simp [hL, Fintype.linearCombination_apply, map_sum]
+  have hG : ∀ (a : κ → F) (k : κ),
+      hypB ((Dop D z ^ 1) (Φ b c (L a))) ((Dop D z ^ 1) (Φ b c (yv' k)))
+        = ∑ l, a l * (tri (b (yv l)) (D z ^ 2) (c (yv' k))
+          + tri (b (yv' k)) (D z ^ 2) (c (yv l))) := by
+    intro a k
+    rw [hΦL]
+    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [hyp_pow]
+  have hker : LinearMap.ker (Ψ b c D z L)
+      ≤ Submodule.map (LinearMap.inl F V (κ → F)) (LinearMap.ker b ⊓ LinearMap.ker c) := by
+    rintro ⟨y, a⟩ hya
+    rw [LinearMap.mem_ker, Ψ_apply'] at hya
+    have ha : a = 0 := by
+      apply hinj
+      intro j
+      have := congrArg (fun u => hypB u ((Dop D z ^ 1) (Φ b c (yv' j)))) hya
+      simp only [map_add, LinearMap.add_apply, map_zero, LinearMap.zero_apply] at this
+      rw [h0 y, hz 0 1 (by norm_num), zero_add, hG] at this
+      exact this
+    subst ha
+    simp only [map_zero, add_zero] at hya
+    have hb1 : b y = 0 := congrArg Prod.fst hya
+    have hc1 : c y = 0 := congrArg Prod.snd hya
+    exact ⟨y, ⟨hb1, hc1⟩, rfl⟩
+  have r1 := LinearMap.finrank_range_add_finrank_ker (Ψ b c D z L)
+  have r0 := LinearMap.finrank_range_add_finrank_ker (Φ b c)
+  have r0' : LinearMap.ker (Φ b c) = LinearMap.ker b ⊓ LinearMap.ker c := LinearMap.ker_prod b c
+  rw [r0'] at r0
+  have d1 : finrank F (V × (κ → F)) = finrank F V + Fintype.card κ := by
+    simp [Module.finrank_prod]
+  have k1 := (Submodule.finrank_mono hker).trans (Submodule.finrank_map_le _ _)
+  omega
+
+end four
+
 end PermN

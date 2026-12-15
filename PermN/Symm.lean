@@ -20,6 +20,12 @@ variable {F : Type*} [Field F] {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### Budgets -/
 
+/-- Dimension bound for degree 4. -/
+structure Budget4 (B : ℕ) : Prop where
+  lin : ∀ z, b z = 0 → c z = 0 → ∀ (κ : Type) [Fintype κ] (yv : κ → V),
+    finrank F (LinearMap.range (Φ b c))
+      + finrank F (LinearMap.range (Ψ b c D z (Fintype.linearCombination F yv))) ≤ B
+
 /-- Dimension bound for degree 5: the ranges of `Ψ` have dimension at most `N`. -/
 structure Budget5 (N : ℕ) : Prop where
   id : ∀ z, b z = 0 → c z = 0 →
@@ -62,6 +68,22 @@ theorem Ψ_isotropic {z : V}
   simp
 
 section ordinary
+
+/-- The general case in degree 4: the bound is `2 |ι|`. -/
+theorem budget4_ord
+    (hpol : ∀ z, b z = 0 → c z = 0 → ∀ k, k ≤ 1 → ∀ y y' : V,
+      tri (b y) (D z ^ k) (c y') + tri (b y') (D z ^ k) (c y) = 0) :
+    Budget4 b c D (2 * Fintype.card ι) := by
+  refine ⟨fun z hb hc κ _ yv => ?_⟩
+  have horth : LinearMap.range (Φ b c)
+      ≤ orth (LinearMap.range (Ψ b c D z (Fintype.linearCombination F yv))) := by
+    intro u hu
+    rw [mem_orth]
+    intro v hv
+    exact Φ_orth_Ψ b c D (hpol z hb hc) _ u hu v hv
+  have o1 := Submodule.finrank_mono horth
+  have o2 := finrank_orth (LinearMap.range (Ψ b c D z (Fintype.linearCombination F yv)))
+  omega
 
 /-- The general case in degree 5: the bound is `|ι|`. -/
 theorem budget5_ord
@@ -193,6 +215,21 @@ theorem range_Ξ2_le_Gam (z : V) {X : Type*} [AddCommGroup X] [Module F X] (L : 
     (Dop_mem_Gam D M hD z 1 (Φ_mem_Gam b c M hc _))) (Dop_mem_Gam D M hD z 2 (Φ_mem_Gam b c M hc _))
 
 variable (h2 : (2 : F) ≠ 0) (hM : Mᵀ = M) (hinj : Function.Injective M.mulVec)
+
+include hc in
+theorem range_Φ_le_Gam : LinearMap.range (Φ b c) ≤ Gam M := by
+  rintro _ ⟨y, rfl⟩
+  exact Φ_mem_Gam b c M hc y
+
+include hc hD h2 hM hinj in
+/-- The symmetric case in degree 4: the bound is `|ι|`. -/
+theorem budget4_sym
+    (hpol : ∀ z, b z = 0 → c z = 0 → ∀ k, k ≤ 1 → ∀ y y' : V,
+      tri (b y) (D z ^ k) (c y') + tri (b y') (D z ^ k) (c y) = 0) :
+    Budget4 b c D (Fintype.card ι) :=
+  ⟨fun z hb hcz κ _ yv => sym_pair_bound h2 M hM hinj _ _ (range_Φ_le_Gam b c M hc)
+    (range_Ψ_le_Gam b c D M hc hD z (Fintype.linearCombination F yv))
+    (Φ_orth_Ψ b c D (hpol z hb hcz) _)⟩
 
 include hc hD h2 hM hinj in
 /-- The symmetric case in degree 5: the bound is `|ι| / 2`. -/
