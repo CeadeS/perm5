@@ -29,6 +29,18 @@ theorem Perm7.rdc_perm7_ge_26 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {m : �
 `_complex` (`F = ℂ`). The earlier bounds are kept as corollaries
 (`Perm5.rdc_perm5_ge_18`, `Perm5.rdc_perm5_ge_17`, `Perm6.rdc_perm6_ge_21`).
 
+**Branching programs.** An algebraic branching program (`PermN.ABP`: vertices in
+topological order, affine edge labels, not necessarily layered) that computes `permₙ` gives a
+regular determinantal representation with one row less than the number of vertices. So the
+bounds hold for branching programs without the regularity hypothesis:
+
+```lean
+theorem Perm5.abp_perm5_ge_21 [Field F] [Infinite F] (h2 : (2 : F) ≠ 0) {s : ℕ} (hs : 2 ≤ s)
+    (P : ABP (M5 F) F s) (heval : ∀ X : M5 F, P.eval hs X = X.permanent) : 21 ≤ s
+```
+
+and in the same way `Perm6.abp_perm6_ge_24` and `Perm7.abp_perm7_ge_27`.
+
 ## Scope — what is and is not proved
 
 * **Proved:** the bounds for *regular* representations (`rank A₀ = m − 1`).
@@ -74,6 +86,7 @@ computations are done by kernel `decide` (no `native_decide`).
 | `PermN/Codim.lean` | general codimension case: a subspace of codimension `≤ h + d − n²` in the kernel of the Hessian on which `c3` vanishes, and its torus degeneration |
 | `PermN/NoVanish.lean` | cubic forms that do not vanish on large subspaces: `perm₃` (codim 2), the sum of the `3 × 3` subpermanents of a `3 × 4` matrix (codim 3), `x₀x₁x₂ + x₃x₄x₅ + x₆x₇x₈` (codim 1) |
 | `PermN/General.lean` | degree-independent line expansion, gradient/Hessian/cubic identification, pointwise cubic identity; Krylov inequality for degree 7 |
+| `PermN/ABP.lean` | algebraic branching programs; a program whose function vanishes at `0` gives a regular determinantal representation |
 | `Perm5/*.lean` | combinatorics, kernel-computed witnesses and the main theorem for `n = 5` |
 | `Perm6/*.lean` | the same for `n = 6` |
 | `Perm7/*.lean` | the same for `n = 7` |

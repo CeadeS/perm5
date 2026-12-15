@@ -3,6 +3,7 @@ Main theorem for `n = 6`: every regular determinantal representation of the 6×6
 over an infinite field of characteristic ≠ 2 has size at least 23.
 -/
 import PermN.Schur
+import PermN.ABP
 import PermN.Hyperbolic
 import Perm6.Links
 
@@ -299,6 +300,16 @@ theorem rdc_perm6_ge_21 [Infinite F] (h2 : (2 : F) ≠ 0) {m : ℕ}
     (hdet : ∀ X : M6 F, (A₀ + A₁ X).det = X.permanent) (hreg : A₀.rank + 1 = m) :
     21 ≤ m := by
   have := rdc_perm6_ge_23 h2 A₀ A₁ hdet hreg
+  omega
+
+/-- **Branching programs.** Every algebraic branching program (not necessarily layered,
+with affine edge labels) that computes `perm₆` has at least 24 vertices. -/
+theorem abp_perm6_ge_24 [Infinite F] (h2 : (2 : F) ≠ 0) {s : ℕ} (hs : 2 ≤ s)
+    (P : ABP (M6 F) F s) (heval : ∀ X : M6 F, P.eval hs X = X.permanent) : 24 ≤ s := by
+  obtain ⟨m, A₀, A₁, rfl, hdet, hreg⟩ :=
+    P.exists_regular_det hs (by rw [heval, Matrix.permanent_zero])
+  have := rdc_perm6_ge_23_scaled h2 A₀ A₁ ((-1) ^ m) (pow_ne_zero m (by simp))
+    (fun X => by rw [hdet, heval]) hreg
   omega
 
 end Perm6

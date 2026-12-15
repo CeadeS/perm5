@@ -3,6 +3,7 @@ Main theorem for `n = 7`: every regular determinantal representation of the 7×7
 over an infinite field of characteristic ≠ 2 has size at least 26.
 -/
 import PermN.Schur
+import PermN.ABP
 import PermN.General
 import Perm7.Links
 
@@ -214,5 +215,15 @@ theorem rdc_perm7_complex {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℂ)
       (A₀ + ∑ i, ∑ j, X i j • B i j).det = X.permanent)
     (hreg : A₀.rank + 1 = m) : 26 ≤ m :=
   rdc_perm7_ge_26' (by norm_num) A₀ B hdet hreg
+
+/-- **Branching programs.** Every algebraic branching program (not necessarily layered,
+with affine edge labels) that computes `perm₇` has at least 27 vertices. -/
+theorem abp_perm7_ge_27 [Infinite F] (h2 : (2 : F) ≠ 0) {s : ℕ} (hs : 2 ≤ s)
+    (P : ABP (M7 F) F s) (heval : ∀ X : M7 F, P.eval hs X = X.permanent) : 27 ≤ s := by
+  obtain ⟨m, A₀, A₁, rfl, hdet, hreg⟩ :=
+    P.exists_regular_det hs (by rw [heval, Matrix.permanent_zero])
+  have := rdc_perm7_ge_26_scaled h2 A₀ A₁ ((-1) ^ m) (pow_ne_zero m (by simp))
+    (fun X => by rw [hdet, heval]) hreg
+  omega
 
 end Perm7

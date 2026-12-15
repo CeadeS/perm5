@@ -38,3 +38,7 @@ import Perm7
 #print axioms PermN.krylov_bound_7
 #print axioms PermN.pointwise_cubic_gen
 #print axioms PermN.hess_eq_gen
+#print axioms PermN.ABP.exists_regular_det
+#print axioms Perm5.abp_perm5_ge_21
+#print axioms Perm6.abp_perm6_ge_24
+#print axioms Perm7.abp_perm7_ge_27
