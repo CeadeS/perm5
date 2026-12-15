@@ -21,7 +21,7 @@ jobs:
       - name: Independent replay of all project declarations (leanchecker)
         # one module at a time: each replay needs ~6 GB of RAM
         run: |
-          for m in PermN.Basic PermN.Cubic PermN.Torus PermN.Schur PermN.Krylov PermN.Hyperbolic PermN.Matching PermN.Limit PermN.Codim PermN.NoVanish PermN.General PermN.ABP PermN.SchurHom PermN.Budget PermN.Symm PermN.SymmSchur PermN.SymmUpper PermN.Unrestricted PermN.TorusGen Perm5.Combinatorics Perm5.Witness Perm5.Links Perm5.Witness2 Perm5.Main Perm6.Combinatorics Perm6.Witness Perm6.Links Perm6.Main Perm7.Combinatorics Perm7.Links Perm7.Main Chow.Basic Chow.NoVanish Chow.Main Chow.Upper Chow.Unrestricted Hafnian.Basic Hafnian.Matching Hafnian.Coef Hafnian.Main7 Hafnian.Shift Hafnian.Haf14 Hafnian.Generic Hafnian.Small; do
+          for m in PermN.Basic PermN.Cubic PermN.Torus PermN.Schur PermN.Krylov PermN.Hyperbolic PermN.Matching PermN.Limit PermN.Codim PermN.NoVanish PermN.General PermN.ABP PermN.SchurHom PermN.Budget PermN.Symm PermN.SymmSchur PermN.SymmUpper PermN.Unrestricted PermN.Determinantal PermN.TorusGen Perm5.Combinatorics Perm5.Witness Perm5.Links Perm5.Witness2 Perm5.Main Perm6.Combinatorics Perm6.Witness Perm6.Links Perm6.Main Perm7.Combinatorics Perm7.Links Perm7.Main Chow.Basic Chow.NoVanish Chow.Main Chow.Upper Chow.Unrestricted Hafnian.Basic Hafnian.Matching Hafnian.Coef Hafnian.Main7 Hafnian.Shift Hafnian.Haf14 Hafnian.Generic Hafnian.Small; do
             echo "leanchecker $m"; lake env leanchecker "$m"
           done
 

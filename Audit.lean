@@ -61,10 +61,17 @@ import Hafnian
 #print axioms Chow.rsdc_chow5_le
 #print axioms PermN.Unres.corank_two
 #print axioms PermN.Unres.corank_two_symm
+#print axioms PermN.Det.deriv_det_mem_J
+#print axioms PermN.Det.height_le_four
+#print axioms PermN.Det.height_le_three
+#print axioms PermN.Det.corank_two_height
+#print axioms PermN.Det.corank_two_height_symm
 #print axioms Chow.regular_of_rep
 #print axioms Chow.regular_of_symm_rep
 #print axioms Chow.dc_chow5_ge
 #print axioms Chow.sdc_chow5_ge
+#print axioms Chow.dc_chow5_two_le
+#print axioms Chow.chow5_two_sep
 #print axioms PermN.krylov_bound_4_B
 #print axioms PermN.budget4_ord
 #print axioms PermN.budget4_sym

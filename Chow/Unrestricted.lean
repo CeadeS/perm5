@@ -1,13 +1,16 @@
 /-
 Representations of `F_{r,5}` without the regularity assumption.
 
-If the constant part of a representation of `F_{r,5}` had corank `s ≥ 2`, then
-`PermN.Unres.corank_two` gives `s ≤ 5` and a prime ideal of height at most `2 s` that
-contains all partial derivatives of `F_{r,5}`. Such a prime ideal contains two variables of
-every block, so its height is at least `2 r`. For `r ≥ 6` this is impossible, and every
-representation is regular. In the symmetric case the bound is `2 s - 1`, and `r ≥ 5` suffices.
+If the constant part of a representation of `F_{r,5}` had corank at least `2`, then
+`PermN.Det.corank_two_height` gives a prime ideal of height at most `4` that contains all
+partial derivatives of `F_{r,5}`. Such a prime ideal contains two variables of every block, so
+its height is at least `2 r`. For `r ≥ 3` this is impossible, and every representation is
+regular. In the symmetric case the bound is `3`, and `r ≥ 2` suffices.
+
+The lemma `chowP_not_mem` (order of vanishing at the origin) is not needed for this argument
+and is kept as a remark.
 -/
-import PermN.Unrestricted
+import PermN.Determinantal
 import PermN.ABP
 import Chow.Upper
 
@@ -206,25 +209,22 @@ theorem rank_le_of_rep [Infinite F] {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F)
 
 /-! ### Main theorems -/
 
-/-- **Every representation is regular** for `r ≥ 6`. -/
-theorem regular_of_rep [Infinite F] (hr : 6 ≤ r) {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F)
+/-- **Every representation is regular** for `r ≥ 3`. -/
+theorem regular_of_rep [Infinite F] (hr : 3 ≤ r) {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F)
     (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X, (A₀ + A₁ X).det = chow5 X) : A₀.rank + 1 = m := by
   have hlt := rank_le_of_rep A₀ A₁ hdet
   by_contra hne
   have hrank : ((polyMat A₀ A₁).map constantCoeff).rank + 2 ≤ m := by
     rw [polyMat_const]; omega
-  obtain ⟨s, hs, hord, 𝔭, hp, hht, hder⟩ := PermN.Unres.corank_two _ hrank
-  rw [polyMat_det A₀ A₁ hdet] at hord hder
-  have hs5 : s ≤ 5 := by
-    by_contra h6
-    exact chowP_not_mem (by omega) (Ideal.pow_le_pow_right (by omega) hord)
+  obtain ⟨𝔭, hp, hht, hder⟩ := PermN.Det.corank_two_height _ hrank
+  rw [polyMat_det A₀ A₁ hdet] at hder
   have := (height_ge 𝔭 hp hder).trans hht
-  have : 2 * r ≤ 2 * s := by exact_mod_cast this
+  have : 2 * r ≤ 4 := by exact_mod_cast this
   omega
 
-/-- **Every symmetric representation is regular** for `r ≥ 5`. -/
-theorem regular_of_symm_rep [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 5 ≤ r) {m : ℕ}
+/-- **Every symmetric representation is regular** for `r ≥ 2`. -/
+theorem regular_of_symm_rep [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 2 ≤ r) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hsym₀ : A₀ᵀ = A₀) (hsym₁ : ∀ X, (A₁ X)ᵀ = A₁ X)
     (hdet : ∀ X, (A₀ + A₁ X).det = chow5 X) : A₀.rank + 1 = m := by
@@ -232,29 +232,58 @@ theorem regular_of_symm_rep [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 5 ≤ r) {m 
   by_contra hne
   have hrank : ((polyMat A₀ A₁).map constantCoeff).rank + 2 ≤ m := by
     rw [polyMat_const]; omega
-  obtain ⟨s, hs, hord, 𝔭, hp, hht, hder⟩ :=
-    PermN.Unres.corank_two_symm h2 _ (polyMat_symm A₀ A₁ hsym₀ hsym₁) hrank
-  rw [polyMat_det A₀ A₁ hdet] at hord hder
-  have hs5 : s ≤ 5 := by
-    by_contra h6
-    exact chowP_not_mem (by omega) (Ideal.pow_le_pow_right (by omega) hord)
+  obtain ⟨𝔭, hp, hht, hder⟩ :=
+    PermN.Det.corank_two_height_symm h2 _ (polyMat_symm A₀ A₁ hsym₀ hsym₁) hrank
+  rw [polyMat_det A₀ A₁ hdet] at hder
   have := (height_ge 𝔭 hp hder).trans hht
-  have : 2 * r ≤ 2 * s - 1 := by exact_mod_cast this
+  have : 2 * r ≤ 3 := by exact_mod_cast this
   omega
 
-/-- **Lower bound without regularity.** For `r ≥ 6`, every determinantal representation of
+/-- **Lower bound without regularity.** For `r ≥ 3`, every determinantal representation of
 `F_{r,5}` over an infinite field with `2 ≠ 0` has size at least `4 r + 1`. -/
-theorem dc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 6 ≤ r) {m : ℕ}
+theorem dc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 3 ≤ r) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hdet : ∀ X, (A₀ + A₁ X).det = chow5 X) : 4 * r + 1 ≤ m :=
   rdc_chow5_ge h2 A₀ A₁ hdet (regular_of_rep hr A₀ A₁ hdet)
 
-/-- **Symmetric lower bound without regularity.** For `r ≥ 5`, every determinantal
+/-- **Symmetric lower bound without regularity.** For `r ≥ 2`, every determinantal
 representation of `F_{r,5}` by symmetric matrices has size at least `8 r + 1`. -/
-theorem sdc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 5 ≤ r) {m : ℕ}
+theorem sdc_chow5_ge [Infinite F] (h2 : (2 : F) ≠ 0) (hr : 2 ≤ r) {m : ℕ}
     (A₀ : Matrix (Fin m) (Fin m) F) (A₁ : (Fin r → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F)
     (hsym₀ : A₀ᵀ = A₀) (hsym₁ : ∀ X, (A₁ X)ᵀ = A₁ X)
     (hdet : ∀ X, (A₀ + A₁ X).det = chow5 X) : 8 * r + 1 ≤ m :=
   rsdc_chow5_ge h2 A₀ A₁ hsym₀ hsym₁ hdet (regular_of_symm_rep h2 hr A₀ A₁ hsym₀ hsym₁ hdet)
+
+/-! ### The case `r = 2` -/
+
+/-- The cyclic `5 × 5` matrix: `X 0 a` on the diagonal, `X 1 a` at position `(a, a + 1)`. -/
+def cyc5 : (Fin 2 → Fin 5 → F) →ₗ[F] Matrix (Fin 5) (Fin 5) F where
+  toFun X := Matrix.of fun a b => if b = a then X 0 a else if b = a + 1 then X 1 a else 0
+  map_add' X Y := by
+    ext a b; simp only [Matrix.of_apply, Matrix.add_apply, Pi.add_apply]; split_ifs <;> simp
+  map_smul' c X := by
+    ext a b
+    simp only [Matrix.of_apply, Matrix.smul_apply, Pi.smul_apply, RingHom.id_apply]
+    split_ifs <;> simp
+
+theorem det_cyc5 (X : Fin 2 → Fin 5 → F) : (cyc5 X).det = chow5 X := by
+  simp [cyc5, chow5, det_succ_row_zero, Fin.sum_univ_succ, Fin.prod_univ_succ, Fin.succAbove]
+
+/-- `F_{2,5}` is the determinant of a `5 × 5` matrix of linear forms. -/
+theorem dc_chow5_two_le :
+    ∃ (A₀ : Matrix (Fin 5) (Fin 5) F) (A₁ : (Fin 2 → Fin 5 → F) →ₗ[F] Matrix (Fin 5) (Fin 5) F),
+      ∀ X, (A₀ + A₁ X).det = chow5 X :=
+  ⟨0, cyc5, fun X => by rw [zero_add, det_cyc5]⟩
+
+/-- **Separation at `r = 2`.** `F_{2,5}` has a determinantal representation of size `5`, but
+every representation by symmetric matrices has size at least `17`: `dc (F_{2,5}) ≤ 5` and
+`sdc (F_{2,5}) = 17`. -/
+theorem chow5_two_sep [Infinite F] (h2 : (2 : F) ≠ 0) :
+    (∃ (A₀ : Matrix (Fin 5) (Fin 5) F) (A₁ : (Fin 2 → Fin 5 → F) →ₗ[F] Matrix (Fin 5) (Fin 5) F),
+      ∀ X, (A₀ + A₁ X).det = chow5 X) ∧
+    ∀ {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) F)
+      (A₁ : (Fin 2 → Fin 5 → F) →ₗ[F] Matrix (Fin m) (Fin m) F),
+      A₀ᵀ = A₀ → (∀ X, (A₁ X)ᵀ = A₁ X) → (∀ X, (A₀ + A₁ X).det = chow5 X) → 17 ≤ m :=
+  ⟨dc_chow5_two_le, fun A₀ A₁ hs₀ hs₁ hdet => sdc_chow5_ge h2 le_rfl A₀ A₁ hs₀ hs₁ hdet⟩
 
 end Chow
