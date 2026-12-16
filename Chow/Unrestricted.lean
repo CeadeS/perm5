@@ -277,7 +277,8 @@ theorem dc_chow5_two_le :
 
 /-- **Separation at `r = 2`.** `F_{2,5}` has a determinantal representation of size `5`, but
 every representation by symmetric matrices has size at least `17`: `dc (F_{2,5}) ≤ 5` and
-`sdc (F_{2,5}) = 17`. -/
+`sdc (F_{2,5}) ≥ 17`. Together with `Chow.rsdc_chow5_le` at `r = 2`, which gives a symmetric
+representation of size `17`, the symmetric size is exactly `17`. -/
 theorem chow5_two_sep [Infinite F] (h2 : (2 : F) ≠ 0) :
     (∃ (A₀ : Matrix (Fin 5) (Fin 5) F) (A₁ : (Fin 2 → Fin 5 → F) →ₗ[F] Matrix (Fin 5) (Fin 5) F),
       ∀ X, (A₀ + A₁ X).det = chow5 X) ∧

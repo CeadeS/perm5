@@ -8,3 +8,4 @@ paper/*.out
 *_all.txt
 *_rest.txt
 review_dump*.txt
+notebook/
