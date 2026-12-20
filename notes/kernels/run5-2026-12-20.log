@@ -1,0 +1,41 @@
+== leanchecker
+0 1 lake env leanchecker Pfaffian.Chain
+0 1 lake env leanchecker Pfaffian.ChainSmall
+== lean4lean
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.Chain
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.ChainSmall
+== nanoda
+decls:     1462
+export rc=0 size=576M
+
+theorem Pfaffian.dc_pf_large.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Chain.4033353409._hygCtx._hyg.3 : Field F] {n k : Nat}
+    [inst._@.Pfaffian.Chain.4033353409._hygCtx._hyg.12 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → LE.le (OfNat.ofNat 12) n → (forall {A₀ : Matrix (Fin k) (Fin k) F}
+    {A₁ : LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F) (Matrix (Fin k) (Fin k) F)},
+  (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+  LE.le (HSub.hSub (HMul.hMul (OfNat.ofNat 9) n) (OfNat.ofNat 14)) k) :=
+  _
+
+theorem Pfaffian.sdc_pf_large.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Chain.235341773._hygCtx._hyg.3 : Field F] {n k : Nat}
+    [inst._@.Pfaffian.Chain.235341773._hygCtx._hyg.12 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → LE.le (OfNat.ofNat 12) n → (forall {A₀ : Matrix (Fin k) (Fin k) F}
+    {A₁ : LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F) (Matrix (Fin k) (Fin k) F)},
+  Eq (Matrix.transpose A₀) A₀ → (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F),
+    Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x)) →
+  (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+  LE.le (HSub.hSub (HMul.hMul (OfNat.ofNat 18) n) (OfNat.ofNat 29)) k) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 64758 declarations with no errors
+nanoda rc=0
+== done

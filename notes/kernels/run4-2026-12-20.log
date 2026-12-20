@@ -1,0 +1,141 @@
+== leanchecker
+139 2 lake env leanchecker Chow
+0 1 lake env leanchecker Chow.Basic
+0 1 lake env leanchecker Chow.Main
+0 1 lake env leanchecker Chow.NoVanish
+0 1 lake env leanchecker Chow.Unrestricted
+0 1 lake env leanchecker Chow.Upper
+0 1 lake env leanchecker Hafnian
+0 1 lake env leanchecker Hafnian.Basic
+0 1 lake env leanchecker Hafnian.Coef
+0 1 lake env leanchecker Hafnian.Generic
+0 1 lake env leanchecker Hafnian.Haf14
+0 1 lake env leanchecker Hafnian.Main7
+0 1 lake env leanchecker Hafnian.Matching
+0 1 lake env leanchecker Hafnian.Shift
+0 1 lake env leanchecker Hafnian.Small
+0 1 lake env leanchecker Perm5
+0 1 lake env leanchecker Perm5.Combinatorics
+0 1 lake env leanchecker Perm5.Links
+0 1 lake env leanchecker Perm5.Main
+0 1 lake env leanchecker Perm5.Witness
+0 1 lake env leanchecker Perm5.Witness2
+139 2 lake env leanchecker Perm6
+0 1 lake env leanchecker Perm6.Combinatorics
+0 1 lake env leanchecker Perm6.Links
+0 1 lake env leanchecker Perm6.Main
+0 1 lake env leanchecker Perm6.Witness
+139 2 lake env leanchecker Perm7
+0 1 lake env leanchecker Perm7.Combinatorics
+0 1 lake env leanchecker Perm7.Links
+0 1 lake env leanchecker Perm7.Main
+139 2 lake env leanchecker PermN
+0 1 lake env leanchecker PermN.ABP
+0 1 lake env leanchecker PermN.Basic
+0 1 lake env leanchecker PermN.Budget
+0 1 lake env leanchecker PermN.Codim
+0 1 lake env leanchecker PermN.Cubic
+0 1 lake env leanchecker PermN.Det2
+0 1 lake env leanchecker PermN.Det4
+0 1 lake env leanchecker PermN.Det4Tight
+0 1 lake env leanchecker PermN.DetGen
+0 1 lake env leanchecker PermN.DetHeight
+0 1 lake env leanchecker PermN.DetN
+0 1 lake env leanchecker PermN.Determinantal
+0 1 lake env leanchecker PermN.General
+0 1 lake env leanchecker PermN.Hyperbolic
+0 1 lake env leanchecker PermN.Krylov
+0 1 lake env leanchecker PermN.Limit
+0 1 lake env leanchecker PermN.Matching
+0 1 lake env leanchecker PermN.NoVanish
+0 1 lake env leanchecker PermN.Schur
+0 1 lake env leanchecker PermN.SchurHom
+0 1 lake env leanchecker PermN.Smin
+0 1 lake env leanchecker PermN.Symm
+0 1 lake env leanchecker PermN.SymmSchur
+0 1 lake env leanchecker PermN.SymmUpper
+0 1 lake env leanchecker PermN.Torus
+0 1 lake env leanchecker PermN.TorusGen
+0 1 lake env leanchecker PermN.Unrestricted
+139 2 lake env leanchecker Pfaffian
+0 1 lake env leanchecker Pfaffian.Basic
+0 1 lake env leanchecker Pfaffian.General
+0 1 lake env leanchecker Pfaffian.Height
+0 1 lake env leanchecker Pfaffian.Main
+0 1 lake env leanchecker Pfaffian.Small
+== lean4lean
+0 2 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Chow
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Chow.Basic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Chow.Main
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Chow.NoVanish
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Chow.Unrestricted
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Chow.Upper
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Basic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Coef
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Generic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Haf14
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Main7
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Matching
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Shift
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Hafnian.Small
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm5
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm5.Combinatorics
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm5.Links
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm5.Main
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm5.Witness
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm5.Witness2
+139 2 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm6
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm6.Combinatorics
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm6.Links
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm6.Main
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm6.Witness
+139 2 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm7
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm7.Combinatorics
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm7.Links
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Perm7.Main
+139 2 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.ABP
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Basic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Budget
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Codim
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Cubic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Det2
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Det4
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Det4Tight
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.DetGen
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.DetHeight
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.DetN
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Determinantal
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.General
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Hyperbolic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Krylov
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Limit
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Matching
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.NoVanish
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Schur
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.SchurHom
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Smin
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Symm
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.SymmSchur
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.SymmUpper
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Torus
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.TorusGen
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean PermN.Unrestricted
+0 2 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.Basic
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.General
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.Height
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.Main
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.Small
+== nanoda
+decls:     1380
+export rc=0 size=576M
+Error: these pp_declars were not found in the exported environment: [
+    "Pfaffian.dc_pf_large",
+    "Pfaffian.sdc_pf_large",
+]
+
+run with `-h` or `--help` for help
+nanoda rc=1
+== done
