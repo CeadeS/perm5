@@ -23,3 +23,5 @@ import PermN.DetHeight
 import PermN.Det2
 import PermN.Det4
 import PermN.DetGen
+import PermN.Smin
+import PermN.Det4Tight
