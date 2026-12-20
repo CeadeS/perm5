@@ -22,3 +22,4 @@ import PermN.DetN
 import PermN.DetHeight
 import PermN.Det2
 import PermN.Det4
+import PermN.DetGen
