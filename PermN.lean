@@ -21,3 +21,4 @@ import PermN.Determinantal
 import PermN.DetN
 import PermN.DetHeight
 import PermN.Det2
+import PermN.Det4
