@@ -15,8 +15,15 @@ LEAN4EXPORT_REV=26cd00e9c7aee06dffe313226ada0edafb58a717
 NANODA_REV=7aa17cf6d5aca6a298db935f5a317076db2d1e25
 mkdir -p "$TOOLS"
 LIBS="PermN Perm5 Perm6 Perm7 Chow Hafnian Pfaffian"
-# every module of the project (all tracked .lean files of the six libraries)
-MODULES="$(cd "$ROOT" && git ls-files '*.lean' | grep -E "^(${LIBS// /|})(\.lean|/)" | sed 's/\.lean$//; s#/#.#g' | tr '\n' ' ')"
+# every module of the project (all tracked .lean files of the libraries).  The library roots
+# (PermN.lean, ...) contain only imports; they are left out because `leanchecker X` and
+# `lean4lean X` check every module with prefix `X`, all at once (~20 GB for a whole library).
+MODULES="$(cd "$ROOT" && git ls-files '*.lean' | grep -E "^(${LIBS// /|})/" | sed 's/\.lean$//; s#/#.#g' | tr '\n' ' ')"
+for lib in $LIBS; do
+  if grep -v -E '^[[:space:]]*(import |$)' "$ROOT/$lib.lean" | grep -q .; then
+    echo "$lib.lean contains more than imports"; exit 1
+  fi
+done
 
 fetch() { # name url rev
   if [ ! -d "$TOOLS/$1/.git" ]; then git clone -q "$2" "$TOOLS/$1"; fi
@@ -63,7 +70,7 @@ cat > "$TOOLS/nanoda.json" <<JSON
   "unpermitted_axiom_hard_error": true,
   "nat_extension": true,
   "string_extension": true,
-  "pp_declars": ["Perm5.rdc_perm5_ge_20", "Perm6.rdc_perm6_ge_23", "Perm7.rdc_perm7_ge_26", "Chow.sdc_chow5_ge", "Hafnian.rdc_haf14_ge_49", "PermN.DetN.sdc_det3", "PermN.Det4T.sdc_det4_ge23", "PermN.DetGen.sdc_det_ge_gen", "Pfaffian.dc_pf6_ge", "Pfaffian.sdc_pf16_ge"],
+  "pp_declars": ["Perm5.rdc_perm5_ge_20", "Perm6.rdc_perm6_ge_23", "Perm7.rdc_perm7_ge_26", "Chow.sdc_chow5_ge", "Hafnian.rdc_haf14_ge_49", "PermN.DetN.sdc_det3", "PermN.Det4T.sdc_det4_ge23", "PermN.DetGen.sdc_det_ge_gen", "Pfaffian.dc_pf6_ge", "Pfaffian.sdc_pf16_ge", "Pfaffian.dc_pf_large", "Pfaffian.sdc_pf_large"],
   "pp_to_stdout": true,
   "print_success_message": true
 }
