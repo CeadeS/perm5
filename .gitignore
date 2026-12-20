@@ -9,3 +9,5 @@ paper/*.out
 *_rest.txt
 review_dump*.txt
 notebook/
+.lake
+.lake.nosync/

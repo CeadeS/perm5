@@ -3,6 +3,8 @@ import Perm6
 import Perm7
 import Chow
 import Hafnian
+import PermN
+import Pfaffian
 
 /-! Axiom audit: every main result may depend only on Lean's three standard axioms
 `propext`, `Classical.choice`, `Quot.sound`. -/
@@ -103,3 +105,33 @@ import Hafnian
 #print axioms Hafnian.rdc_haf12_ge_38_scaled
 #print axioms Hafnian.abp_haf12_ge_39
 #print axioms Hafnian.rsdc_haf12_ge_75
+#print axioms PermN.DetN.rsdc_det_ge
+#print axioms PermN.DetN.rsdc_det3_le
+#print axioms PermN.DetN.regular_of_symm_rep
+#print axioms PermN.DetN.sdc_det_ge
+#print axioms PermN.DetN.sdc_det3
+#print axioms PermN.Det2.sdc_det2
+#print axioms PermN.Det4.sdc_det4_ge
+#print axioms PermN.DetGen.sdc_det_ge_gen
+#print axioms PermN.DetGen.sdc_det_ge_six
+#print axioms PermN.Smin.no_rep
+#print axioms PermN.Det4T.sdc_det4_ge23
+#print axioms Pfaffian.height_ge_six_of_subpf
+#print axioms Pfaffian.regular_of_rep
+#print axioms Pfaffian.regular_of_symm_rep
+#print axioms Pfaffian.dc_pf_ge
+#print axioms Pfaffian.sdc_pf_ge
+#print axioms Pfaffian.dc_pf6_ge
+#print axioms Pfaffian.sdc_pf6_ge
+#print axioms Pfaffian.dc_pf8_ge
+#print axioms Pfaffian.sdc_pf8_ge
+#print axioms Pfaffian.dc_pf10_ge
+#print axioms Pfaffian.sdc_pf10_ge
+#print axioms Pfaffian.dc_pf12_ge
+#print axioms Pfaffian.sdc_pf12_ge
+#print axioms Pfaffian.dc_pf14_ge
+#print axioms Pfaffian.sdc_pf14_ge
+#print axioms Pfaffian.dc_pf16_ge
+#print axioms Pfaffian.sdc_pf16_ge
+#print axioms Pfaffian.dc_pf_gen
+#print axioms Pfaffian.sdc_pf_gen
