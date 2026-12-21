@@ -5,3 +5,4 @@ import Pfaffian.Small
 import Pfaffian.General
 import Pfaffian.Chain
 import Pfaffian.ChainSmall
+import Pfaffian.Exact

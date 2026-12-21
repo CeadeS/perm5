@@ -158,3 +158,9 @@ import Pfaffian
 #print axioms Pfaffian.sdc_pf22_chain
 #print axioms Pfaffian.dc_pf_large
 #print axioms Pfaffian.sdc_pf_large
+#print axioms Pfaffian.pfOn_vertex
+#print axioms Pfaffian.pf6_eq
+#print axioms Pfaffian.dc_pf4
+#print axioms Pfaffian.sdc_pf4
+#print axioms Pfaffian.sdc_pf6
+#print axioms Pfaffian.dc_pf6_bounds

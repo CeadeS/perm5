@@ -1,0 +1,39 @@
+== leanchecker
+0 1 lake env leanchecker Pfaffian.Exact
+== lean4lean
+0 1 lake env /opt/homebrew/anaconda3/envs/perm5/tools/lean4lean/.lake/build/bin/lean4lean Pfaffian.Exact
+== nanoda
+decls:     1520
+export rc=0 size=592M
+  _
+
+theorem Pfaffian.dc_pf6_bounds.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Exact.416422609._hygCtx._hyg.3 : Field F]
+    [inst._@.Pfaffian.Exact.416422609._hygCtx._hyg.6 : Infinite F],
+  And
+    (Exists
+      (fun (A₀ : Matrix (Fin (OfNat.ofNat 12)) (Fin (OfNat.ofNat 12)) F) =>
+      Exists
+        (fun (A₁ :
+            LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+              (Matrix (Fin (OfNat.ofNat 12)) (Fin (OfNat.ofNat 12)) F)) =>
+        forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+        Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x))))
+    (forall {k : Nat} {A₀ : Matrix (Fin k) (Fin k) F}
+      {A₁ :
+        LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+          (Matrix (Fin k) (Fin k) F)},
+    (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+      Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+    LE.le (OfNat.ofNat 11) k) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 64864 declarations with no errors
+nanoda rc=0
+== done
