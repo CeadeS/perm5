@@ -70,7 +70,7 @@ cat > "$TOOLS/nanoda.json" <<JSON
   "unpermitted_axiom_hard_error": true,
   "nat_extension": true,
   "string_extension": true,
-  "pp_declars": ["Perm5.rdc_perm5_ge_20", "Perm6.rdc_perm6_ge_23", "Perm7.rdc_perm7_ge_26", "Chow.sdc_chow5_ge", "Hafnian.rdc_haf14_ge_49", "PermN.DetN.sdc_det3", "PermN.Det4T.sdc_det4_ge23", "PermN.DetGen.sdc_det_ge_gen", "Pfaffian.dc_pf6_ge", "Pfaffian.sdc_pf16_ge", "Pfaffian.dc_pf_large", "Pfaffian.sdc_pf_large", "Pfaffian.sdc_pf4", "Pfaffian.sdc_pf6", "Pfaffian.dc_pf6_bounds"],
+  "pp_declars": ["Perm5.rdc_perm5_ge_20", "Perm6.rdc_perm6_ge_23", "Perm7.rdc_perm7_ge_26", "Chow.sdc_chow5_ge", "Hafnian.rdc_haf14_ge_49", "PermN.DetN.sdc_det3", "PermN.Det4T.sdc_det4_ge23", "PermN.DetGen.sdc_det_ge_gen", "Pfaffian.dc_pf6_ge", "Pfaffian.sdc_pf16_ge", "Pfaffian.dc_pf_large", "Pfaffian.sdc_pf_large", "Pfaffian.sdc_pf4", "Pfaffian.sdc_pf6", "Pfaffian.dc_pf6_bounds", "PermN.EN.eagon_northcott", "PermN.EN.kutz"],
   "pp_to_stdout": true,
   "print_success_message": true
 }

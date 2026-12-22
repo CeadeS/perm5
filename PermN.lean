@@ -18,6 +18,7 @@ import PermN.SymmUpper
 import PermN.TorusGen
 import PermN.Unrestricted
 import PermN.Determinantal
+import PermN.EagonNorthcott
 import PermN.DetN
 import PermN.DetHeight
 import PermN.Det2
