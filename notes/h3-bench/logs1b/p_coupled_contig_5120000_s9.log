@@ -1,0 +1,16 @@
+# code=coupled_contig d=5120000 runs=1 reps=2 m_cap=10240050 mem_cap=16777184 cell_bytes=20 epochs=0 contig_epochs=18 lists=0 list_cells=0 tables_MB=0.0 build=0.00s twoparty=0
+RUN code d seed M ovh deg gen_ns_key enc_ns_key enc_ns_cell enc_ns_edge dec_ns_key dec_ns_cell dec_ns_edge encdec_ns_key search_s
+RUN coupled_contig 5120000 9 5324706 1.03998 41.934 1124.5 1742.2 1675.2 41.55 1720.8 1654.6 41.04 3463.0 25.5
+SUM coupled_contig d=5120000 n=1/1 ovh median=1.03998 p95=1.03998 mean=1.03998 min=1.03998 max=1.03998
+SUM coupled_contig d=5120000 n=1/1 deg median=41.93421 p95=41.93421 mean=41.93421 min=41.93421 max=41.93421
+SUM coupled_contig d=5120000 n=1/1 gen_ns_key median=1124.48078 p95=1124.48078 mean=1124.48078 min=1124.48078 max=1124.48078
+SUM coupled_contig d=5120000 n=1/1 enc_ns_key median=1742.15926 p95=1742.15926 mean=1742.15926 min=1742.15926 max=1742.15926
+SUM coupled_contig d=5120000 n=1/1 enc_ns_cell median=1675.18271 p95=1675.18271 mean=1675.18271 min=1675.18271 max=1675.18271
+SUM coupled_contig d=5120000 n=1/1 enc_ns_edge median=41.54506 p95=41.54506 mean=41.54506 min=41.54506 max=41.54506
+SUM coupled_contig d=5120000 n=1/1 dec_ns_key median=1720.79615 p95=1720.79615 mean=1720.79615 min=1720.79615 max=1720.79615
+SUM coupled_contig d=5120000 n=1/1 dec_ns_cell median=1654.64089 p95=1654.64089 mean=1654.64089 min=1654.64089 max=1654.64089
+SUM coupled_contig d=5120000 n=1/1 dec_ns_edge median=41.03562 p95=41.03562 mean=41.03562 min=41.03562 max=41.03562
+SUM coupled_contig d=5120000 n=1/1 encdec_ns_key median=3462.95541 p95=3462.95541 mean=3462.95541 min=3462.95541 max=3462.95541
+SUM coupled_contig d=5120000 n=1/1 enc_mem_ns_key median=617.67848 p95=617.67848 mean=617.67848 min=617.67848 max=617.67848
+SUM coupled_contig d=5120000 n=1/1 dec_mem_ns_key median=596.31537 p95=596.31537 mean=596.31537 min=596.31537 max=596.31537
+# total 90.6s

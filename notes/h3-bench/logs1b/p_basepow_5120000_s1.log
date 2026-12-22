@@ -1,0 +1,16 @@
+# code=basepow d=5120000 runs=1 reps=2 m_cap=10240050 mem_cap=10240050 cell_bytes=20 epochs=0 contig_epochs=0 lists=0 list_cells=0 tables_MB=0.0 build=0.00s twoparty=0
+RUN code d seed M ovh deg gen_ns_key enc_ns_key enc_ns_cell enc_ns_edge dec_ns_key dec_ns_cell dec_ns_edge encdec_ns_key search_s
+RUN basepow 5120000 1 5636842 1.10095 38.987 832.3 889.8 808.2 22.82 1210.6 1099.6 31.05 2100.3 12.9
+SUM basepow d=5120000 n=1/1 ovh median=1.10095 p95=1.10095 mean=1.10095 min=1.10095 max=1.10095
+SUM basepow d=5120000 n=1/1 deg median=38.98733 p95=38.98733 mean=38.98733 min=38.98733 max=38.98733
+SUM basepow d=5120000 n=1/1 gen_ns_key median=832.30065 p95=832.30065 mean=832.30065 min=832.30065 max=832.30065
+SUM basepow d=5120000 n=1/1 enc_ns_key median=889.75256 p95=889.75256 mean=889.75256 min=889.75256 max=889.75256
+SUM basepow d=5120000 n=1/1 enc_ns_cell median=808.17115 p95=808.17115 mean=808.17115 min=808.17115 max=808.17115
+SUM basepow d=5120000 n=1/1 enc_ns_edge median=22.82158 p95=22.82158 mean=22.82158 min=22.82158 max=22.82158
+SUM basepow d=5120000 n=1/1 dec_ns_key median=1210.58905 p95=1210.58905 mean=1210.58905 min=1210.58905 max=1210.58905
+SUM basepow d=5120000 n=1/1 dec_ns_cell median=1099.59015 p95=1099.59015 mean=1099.59015 min=1099.59015 max=1099.59015
+SUM basepow d=5120000 n=1/1 dec_ns_edge median=31.05084 p95=31.05084 mean=31.05084 min=31.05084 max=31.05084
+SUM basepow d=5120000 n=1/1 encdec_ns_key median=2100.34160 p95=2100.34160 mean=2100.34160 min=2100.34160 max=2100.34160
+SUM basepow d=5120000 n=1/1 enc_mem_ns_key median=57.45190 p95=57.45190 mean=57.45190 min=57.45190 max=57.45190
+SUM basepow d=5120000 n=1/1 dec_mem_ns_key median=378.28840 p95=378.28840 mean=378.28840 min=378.28840 max=378.28840
+# total 52.0s

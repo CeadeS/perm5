@@ -1,0 +1,16 @@
+# code=basepaper d=5120000 runs=1 reps=2 m_cap=10240050 mem_cap=10240050 cell_bytes=20 epochs=0 contig_epochs=0 lists=0 list_cells=0 tables_MB=0.0 build=0.00s twoparty=0
+RUN code d seed M ovh deg gen_ns_key enc_ns_key enc_ns_cell enc_ns_edge dec_ns_key dec_ns_cell dec_ns_edge encdec_ns_key search_s
+RUN basepaper 5120000 1 5632852 1.10017 40.426 652.6 1009.1 917.2 24.96 1259.8 1145.1 31.16 2268.8 12.9
+SUM basepaper d=5120000 n=1/1 ovh median=1.10017 p95=1.10017 mean=1.10017 min=1.10017 max=1.10017
+SUM basepaper d=5120000 n=1/1 deg median=40.42584 p95=40.42584 mean=40.42584 min=40.42584 max=40.42584
+SUM basepaper d=5120000 n=1/1 gen_ns_key median=652.61559 p95=652.61559 mean=652.61559 min=652.61559 max=652.61559
+SUM basepaper d=5120000 n=1/1 enc_ns_key median=1009.07101 p95=1009.07101 mean=1009.07101 min=1009.07101 max=1009.07101
+SUM basepaper d=5120000 n=1/1 enc_ns_cell median=917.19853 p95=917.19853 mean=917.19853 min=917.19853 max=917.19853
+SUM basepaper d=5120000 n=1/1 enc_ns_edge median=24.96104 p95=24.96104 mean=24.96104 min=24.96104 max=24.96104
+SUM basepaper d=5120000 n=1/1 dec_ns_key median=1259.77660 p95=1259.77660 mean=1259.77660 min=1259.77660 max=1259.77660
+SUM basepaper d=5120000 n=1/1 dec_ns_cell median=1145.07823 p95=1145.07823 mean=1145.07823 min=1145.07823 max=1145.07823
+SUM basepaper d=5120000 n=1/1 dec_ns_edge median=31.16266 p95=31.16266 mean=31.16266 min=31.16266 max=31.16266
+SUM basepaper d=5120000 n=1/1 encdec_ns_key median=2268.84762 p95=2268.84762 mean=2268.84762 min=2268.84762 max=2268.84762
+SUM basepaper d=5120000 n=1/1 enc_mem_ns_key median=356.45542 p95=356.45542 mean=356.45542 min=356.45542 max=356.45542
+SUM basepaper d=5120000 n=1/1 dec_mem_ns_key median=607.16101 p95=607.16101 mean=607.16101 min=607.16101 max=607.16101
+# total 54.3s

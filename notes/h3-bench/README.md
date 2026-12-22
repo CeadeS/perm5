@@ -77,3 +77,42 @@ system. The coupled-chain (Yedla–Jian–Nguyen–Pfister) potential U(x) = x g
 
 γ_BP: tangency x = h(x), h'(x) = 1; γ_pot: x = h(x), U(x) = 0; both solved by Newton at 40 digits and verified on a
 grid at γ ± 1e−9. See `logs_bethe.txt`.
+
+## Stück 1b: `coupled_contig`, `basepaper`, two-party (`run_1b.sh`, `summarize_1b.py`, `logs1b/`)
+
+### `coupled_contig` / `coupled_contig_thin`
+- Epochs from c = 32 with nominal dyadic steps 64, 128, …; per epoch L_e from the same formula (c_mid = start + step/2),
+  S_e = L_e + 2, q_e = round(step/S_e), length N_e = q_e·S_e; LUT of 19 entries at d = 10.24M (no list tables: 0 MB).
+- Wire cell c = start_e + k·S_e + s (k < q_e row, s < S_e segment); memory cell = start_e + s·q_e + k (segment-contiguous).
+- One basepow jump stream per key (profile ×0.9) over wire positions i. i < 32: emitted as is. i ≥ 32: epoch by a
+  260-entry LUT keyed by (bit length, next 2 bits) of i plus one compare; j = (i−start)·w/S (exact reciprocal multiply),
+  duplicates (same epoch, same j) skipped, k = j/w, s = ((u_x·L)>>32) + j%w.
+- `_thin`: additionally keep a stream position with probability L/S (one u64 compare against a precomputed threshold).
+- The stream must run to the end of the epoch that contains M*−1 (cells ≥ M* are dropped), so the prefix/rateless
+  property holds exactly, also for a truncated last epoch (asserted on every run, as are the recovery checks).
+- **Distribution differs from `coupled`** (by construction, M/d is the criterion): modulo interleave instead of
+  golden-ratio segments; per window cell rate (S/w)·p(i) (no thinning) resp. (L/w)·p(i) instead of (L/w)/(1+βc);
+  at most one edge per (key, epoch, j); epoch boundaries drift from the dyadic ones; continuous (basepow) sampler.
+- Memory: the receiver needs the whole epoch that contains M* (segment-major layout), i.e. up to ~1.6× M* cells
+  (d = 10.24M: 33.6M-cell harness buffers instead of 20.5M) — visible in the peak RSS.
+
+### Reference check (SIGCOMM'24 paper arXiv:2402.02668 and github.com/yangl1996/riblt)
+- IRR profile = paper §8 exactly: c = 3, w = (0.18, 0.56, 0.26), α = (0.11, 0.68, 0.82) (paper reports 1.10).
+- Paper §4.2, generic α: g = ⌈(i+1)((1−r)^{−α} − 1)⌉ (Stirling approximation). Go reference (α = 0.5 only, file
+  mapping.go): `lastIndex += ceil((lastIndex+1.5)·((1<<32)/sqrt(prng+1) − 1))`, PRNG `prng *= 0xda942042e4dd58b5`.
+  Our `basepow` uses g = ⌈(i+1/α)((1−r)^{−α} − 1)⌉ (continuous survival of ρ = 1/(1+αi)); for α = 0.5 this is offset
+  i+2 vs. i+1.5 (Go) vs. i+1 (paper). `basepaper` implements the paper's generic formula and is measured as well.
+  The paper's code does not implement the irregular variant (single α = 0.5), so there is no reference code for it.
+- Two-party run: |A∩B| = 10·d; A and B encoded separately (+1 each) and subtracted; asserted bit-identical to the
+  difference encoding, then peeled.
+- Measurement design (deviation from "wait for load < 2, max 10 min before every run"): the machine stayed at
+  load1 ≈ 3–15 the whole afternoon (mds_stores at up to ~480 % CPU, UnrealEditor-Cmd), so a first strictly sequential
+  attempt was aborted (kept in `logs1b/sequential_aborted/`, its basepow numbers at 5.12M were inflated 2× by load).
+  Final design: paired/interleaved — for each d and seed the codes run back to back as separate processes; wait
+  max 10 min (load < 2) before each d and max 60 s before each seed block; load logged per process; ratios are
+  per-seed paired ratios. `basepaper` only at 1.28M (plus one seed at 5.12M) to save time.
+- Cache-miss counters: not possible from the CLI without root/GUI (see main README section). Manual step for the user:
+  Instruments → new document → template "CPU Counters" → Recording Options: mode "Event"/manual, add the PMU events
+  `L1D_CACHE_MISS_LD_NONSPEC` and `L1D_TLB_MISS` (names as listed by Instruments for the M4) → File ▸ Save as Template
+  "h3-miss"; then `xcrun xctrace record --template h3-miss --launch -- target.nosync/release/h3bench coupled_contig 10240000 1 1 2`
+  and the same for `basepow`.
