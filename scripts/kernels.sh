@@ -14,7 +14,7 @@ LEAN4LEAN_REV=d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436
 LEAN4EXPORT_REV=26cd00e9c7aee06dffe313226ada0edafb58a717
 NANODA_REV=7aa17cf6d5aca6a298db935f5a317076db2d1e25
 mkdir -p "$TOOLS"
-LIBS="PermN Perm5 Perm6 Perm7 Chow Hafnian Pfaffian"
+LIBS="Determinantal PermN Perm5 Perm6 Perm7 Chow Hafnian Pfaffian"
 # every module of the project (all tracked .lean files of the libraries).  The library roots
 # (PermN.lean, ...) contain only imports; they are left out because `leanchecker X` and
 # `lean4lean X` check every module with prefix `X`, all at once (~20 GB for a whole library).
@@ -70,7 +70,7 @@ cat > "$TOOLS/nanoda.json" <<JSON
   "unpermitted_axiom_hard_error": true,
   "nat_extension": true,
   "string_extension": true,
-  "pp_declars": ["Perm5.rdc_perm5_ge_20", "Perm6.rdc_perm6_ge_23", "Perm7.rdc_perm7_ge_26", "Chow.sdc_chow5_ge", "Hafnian.rdc_haf14_ge_49", "PermN.DetN.sdc_det3", "PermN.Det4T.sdc_det4_ge23", "PermN.DetGen.sdc_det_ge_gen", "Pfaffian.dc_pf6_ge", "Pfaffian.sdc_pf16_ge", "Pfaffian.dc_pf_large", "Pfaffian.sdc_pf_large", "Pfaffian.sdc_pf4", "Pfaffian.sdc_pf6", "Pfaffian.dc_pf6_bounds", "PermN.EN.eagon_northcott", "PermN.EN.kutz"],
+  "pp_declars": ["Perm5.rdc_perm5_ge_20", "Perm6.rdc_perm6_ge_23", "Perm7.rdc_perm7_ge_26", "Chow.sdc_chow5_ge", "Hafnian.rdc_haf14_ge_49", "PermN.DetN.sdc_det3", "PermN.Det4T.sdc_det4_ge23", "PermN.DetGen.sdc_det_ge_gen", "Pfaffian.dc_pf6_ge", "Pfaffian.sdc_pf16_ge", "Pfaffian.dc_pf_large", "Pfaffian.sdc_pf_large", "Pfaffian.sdc_pf4", "Pfaffian.sdc_pf6", "Pfaffian.dc_pf6_bounds", "Determinantal.eagon_northcott", "Determinantal.kutz"],
   "pp_to_stdout": true,
   "print_success_message": true
 }

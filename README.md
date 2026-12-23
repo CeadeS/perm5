@@ -176,6 +176,7 @@ computations are done by kernel `decide` (no `native_decide`).
 | `Chow/*.lean` | `F_{r,5}`: line expansion, a cubic form that does not vanish on large subspaces, lower bound `4r + 1`, matching upper bound, branching programs, representations without the regularity hypothesis |
 | `PermN/Unrestricted.lean` | a constant part of corank `s ≥ 2`: vanishing to order `s` at the origin and a prime ideal of height `≤ 2s` (`≤ 2s − 1` symmetric) containing all partial derivatives (Krull's height theorem) |
 | `PermN/Determinantal.lean` | the ideal of the minors of size `m − 1`; Jacobi's formula; a prime ideal minimal over it has height `≤ 4` (`≤ 3` symmetric); a constant part of corank `≥ 2` gives a prime ideal of height `≤ 4` containing all partial derivatives |
+| `Determinantal/Minors.lean`, `Determinantal/Height.lean` | standalone (imports only Mathlib): the ideal of minors of size `t`, weak Cauchy–Binet; Eagon–Northcott (a prime minimal over the `t`-minors of an `a × b` matrix has height `≤ (a−t+1)(b−t+1)`) and Kutz (symmetric, `2 ∉ P`: `≤ (a−t+2).choose 2`), without localization or catenarity; `PermN/EagonNorthcott.lean` re-exports them |
 | `PermN/TorusGen.lean` | torus degeneration for functions on `σ → F` with arbitrary injective weights |
 | `Hafnian/*.lean` | the hafnian as a sum over perfect matchings; coefficients at a matching; the Erdős–Gallai bound by compression; lower bounds for the orders 8, 10, 12 and 14 |
 

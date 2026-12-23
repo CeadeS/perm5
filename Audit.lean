@@ -4,6 +4,7 @@ import Perm7
 import Chow
 import Hafnian
 import PermN
+import Determinantal
 import Pfaffian
 
 /-! Axiom audit: every main result may depend only on Lean's three standard axioms
@@ -68,11 +69,11 @@ import Pfaffian
 #print axioms PermN.Det.height_le_three
 #print axioms PermN.Det.corank_two_height
 #print axioms PermN.Det.corank_two_height_symm
-#print axioms PermN.EN.minors_mul_le_right
-#print axioms PermN.EN.pivot_iff
-#print axioms PermN.EN.map_C_mem_minimalPrimes
-#print axioms PermN.EN.eagon_northcott
-#print axioms PermN.EN.kutz
+#print axioms Determinantal.minors_mul_le_right
+#print axioms Determinantal.pivot_iff
+#print axioms Determinantal.map_C_mem_minimalPrimes
+#print axioms Determinantal.eagon_northcott
+#print axioms Determinantal.kutz
 #print axioms Chow.regular_of_rep
 #print axioms Chow.regular_of_symm_rep
 #print axioms Chow.dc_chow5_ge

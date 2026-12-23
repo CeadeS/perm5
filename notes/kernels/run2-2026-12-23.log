@@ -1,0 +1,1443 @@
+== [1/4] Lean kernel: lake build
+⚠ [18250/18399] Replayed Determinantal.Minors
+warning: Determinantal/Minors.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18251/18399] Ran Determinantal.Minors:irArts
+warning: Determinantal/Minors.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18257/18399] Replayed PermN.Basic
+warning: PermN/Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18258/18399] Ran PermN.Basic:irArts
+warning: PermN/Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18259/18399] Replayed PermN.Cubic
+warning: PermN/Cubic.lean:29:7: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: PermN/Cubic.lean:29:7: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: PermN/Cubic.lean:51:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: PermN/Cubic.lean:128:47: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [18261/18399] Replayed PermN.Torus
+warning: PermN/Torus.lean:171:16: `Polynomial.ext` has been deprecated: Use `AddMonoidAlgebra.ext` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {x y : AddMonoidAlgebra R M}, x.coeff = y.coeff → x = y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] {p q : R[X]}, (∀ (n : ℕ), p.coeff n = q.coeff n) → p = q
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.ext` to `AddMonoidAlgebra.ext x`).
+warning: PermN/Torus.lean:201:25: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/Torus.lean:219:19: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/Torus.lean:221:23: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+⚠ [18263/18399] Replayed PermN.Schur
+warning: PermN/Schur.lean:206:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: PermN/Schur.lean:210:35: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [18265/18399] Replayed PermN.Krylov
+warning: PermN/Krylov.lean:187:62: This simp argument is unused:
+  tri_mulVec_right
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Ψ_apply, add_dotProduct, dotProduct_add, e1, e3, tri_add_left, tri_vecMul_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/Krylov.lean:270:31: This simp argument is unused:
+  neg_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_add, map_neg, hbz, hcz, hbw, hcw, neg_zero, zero_add, pow_two, add_mul, mul_add, neg_mul,
+    mul_neg, tri_add_left, tri_add_mid, tri_add_right, tri_neg_left, tri_neg_mid, tri_neg_right, tri_vecMul_left,
+    tri_mulVec_right, Matrix.mul_assoc] at f1 f2 f3 f4 f5 f6 g1 g2 g3 ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/Krylov.lean:361:18: `Module.End.mul_apply` has been deprecated: Use `mul_apply_eq_comp` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_1} {α : outParam (Type u_2)} {inst : FunLike F α α} {inst_1 : Mul F} [self : IsMulApplyEqComp F]
+    (f g : F) (x : α), (f * g) x = f (g x)
+instead of
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] [inst_1 : AddCommMonoid M] [inst_2 : Module R M] (f g : End R M)
+    (x : M), (f * g) x = f (g x)
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.mul_apply` to `mul_apply_eq_comp x`).
+warning: PermN/Krylov.lean:600:49: This simp argument is unused:
+  neg_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_add, map_neg, hbz, hcz, hbw, hcw, neg_zero, zero_add, pow_succ, pow_zero, one_mul, add_mul,
+    mul_add, neg_mul, mul_neg, tri_add_left, tri_add_mid, tri_add_right, tri_neg_left, tri_neg_mid, tri_neg_right,
+    tri_vecMul_left, tri_mulVec_right, Matrix.mul_assoc] at f1 f2 f3 f4 f5 f6 g1 g2 g3 g4 g5 g6 k1 e1 e2 e3 ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18267/18399] Replayed PermN.Hyperbolic
+warning: PermN/Hyperbolic.lean:143:62: This simp argument is unused:
+  LinearMap.add_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_sub, map_add, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, hw' u' hu',
+    heU' u' hu', hfU' u' hu', hee, hff, hef, hfe]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/Hyperbolic.lean:201:34: `Module.End.one_apply` has been deprecated: Use `one_apply_eq_self` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_1} {α : outParam (Type u_2)} {inst : FunLike F α α} {inst_1 : One F} [self : IsOneApplyEqSelf F]
+    (x : α), 1 x = x
+instead of
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] [inst_1 : AddCommMonoid M] [inst_2 : Module R M] (x : M), 1 x = x
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.one_apply` to `one_apply_eq_self x`).
+warning: PermN/Hyperbolic.lean:256:25: This simp argument is unused:
+  zero_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_zero, add_zero] at s12
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18271/18399] Replayed PermN.Limit
+warning: PermN/Limit.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18272/18399] Ran PermN.Limit:irArts
+warning: PermN/Limit.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18273/18399] Replayed PermN.Codim
+warning: PermN/Codim.lean:229:13: `Matrix.reindexLinearEquiv_apply` has been deprecated: Use `Matrix.coe_reindexLinearEquiv` instead
+
+Note: The updated constant has a different type:
+  ∀ {m : Type u_1} {n : Type u_2} {m' : Type u_4} {n' : Type u_5} (R : Type u_9) (A : Type u_10) [inst : Semiring R]
+    [inst_1 : AddCommMonoid A] [inst_2 : Module R A] (eₘ : m ≃ m') (eₙ : n ≃ n'),
+    ⇑(reindexLinearEquiv R A eₘ eₙ) = ⇑(reindex eₘ eₙ)
+instead of
+  ∀ {m : Type u_1} {n : Type u_2} {m' : Type u_4} {n' : Type u_5} (R : Type u_9) (A : Type u_10) [inst : Semiring R]
+    [inst_1 : AddCommMonoid A] [inst_2 : Module R A] (eₘ : m ≃ m') (eₙ : n ≃ n') (M : Matrix m n A),
+    (reindexLinearEquiv R A eₘ eₙ) M = (reindex eₘ eₙ) M
+⚠ [18275/18399] Replayed PermN.NoVanish
+warning: PermN/NoVanish.lean:233:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: PermN/NoVanish.lean:233:67: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PermN/NoVanish.lean:233:71: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PermN/NoVanish.lean:432:34: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairForm_apply, hx3.symm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:433:34: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairForm_apply, hy3, hx3.symm, hdx]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:435:34: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairForm_apply, hx3]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:436:34: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairForm_apply, hy3, hd3]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:441:32: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairForm_apply, hdx.symm, hd3.symm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:442:32: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairForm_apply, hyd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:526:14: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [D3] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/NoVanish.lean:548:33: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [D3, a]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18277/18399] Replayed PermN.General
+warning: PermN/General.lean:178:63: This simp argument is unused:
+  neg_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_add, map_neg, S1_add_right, S1_neg_right, tri_add_left, tri_add_mid, tri_add_right,
+    tri_neg_left, tri_neg_mid, tri_neg_right] at e1 e2 e3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/General.lean:190:63: This simp argument is unused:
+  neg_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_add, map_neg, S1_add_right, S1_neg_right, tri_add_left, tri_add_mid, tri_add_right,
+    tri_neg_left, tri_neg_mid, tri_neg_right] at e1 e2 e3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18285/18399] Replayed PermN.Symm
+warning: PermN/Symm.lean:133:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: PermN/Symm.lean:138:15: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: PermN/Symm.lean:141:0: automatically included section variable(s) unused in theorem `PermN.mem_Gam`:
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/Symm.lean:187:0: automatically included section variable(s) unused in theorem `PermN.Φ_mem_Gam`:
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/Symm.lean:197:18: `Module.End.mul_apply` has been deprecated: Use `mul_apply_eq_comp` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_1} {α : outParam (Type u_2)} {inst : FunLike F α α} {inst_1 : Mul F} [self : IsMulApplyEqComp F]
+    (f g : F) (x : α), (f * g) x = f (g x)
+instead of
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] [inst_1 : AddCommMonoid M] [inst_2 : Module R M] (f g : End R M)
+    (x : M), (f * g) x = f (g x)
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.mul_apply` to `mul_apply_eq_comp x`).
+warning: PermN/Symm.lean:230:16: Variable name `κ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _κ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [18287/18399] Replayed PermN.SymmSchur
+warning: PermN/SymmSchur.lean:17:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PermN/SymmSchur.lean:115:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [18289/18399] Replayed PermN.SymmUpper
+warning: PermN/SymmUpper.lean:75:0: automatically included section variable(s) unused in theorem `PermN.symOf_transpose`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/SymmUpper.lean:77:59: This simp argument is unused:
+  fromBlocks_transpose
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [symOf, antiBlock]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/SymmUpper.lean:90:0: automatically included section variable(s) unused in theorem `PermN.symOfL_apply`:
+  [Fintype ι]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/SymmUpper.lean:220:12: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Fin.ext_iff, hpq, this]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18291/18399] Replayed PermN.TorusGen
+warning: PermN/TorusGen.lean:19:0: automatically included section variable(s) unused in theorem `PermN.Gen.τ_apply`:
+  [Fintype σ]
+  [DecidableEq σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype σ] [DecidableEq σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/TorusGen.lean:24:0: automatically included section variable(s) unused in theorem `PermN.Gen.E_apply`:
+  [Fintype σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/TorusGen.lean:27:0: automatically included section variable(s) unused in theorem `PermN.Gen.τ_τ_inv`:
+  [Fintype σ]
+  [DecidableEq σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype σ] [DecidableEq σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/TorusGen.lean:37:0: automatically included section variable(s) unused in theorem `PermN.Gen.mem_pivots`:
+  [DecidableEq σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/TorusGen.lean:100:0: automatically included section variable(s) unused in theorem `PermN.Gen.kvec_mem`:
+  [DecidableEq σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/TorusGen.lean:103:0: automatically included section variable(s) unused in theorem `PermN.Gen.Zp_eval_ne`:
+  [DecidableEq σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/TorusGen.lean:154:0: automatically included section variable(s) unused in theorem `PermN.Gen.coord_mem`:
+  [Fintype σ]
+  [DecidableEq σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype σ] [DecidableEq σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [18293/18399] Replayed PermN.Unrestricted
+warning: PermN/Unrestricted.lean:30:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PermN/Unrestricted.lean:140:0: automatically included section variable(s) unused in theorem `PermN.Unres.mem_vars_iff`:
+  [Fintype σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/Unrestricted.lean:164:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PermN/Unrestricted.lean:204:0: automatically included section variable(s) unused in theorem `PermN.Unres.block_data`:
+  [Fintype σ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype σ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: PermN/Unrestricted.lean:313:5: Variable name `hPQ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hPQ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [18299/18399] Replayed PermN.DetN
+warning: PermN/DetN.lean:120:70: This simp argument is unused:
+  Nat.add_sub_cancel
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Ind, Pdiag, E_apply, Matrix.one_apply, Fin.ext_iff, h1, h2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/DetN.lean:121:50: Unused tactic linter: `omega` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [18301/18399] Replayed PermN.DetHeight
+warning: PermN/DetHeight.lean:46:30: This simp argument is unused:
+  updateRow_ne (Fin.castSucc_lt_last i).ne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Fin.succAbove_last]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/DetHeight.lean:108:30: This simp argument is unused:
+  eval₂Hom_X'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:168:33: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: PermN/DetHeight.lean:168:42: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: PermN/DetHeight.lean:221:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: PermN/DetHeight.lean:241:14: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: PermN/DetHeight.lean:241:25: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: PermN/DetHeight.lean:243:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: PermN/DetHeight.lean:271:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: PermN/DetHeight.lean:169:22: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: PermN/DetHeight.lean:169:43: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: PermN/DetHeight.lean:169:69: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: PermN/DetHeight.lean:169:90: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: PermN/DetHeight.lean:169:22: Unused tactic linter: `exact absurd h1 hi` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PermN/DetHeight.lean:169:43: Unused tactic linter: `exact absurd h1.symm hi` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PermN/DetHeight.lean:169:69: Unused tactic linter: `exact absurd h2 hj` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PermN/DetHeight.lean:169:90: Unused tactic linter: `exact absurd h2.symm hj` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: PermN/DetHeight.lean:351:8: This simp argument is unused:
+  ρ.injective.eq_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hY, Xm, submatrix_apply, of_apply, pderiv_X, Pi.single_apply, Prod.ext_iff, γ.injective.eq_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18309/18399] Replayed PermN.Smin
+warning: PermN/Smin.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18310/18399] Ran PermN.Smin:irArts
+warning: PermN/Smin.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18320/18399] Replayed Perm5.Links
+warning: Perm5/Links.lean:202:36: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Perm5/Links.lean:202:32: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Perm5/Links.lean:202:36: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [18324/18399] Replayed Perm5.Main
+warning: Perm5/Main.lean:105:0: automatically included section variable(s) unused in theorem `Perm5.finrank_M5`:
+  [Infinite F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Infinite F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Perm5/Main.lean:269:0: automatically included section variable(s) unused in theorem `Perm5.hpolK`:
+  [Infinite F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Infinite F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [18335/18399] Replayed Perm6.Main
+warning: Perm6/Main.lean:108:0: automatically included section variable(s) unused in theorem `Perm6.finrank_M6`:
+  [Infinite F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Infinite F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [18344/18399] Replayed Perm7.Main
+warning: Perm7/Main.lean:60:0: automatically included section variable(s) unused in theorem `Perm7.finrank_M7`:
+  [Infinite F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Infinite F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [18353/18399] Replayed Chow.Main
+warning: Chow/Main.lean:153:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:153:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:154:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:154:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:164:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:164:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:165:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:167:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:168:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:194:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:194:24: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:194:38: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:204:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:205:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:242:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:246:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:253:19: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:267:14: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:274:66: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:301:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:304:25: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:306:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:317:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Chow/Main.lean:317:47: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Chow/Main.lean:319:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [18355/18399] Replayed Chow.Upper
+warning: Chow/Upper.lean:58:14: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Dm, h1, h2]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Chow/Upper.lean:94:53: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Chow/Upper.lean:95:7: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [18364/18399] Replayed Hafnian.Matching
+warning: Hafnian/Matching.lean:73:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Matching.lean:73:22: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Matching.lean:100:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Matching.lean:100:23: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Matching.lean:101:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Matching.lean:101:23: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Matching.lean:109:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Matching.lean:119:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [18366/18399] Replayed Hafnian.Coef
+warning: Hafnian/Coef.lean:129:32: This simp argument is unused:
+  Function.Embedding.coeFn_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_ends, edgeEmb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [18368/18399] Replayed Hafnian.Main7
+warning: Hafnian/Main7.lean:175:4: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Main7.lean:204:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Main7.lean:221:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Main7.lean:222:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Main7.lean:267:37: This simp argument is unused:
+  Matrix.of_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [vecMul, dotProduct, Pi.zero_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Hafnian/Main7.lean:336:22: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [18370/18399] Replayed Hafnian.Shift
+warning: Hafnian/Shift.lean:119:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Shift.lean:119:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Shift.lean:121:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Shift.lean:121:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Shift.lean:123:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Shift.lean:123:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Shift.lean:125:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Shift.lean:125:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Shift.lean:143:13: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Shift.lean:145:11: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Shift.lean:160:17: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Shift.lean:164:15: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Shift.lean:192:13: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [18374/18399] Replayed Hafnian.Generic
+warning: Hafnian/Generic.lean:41:4: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Generic.lean:72:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Generic.lean:89:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Hafnian/Generic.lean:90:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Hafnian/Generic.lean:186:22: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [18376/18399] Replayed Hafnian.Small
+warning: Hafnian/Small.lean:120:37: Variable name `h2` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h2
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [18381/18399] Replayed Pfaffian.Basic
+warning: Pfaffian/Basic.lean:42:52: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Pfaffian/Basic.lean:210:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Pfaffian/Basic.lean:210:22: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [18383/18399] Replayed Pfaffian.Height
+warning: Pfaffian/Height.lean:141:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Pfaffian/Height.lean:155:14: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [18385/18399] Replayed Pfaffian.Main
+warning: Pfaffian/Main.lean:143:61: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [18391/18399] Replayed Pfaffian.Chain
+warning: Pfaffian/Chain.lean:144:44: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Pfaffian/Chain.lean:150:17: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Pfaffian/Chain.lean:300:25: This simp argument is unused:
+  comp4_comp4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Pfaffian/Chain.lean:357:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Pfaffian/Chain.lean:362:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Pfaffian/Chain.lean:363:47: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Build completed successfully (18399 jobs).
+== axiom audit
+'Perm5.rdc_perm5_ge_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.rdc_perm5_ge_20'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.rdc_perm5_ge_20_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.rdc_perm5_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.rdc_perm5_ge_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.rdc_perm5_ge_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.rdc_perm6_ge_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.rdc_perm6_ge_23'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.rdc_perm6_ge_23_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.rdc_perm6_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.rdc_perm6_ge_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.schur_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.krylov_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.krylov_bound_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.pointwise_cubic_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.pointwise_cubic_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.limit_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.torus_codim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.exists_codim_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.no_codim2_perm3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.no_codim3_T34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.no_hyperplane_D3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.emb_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.hyperbolic_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.torus_hyperplane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm7.rdc_perm7_ge_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm7.rdc_perm7_ge_26'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm7.rdc_perm7_ge_26_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm7.rdc_perm7_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.krylov_bound_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.pointwise_cubic_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.hess_eq_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.ABP.exists_regular_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.abp_perm5_ge_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.abp_perm6_ge_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm7.abp_perm7_ge_27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.schur_normal_form_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.finrank_le_of_cubic_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.rdc_chow5_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.rdc_chow5_ge_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.rdc_chow5_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.abp_chow5_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.sym_pair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.symm_schur_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm5.rsdc_perm5_ge_39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm6.rsdc_perm6_ge_45' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Perm7.rsdc_perm7_ge_51' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.rsdc_chow5_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.det_symOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.ABP.exists_regular_symm_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.rsdc_chow5_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Unres.corank_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Unres.corank_two_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det.deriv_det_mem_J' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det.height_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det.height_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det.corank_two_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det.corank_two_height_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Determinantal.minors_mul_le_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Determinantal.pivot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Determinantal.map_C_mem_minimalPrimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Determinantal.eagon_northcott' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Determinantal.kutz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.regular_of_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.regular_of_symm_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.dc_chow5_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.sdc_chow5_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.dc_chow5_two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chow.chow5_two_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.krylov_bound_4_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.budget4_ord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.budget4_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Gen.torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Gen.torus_codim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.coefH_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.card_ge_48_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf14_ge_49_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.abp_haf14_ge_50_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rsdc_haf14_ge_97_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.hasMatching_sh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.eg_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.eg14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf14_ge_49' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf14_ge_49_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.abp_haf14_ge_50' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rsdc_haf14_ge_97' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.gen_minor6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.gen_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf8_ge_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf8_ge_19_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.abp_haf8_ge_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rsdc_haf8_ge_37' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf10_ge_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf10_ge_28_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.abp_haf10_ge_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rsdc_haf10_ge_55' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf12_ge_38' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rdc_haf12_ge_38_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.abp_haf12_ge_39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hafnian.rsdc_haf12_ge_75' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetN.rsdc_det_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetN.rsdc_det3_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetN.regular_of_symm_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetN.sdc_det_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetN.sdc_det3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det2.sdc_det2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det4.sdc_det4_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetGen.sdc_det_ge_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.DetGen.sdc_det_ge_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Smin.no_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermN.Det4T.sdc_det4_ge23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.height_ge_six_of_subpf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.regular_of_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.regular_of_symm_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf6_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf6_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf8_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf8_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf10_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf10_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf12_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf12_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf14_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf14_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf16_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf16_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.chain_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.hpf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.exists_hess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf8_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf8_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf10_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf10_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf12_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf12_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf14_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf14_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf16_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf16_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf18_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf18_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf20_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf20_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf22_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf22_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.pfOn_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.pf6_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.sdc_pf6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pfaffian.dc_pf6_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK: all 160 audited theorems depend only on propext, Classical.choice, Quot.sound
+== [2/4] leanchecker
+== [3/4] lean4lean
+Build completed successfully (81 jobs).
+checked 10 declarations
+checked 29 declarations
+checked 27 declarations
+checked 39 declarations
+checked 33 declarations
+checked 70 declarations
+checked 21 declarations
+checked 43 declarations
+checked 19 declarations
+checked 12 declarations
+checked 4 declarations
+checked 70 declarations
+checked 26 declarations
+checked 47 declarations
+checked 48 declarations
+checked 214 declarations
+checked 42 declarations
+checked 51 declarations
+Perm5.Witness:thmDecl Perm5.w8C: lean4lean took 3495
+Perm5.Witness:thmDecl Perm5.wKR: lean4lean took 1680
+Perm5.Witness:thmDecl Perm5.w12R: lean4lean took 1520
+Perm5.Witness:thmDecl Perm5.w8R: lean4lean took 1677
+Perm5.Witness:thmDecl Perm5.wKC: lean4lean took 2028
+Perm5.Witness:thmDecl Perm5.w12C: lean4lean took 1606
+checked 39 declarations
+Perm5.Witness2:thmDecl Perm5.w10R: lean4lean took 1005
+Perm5.Witness2:thmDecl Perm5.wKsR: lean4lean took 1269
+Perm5.Witness2:thmDecl Perm5.wKsC: lean4lean took 1282
+Perm5.Witness2:thmDecl Perm5.w10C: lean4lean took 2503
+Perm5.Witness2:thmDecl Perm5.w8kC: lean4lean took 1373
+checked 30 declarations
+checked 181 declarations
+Perm6.Links:thmDecl Perm6.w8C: lean4lean took 1003
+checked 33 declarations
+checked 50 declarations
+Perm6.Witness:thmDecl Perm6.w6R: lean4lean took 2294
+Perm6.Witness:thmDecl Perm6.w5: lean4lean took 6347
+Perm6.Witness:thmDecl Perm6.w6C: lean4lean took 5132
+checked 21 declarations
+checked 148 declarations
+Perm7.Links:thmDecl Perm7.w6: lean4lean took 59861
+checked 36 declarations
+checked 40 declarations
+checked 50 declarations
+checked 63 declarations
+checked 17 declarations
+checked 33 declarations
+checked 18 declarations
+checked 17 declarations
+checked 28 declarations
+checked 48 declarations
+checked 64 declarations
+checked 56 declarations
+checked 61 declarations
+checked 65 declarations
+checked 0 declarations
+checked 32 declarations
+checked 17 declarations
+checked 74 declarations
+checked 37 declarations
+checked 70 declarations
+checked 56 declarations
+checked 39 declarations
+checked 26 declarations
+checked 41 declarations
+checked 56 declarations
+checked 11 declarations
+checked 41 declarations
+checked 49 declarations
+checked 52 declarations
+checked 36 declarations
+checked 47 declarations
+checked 113 declarations
+checked 59 declarations
+Pfaffian.Exact:thmDecl Pfaffian.Cmat_smul: lean4lean took 1473
+Pfaffian.Exact:thmDecl Pfaffian.Cmat_add: lean4lean took 2128
+Pfaffian.Exact:thmDecl Pfaffian.Cmat_symm: lean4lean took 1230
+checked 103 declarations
+checked 35 declarations
+checked 26 declarations
+checked 41 declarations
+checked 36 declarations
+== [4/4] nanoda (full dependency closure)
+Build completed successfully (8 jobs).
+exporting     1585 project declarations
+theorem Perm5.rdc_perm5_ge_20.{u_1} :
+  forall {F : Type u_1} [inst._@.Perm5.Main.3413226839._hygCtx._hyg.3 : Field F]
+    [inst._@.Perm5.Main.3413226839._hygCtx._hyg.6 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (Perm5.M5 F) (Matrix (Fin m) (Fin m) F)),
+  (forall (X : Perm5.M5 F), Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.permanent X)) → Eq
+      (HAdd.hAdd (Matrix.rank A₀) (OfNat.ofNat 1)) m →
+  LE.le (OfNat.ofNat 20) m) :=
+  _
+
+theorem Perm6.rdc_perm6_ge_23.{u_1} :
+  forall {F : Type u_1} [inst._@.Perm6.Main.2379052241._hygCtx._hyg.3 : Field F]
+    [inst._@.Perm6.Main.2379052241._hygCtx._hyg.6 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (Perm6.M6 F) (Matrix (Fin m) (Fin m) F)),
+  (forall (X : Perm6.M6 F), Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.permanent X)) → Eq
+      (HAdd.hAdd (Matrix.rank A₀) (OfNat.ofNat 1)) m →
+  LE.le (OfNat.ofNat 23) m) :=
+  _
+
+theorem Perm7.rdc_perm7_ge_26.{u_1} :
+  forall {F : Type u_1} [inst._@.Perm7.Main.1203279912._hygCtx._hyg.3 : Field F]
+    [inst._@.Perm7.Main.1203279912._hygCtx._hyg.6 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (Perm7.M7 F) (Matrix (Fin m) (Fin m) F)),
+  (forall (X : Perm7.M7 F), Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.permanent X)) → Eq
+      (HAdd.hAdd (Matrix.rank A₀) (OfNat.ofNat 1)) m →
+  LE.le (OfNat.ofNat 26) m) :=
+  _
+
+theorem Chow.sdc_chow5_ge.{u_1} :
+  forall {F : Type u_1} [inst._@.Chow.Unrestricted.3488448390._hygCtx._hyg.3 : Field F] {r : Nat}
+    [inst._@.Chow.Unrestricted.3488448390._hygCtx._hyg.9 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → LE.le (OfNat.ofNat 2) r → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (Fin r → Fin (OfNat.ofNat 5) → F) (Matrix (Fin m) (Fin m) F)),
+  Eq (Matrix.transpose A₀) A₀ → (forall (X : Fin r → Fin (OfNat.ofNat 5) → F),
+    Eq (Matrix.transpose (DFunLike.coe A₁ X)) (DFunLike.coe A₁ X)) →
+  (forall (X : Fin r → Fin (OfNat.ofNat 5) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Chow.chow5 X)) →
+  LE.le (HAdd.hAdd (HMul.hMul (OfNat.ofNat 8) r) (OfNat.ofNat 1)) m) :=
+  _
+
+theorem Hafnian.rdc_haf14_ge_49.{u_1} :
+  forall {F : Type u_1} [inst._@.Hafnian.Haf14.1479565928._hygCtx._hyg.3 : Field F]
+    [inst._@.Hafnian.Haf14.1479565928._hygCtx._hyg.6 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (Hafnian.Edge (OfNat.ofNat 14) → F) (Matrix (Fin m) (Fin m) F)),
+  (forall (X : Hafnian.Edge (OfNat.ofNat 14) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Hafnian.haf (OfNat.ofNat 7) X)) →
+  Eq (HAdd.hAdd (Matrix.rank A₀) (OfNat.ofNat 1)) m → LE.le (OfNat.ofNat 49) m) :=
+  _
+
+theorem PermN.DetN.sdc_det3.{u_1} :
+  forall {F : Type u_1} [inst._@.PermN.DetHeight.3098396619._hygCtx._hyg.3 : Field F]
+    [inst._@.PermN.DetHeight.3098396619._hygCtx._hyg.9 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → And
+    (Exists
+      (fun (A₀ : Matrix (Fin (OfNat.ofNat 13)) (Fin (OfNat.ofNat 13)) F) =>
+      Exists
+        (fun (A₁ :
+            LinearMap (RingHom.id F) (PermN.Mn (OfNat.ofNat 3) F)
+              (Matrix (Fin (OfNat.ofNat 13)) (Fin (OfNat.ofNat 13)) F)) =>
+        And (Eq (Matrix.transpose A₀) A₀)
+          (And
+            (forall (X : PermN.Mn (OfNat.ofNat 3) F), Eq (Matrix.transpose (DFunLike.coe A₁ X)) (DFunLike.coe A₁ X))
+            (forall (X : PermN.Mn (OfNat.ofNat 3) F),
+            Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.det X))))))
+    (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+      (A₁ : LinearMap (RingHom.id F) (PermN.Mn (OfNat.ofNat 3) F) (Matrix (Fin m) (Fin m) F)),
+    Eq (Matrix.transpose A₀) A₀ → (forall (X : PermN.Mn (OfNat.ofNat 3) F),
+      Eq (Matrix.transpose (DFunLike.coe A₁ X)) (DFunLike.coe A₁ X)) →
+    (forall (X : PermN.Mn (OfNat.ofNat 3) F), Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.det X)) →
+    LE.le (OfNat.ofNat 13) m) :=
+  _
+
+theorem PermN.Det4T.sdc_det4_ge23.{u_1} :
+  forall {F : Type u_1} [inst._@.PermN.Det4Tight.116839574._hygCtx._hyg.3 : Field F]
+    [inst._@.PermN.Det4Tight.116839574._hygCtx._hyg.13 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (PermN.Mn (OfNat.ofNat 4) F) (Matrix (Fin m) (Fin m) F)),
+  Eq (Matrix.transpose A₀) A₀ → (forall (X : PermN.Mn (OfNat.ofNat 4) F),
+    Eq (Matrix.transpose (DFunLike.coe A₁ X)) (DFunLike.coe A₁ X)) →
+  (forall (X : PermN.Mn (OfNat.ofNat 4) F), Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.det X)) →
+  LE.le (OfNat.ofNat 23) m) :=
+  _
+
+theorem PermN.DetGen.sdc_det_ge_gen.{u_1} :
+  forall {F : Type u_1} [inst._@.PermN.DetGen.258891655._hygCtx._hyg.3 : Field F]
+    [inst._@.PermN.DetGen.258891655._hygCtx._hyg.13 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {n : Nat},
+  LE.le (OfNat.ofNat 3) n → (forall {m : Nat} (A₀ : Matrix (Fin m) (Fin m) F)
+    (A₁ : LinearMap (RingHom.id F) (PermN.Mn n F) (Matrix (Fin m) (Fin m) F)),
+  Eq (Matrix.transpose A₀) A₀ → (forall (X : PermN.Mn n F),
+    Eq (Matrix.transpose (DFunLike.coe A₁ X)) (DFunLike.coe A₁ X)) →
+  (forall (X : PermN.Mn n F), Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ X))) (Matrix.det X)) → LE.le
+    (HAdd.hAdd (Min.min (HSub.hSub (HMul.hMul (OfNat.ofNat 8) n) (OfNat.ofNat 12)) (HMul.hMul (OfNat.ofNat 6) n))
+      (OfNat.ofNat 1)) m)) :=
+  _
+
+theorem Pfaffian.dc_pf6_ge.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Small.1614411523._hygCtx._hyg.3 : Field F]
+    [inst._@.Pfaffian.Small.1614411523._hygCtx._hyg.6 : Infinite F] {k : Nat} {A₀ : Matrix (Fin k) (Fin k) F}
+    {A₁ :
+      LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+        (Matrix (Fin k) (Fin k) F)},
+  (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+  LE.le (OfNat.ofNat 11) k :=
+  _
+
+theorem Pfaffian.sdc_pf16_ge.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Small.2905325598._hygCtx._hyg.3 : Field F]
+    [inst._@.Pfaffian.Small.2905325598._hygCtx._hyg.6 : Infinite F] {k : Nat},
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → (forall {A₀ : Matrix (Fin k) (Fin k) F}
+    {A₁ :
+      LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 8)) → F)
+        (Matrix (Fin k) (Fin k) F)},
+  Eq (Matrix.transpose A₀) A₀ → (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 8)) → F),
+    Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x)) →
+  (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 8)) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+  LE.le (OfNat.ofNat 85) k) :=
+  _
+
+theorem Pfaffian.dc_pf_large.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Chain.4033353409._hygCtx._hyg.3 : Field F] {n k : Nat}
+    [inst._@.Pfaffian.Chain.4033353409._hygCtx._hyg.12 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → LE.le (OfNat.ofNat 12) n → (forall {A₀ : Matrix (Fin k) (Fin k) F}
+    {A₁ : LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F) (Matrix (Fin k) (Fin k) F)},
+  (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+  LE.le (HSub.hSub (HMul.hMul (OfNat.ofNat 9) n) (OfNat.ofNat 14)) k) :=
+  _
+
+theorem Pfaffian.sdc_pf_large.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Chain.235341773._hygCtx._hyg.3 : Field F] {n k : Nat}
+    [inst._@.Pfaffian.Chain.235341773._hygCtx._hyg.12 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → LE.le (OfNat.ofNat 12) n → (forall {A₀ : Matrix (Fin k) (Fin k) F}
+    {A₁ : LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F) (Matrix (Fin k) (Fin k) F)},
+  Eq (Matrix.transpose A₀) A₀ → (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F),
+    Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x)) →
+  (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) n) → F),
+    Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+  LE.le (HSub.hSub (HMul.hMul (OfNat.ofNat 18) n) (OfNat.ofNat 29)) k) :=
+  _
+
+theorem Pfaffian.sdc_pf4.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Exact.2890087281._hygCtx._hyg.3 : Field F]
+    [inst._@.Pfaffian.Exact.2890087281._hygCtx._hyg.6 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → And
+    (Exists
+      (fun (A₀ : Matrix (Fin (OfNat.ofNat 7)) (Fin (OfNat.ofNat 7)) F) =>
+      Exists
+        (fun (A₁ :
+            LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)) → F)
+              (Matrix (Fin (OfNat.ofNat 7)) (Fin (OfNat.ofNat 7)) F)) =>
+        And (Eq (Matrix.transpose A₀) A₀)
+          (And
+            (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)) → F),
+            Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x))
+            (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)) → F),
+            Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x))))))
+    (forall {k : Nat} (A₀ : Matrix (Fin k) (Fin k) F)
+      (A₁ :
+        LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)) → F)
+          (Matrix (Fin k) (Fin k) F)),
+    Eq (Matrix.transpose A₀) A₀ → (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)) → F),
+      Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x)) →
+    (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)) → F),
+      Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+    LE.le (OfNat.ofNat 7) k) :=
+  _
+
+theorem Pfaffian.sdc_pf6.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Exact.2465283780._hygCtx._hyg.3 : Field F]
+    [inst._@.Pfaffian.Exact.2465283780._hygCtx._hyg.6 : Infinite F],
+  Ne (OfNat.ofNat 2) (OfNat.ofNat 0) → And
+    (Exists
+      (fun (A₀ : Matrix (Fin (OfNat.ofNat 21)) (Fin (OfNat.ofNat 21)) F) =>
+      Exists
+        (fun (A₁ :
+            LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+              (Matrix (Fin (OfNat.ofNat 21)) (Fin (OfNat.ofNat 21)) F)) =>
+        And (Eq (Matrix.transpose A₀) A₀)
+          (And
+            (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+            Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x))
+            (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+            Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x))))))
+    (forall {k : Nat} (A₀ : Matrix (Fin k) (Fin k) F)
+      (A₁ :
+        LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+          (Matrix (Fin k) (Fin k) F)),
+    Eq (Matrix.transpose A₀) A₀ → (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+      Eq (Matrix.transpose (DFunLike.coe A₁ x)) (DFunLike.coe A₁ x)) →
+    (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+      Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+    LE.le (OfNat.ofNat 21) k) :=
+  _
+
+theorem Pfaffian.dc_pf6_bounds.{u_1} :
+  forall {F : Type u_1} [inst._@.Pfaffian.Exact.416422609._hygCtx._hyg.3 : Field F]
+    [inst._@.Pfaffian.Exact.416422609._hygCtx._hyg.6 : Infinite F],
+  And
+    (Exists
+      (fun (A₀ : Matrix (Fin (OfNat.ofNat 12)) (Fin (OfNat.ofNat 12)) F) =>
+      Exists
+        (fun (A₁ :
+            LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+              (Matrix (Fin (OfNat.ofNat 12)) (Fin (OfNat.ofNat 12)) F)) =>
+        forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+        Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x))))
+    (forall {k : Nat} {A₀ : Matrix (Fin k) (Fin k) F}
+      {A₁ :
+        LinearMap (RingHom.id F) (Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F)
+          (Matrix (Fin k) (Fin k) F)},
+    (forall (x : Hafnian.Edge (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 3)) → F),
+      Eq (Matrix.det (HAdd.hAdd A₀ (DFunLike.coe A₁ x))) (Pfaffian.pfOn Finset.univ x)) →
+    LE.le (OfNat.ofNat 11) k) :=
+  _
+
+theorem Determinantal.eagon_northcott.{u} :
+  forall {R : Type u} [inst._@.Determinantal.Height.2203091730._hygCtx._hyg.7 : CommRing R]
+    [inst._@.Determinantal.Height.2203091730._hygCtx._hyg.10 : IsNoetherianRing R] {a b t : Nat},
+  LE.le (OfNat.ofNat 1) t → (forall (A : Matrix (Fin a) (Fin b) R) (P : Ideal R),
+  Membership.mem (Ideal.minimalPrimes (Determinantal.minors t A)) P → LE.le (Ideal.height P)
+    (Nat.cast (HMul.hMul (HAdd.hAdd (HSub.hSub a t) (OfNat.ofNat 1)) (HAdd.hAdd (HSub.hSub b t) (OfNat.ofNat 1))))) :=
+  _
+
+theorem Determinantal.kutz.{u} :
+  forall {R : Type u} [inst._@.Determinantal.Height.2835123344._hygCtx._hyg.7 : CommRing R]
+    [inst._@.Determinantal.Height.2835123344._hygCtx._hyg.10 : IsNoetherianRing R] {a t : Nat},
+  LE.le (OfNat.ofNat 1) t → (forall (A : Matrix (Fin a) (Fin a) R),
+  Eq (Matrix.transpose A) A → (forall (P : Ideal R),
+  Membership.mem (Ideal.minimalPrimes (Determinantal.minors t A)) P → Not (Membership.mem P (OfNat.ofNat 2)) → LE.le
+    (Ideal.height P) (Nat.cast (Nat.choose (HAdd.hAdd (HSub.hSub a t) (OfNat.ofNat 2)) (OfNat.ofNat 2))))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 65025 declarations with no errors
+== all four kernels accepted the proof
+exit=0
