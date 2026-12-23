@@ -1,0 +1,363 @@
+% DRAFT -- H3 system paper (spatially coupled irregular rateless IBLT)
+% All numbers are taken from notes/h3-bench/RESULTS.md (commits 2bf9c34, 3e326c2).
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\title{Spatially Coupled Rateless IBLTs:\\
+Set Reconciliation at 3.5\,\% Overhead}
+\author{Martin Hofmann\\[2pt]
+{\normalsize Technische Universit\"at Ilmenau, Germany}\\
+{\normalsize \href{mailto:martin.hofmann@tu-ilmenau.de}{\texttt{martin.hofmann@tu-ilmenau.de}}}\\
+{\normalsize ORCID \href{https://orcid.org/0000-0002-4440-3317}{0000-0002-4440-3317}}}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Rateless Invertible Bloom Lookup Tables (RIBLT) let two parties reconcile sets
+whose difference has unknown size $d$ by streaming coded cells until the
+receiver can peel the difference.  The irregular variant of Yang, Gilad and
+Alizadeh (SIGCOMM'24) needs about $1.10\,d$ cells.  We apply dyadic spatial
+coupling on top of the irregular degree profile and keep the code rateless:
+the first $m$ cells of the stream do not depend on $m$.  In a single-threaded
+Rust implementation the coupled code needs $1.054\,d$, $1.039\,d$ and
+$1.035\,d$ cells at $d=1.28$\,M, $5.12$\,M and $10.24$\,M, i.e.\ it removes
+$47$--$66\,\%$ of the overhead of the irregular RIBLT.  A table-free
+construction with segment-contiguous memory layout and a single index stream
+per key decodes within $1.16$--$1.21\times$ the time of the uncoupled baseline
+(encode plus decode $1.32$--$1.34\times$), at about $1.5\times$ peak memory.
+For the multi-class density evolution we give a closed-form Bethe (potential)
+function; its threshold $\gamma_{\mathrm{pot}}=1.012382$ for the coupled
+profile is the conjectured large-$d$ limit, against $\gamma_{\mathrm{BP}}=1.100476$
+uncoupled, which matches the measured $1.1006$.  Density evolution of the
+exact epoch structure falls from $1.034$ at $d=1.28$\,M to $1.0236$ at
+$d=10^9$ and then stalls up to $d=10^{10}$, so whether the limit is attained
+remains open.
+\end{abstract}
+
+\section{Introduction}
+Set reconciliation asks two parties holding sets $A$ and $B$ to learn the
+symmetric difference $A\triangle B$ with communication close to
+$d=|A\triangle B|$.  Invertible Bloom Lookup Tables~\cite{GM11,EGUV11} solve
+it with a fixed-size table, which requires an estimate of $d$.  Rateless IBLTs
+(RIBLT)~\cite{YGA24} remove that requirement: the sender streams cells, each
+key is mapped to cell $i$ with a probability that decays like $1/(1+\alpha i)$,
+and the receiver stops once peeling succeeds.  The price is communication
+overhead: $1.35\,d$ for the regular RIBLT and $1.10\,d$ for the irregular
+three-class profile of~\cite[§8]{YGA24}.
+
+Spatial coupling is the standard tool for closing the gap between the peeling
+(belief propagation) threshold and the optimal one~\cite{KRU11,YJNP14}; for
+hashing-based data structures it has been used for retrieval and filters
+\cite{DW19,W21,GL22}, and coupled fixed-size IBLTs are known
+\cite{XYZ26}.  Coupled \emph{rateless erasure codes} are also known: Aref and
+Urbanke couple LT codes and observe threshold saturation in density
+evolution~\cite{AU11}, see also~\cite{SKS13}.  What we have not found is a
+coupled rateless IBLT for set reconciliation, where the degree profile decays
+along the stream and the code must stay rateless without a target length;
+\cite{XYZ26} names this extension as open.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A rateless, spatially coupled irregular RIBLT (Section~\ref{sec:code}):
+dyadic epochs, a coupling window of width $w=3$ inside each epoch, and the
+irregular profile of~\cite{YGA24} scaled by $0.9$.  The prefix property holds
+exactly, also for a truncated last epoch.
+\item A table-free, cache-friendly construction (\texttt{coupled\_contig},
+Section~\ref{sec:impl}): one jump stream per key, modulo interleaving
+instead of lookup tables, and a memory layout in which each coupling segment
+is contiguous.
+\item A wall-clock evaluation against the irregular RIBLT with the same cell
+format, hash, encoder and peeler (Section~\ref{sec:eval}), including a
+reference-faithful baseline and a two-party run.
+\item A closed-form potential function for the multi-class density evolution
+and the resulting thresholds (Section~\ref{sec:theory}).
+\end{enumerate}
+
+\section{Background: irregular rateless IBLTs}
+A cell stores the XOR of the keys mapped to it, the XOR of their hashes and a
+signed count.  A cell is \emph{pure} if its count is $\pm1$ and its hash sum
+equals the hash of its key sum; peeling repeatedly removes the key of a pure
+cell from all cells it is mapped to.  Subtracting the cell streams of $A$ and
+$B$ leaves exactly the stream of $A\triangle B$, so we may analyse a single
+set of $d$ keys.
+
+In the RIBLT of~\cite{YGA24} a key of parameter $\alpha$ is mapped to cell $i$
+independently with probability $\rho(i)=1/(1+\alpha i)$; the next mapped index
+is drawn in $O(1)$ by inverting the survival function.  The irregular profile
+uses three classes with masses $(0.18,0.56,0.26)$ and
+$\alpha=(0.11,0.68,0.82)$ and reaches overhead $1.10$~\cite[§8]{YGA24}.
+
+\section{The coupled code}\label{sec:code}
+\paragraph{Epochs.}  Cells $[0,32)$ are uncoupled.  From $c_0=32$ the stream is
+split into epochs $e=1,2,\dots$ of nominal dyadic length
+$64,128,256,\dots$.  Epoch $e$ has a coupling length
+$L_e=\operatorname{round}\bigl(w/\min(1,A\,(c_e+32)^{-1/3})\bigr)$ with $A=1.5$,
+$w=3$ and $c_e$ the midpoint of the epoch, and $S_e=L_e+w-1$ segments
+(open boundary).
+
+\paragraph{Windows.}  Every key draws one window position $u\in[0,1)$ that it
+shares across all epochs.  In epoch $e$ it occupies the $w$ consecutive
+segments $\lfloor uL_e\rfloor,\dots,\lfloor uL_e\rfloor+w-1$.  Inside its
+window, the key keeps the irregular decay: it is mapped to a cell $c$ with
+probability proportional to $\rho_\alpha(c)$, with the class parameters
+$\alpha$ scaled by $0.9$.  Peeling then proceeds as a wave along the window
+coordinate, starting at both open ends, as in coupled LDPC
+ensembles~\cite{KRU11}.
+
+\paragraph{Ratelessness.}  All randomness of a key is a function of the key,
+and cell indices below $m$ never depend on $m$.  We assert on every run that
+encoding into $M^\ast$ cells gives exactly the first $M^\ast$ cells of a
+longer encoding, where $M^\ast$ is the minimal successful prefix.
+
+\section{Implementation}\label{sec:impl}
+All codes share a 20-byte cell (64-bit key XOR, 64-bit hash XOR, 32-bit
+count), SplitMix64 as hash and PRNG, and the same encoder, streaming peeler and
+harness; the hot loop allocates nothing.
+
+\paragraph{First implementation.}  The direct port assigns cells to segments
+by a golden-ratio sequence and stores the cell lists of each segment
+($\approx250$\,MB of tables at $d=10.24$\,M).  It reaches the target overhead
+but decodes $1.2$--$2.5\times$ slower than the baseline.  The reason is that
+the peeling wave is local in the window coordinate but not in memory: the
+cells of a window are spread over the whole epoch.
+
+\paragraph{\texttt{coupled\_contig}.}  This construction changes the law of Section~\ref{sec:code} slightly (modulo interleaving instead of golden-ratio segments, at most one edge per key, epoch and window cell); the criterion is the measured overhead. Epoch $e$ has length $N_e=q_eS_e$ with
+$q_e=\operatorname{round}(\text{step}_e/S_e)$.  Wire cell
+$c=\mathrm{start}_e+kS_e+s$ ($k<q_e$, $s<S_e$) is stored at memory index
+$\mathrm{start}_e+s\,q_e+k$, so every segment is contiguous.  Index generation
+uses a single jump stream per key over wire positions $i$ (the closed-form
+sampler of the baseline, profile scaled by $0.9$).  For $i\ge32$ the epoch is
+found by a 260-entry table indexed by the bit length of $i$ and its next two
+bits plus one comparison; then $j=\lfloor(i-\mathrm{start}_e)w/S_e\rfloor$
+(exact reciprocal multiplication), duplicates of $(e,j)$ are skipped, $k=\lfloor
+j/w\rfloor$ and $s=\lfloor u_xL_e\rfloor+(j\bmod w)$.  No lookup tables beyond
+the $19$-entry epoch table are needed.  Thinning the stream by $L_e/S_e$ gives
+the same overhead and is slower, so we omit it.
+
+\section{Evaluation}\label{sec:eval}
+\paragraph{Setup.}  Apple M4, one thread, Rust with
+\texttt{-C target-cpu=native}, fat LTO.  For each $d$ and seed $1..10$ the
+codes run back to back as separate processes on the same keys; each time is
+the minimum of two repetitions.  We report medians over seeds and the median
+of the per-seed ratios to the baseline.  Correctness is asserted on every run:
+exact recovery of $A\setminus B$ and $B\setminus A$, empty residual sketch,
+failure with $M^\ast-1$ cells, and the prefix property.
+
+\paragraph{Baselines.}  \texttt{basepow} is the irregular RIBLT with the
+closed-form next-index formula $g=\lceil(i+1/\alpha)((1-r)^{-\alpha}-1)\rceil$.
+\texttt{basepaper} uses the formula of~\cite[§4.2]{YGA24},
+$g=\lceil(i+1)((1-r)^{-\alpha}-1)\rceil$; it has the same overhead and decodes
+about $5\,\%$ faster at $d=1.28$\,M.  The reference code of~\cite{YGA24}
+implements only the regular profile ($\alpha=0.5$).
+
+\begin{table}[H]
+\centering
+\caption{Overhead, decode time and memory. Ratios are paired per seed
+against \texttt{basepow}.}\label{tab:main}
+\small
+\begin{tabular}{rlccccc}
+\toprule
+$d$ & code & $M^\ast/d$ (med.) & dec.\ ns/key & dec.\ ratio & enc+dec ratio & RSS MB\\
+\midrule
+1.28\,M & basepow & 1.1008 & 1142 & 1.00 & 1.00 & 189\\
+        & basepaper & 1.1008 & 1050 & 0.95 & 0.91 & 189\\
+        & coupled\_contig & 1.0537 & 1322 & 1.21 & 1.32 & 283\\
+\midrule
+5.12\,M & basepow & 1.1008 & 1267 & 1.00 & 1.00 & 751\\
+        & coupled\_contig & 1.0387 & 1544 & 1.21 & 1.34 & 1124\\
+\midrule
+10.24\,M & basepow & 1.1006 & 870 & 1.00 & 1.00 & 1499\\
+         & coupled\_contig & 1.0345 & 1008 & 1.16 & 1.32 & 2246\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.}  Table~\ref{tab:main} shows the main comparison.  The
+coupled code removes $47\,\%$, $62\,\%$ and $66\,\%$ of the excess cells at
+the three sizes.  At $10.24$\,M all ten per-seed decode ratios lie in
+$[1.14,1.18]$.  At $5.12$\,M the 95th percentile of $M^\ast/d$ is $1.0408$.
+In the two-party setting ($|A\cap B|=10d$, $d=1.28$\,M) the subtracted
+sketch is bit-identical to the difference sketch; decoding costs $987$
+against $793$\,ns/key for \texttt{basepow}.  Coupling pays off between $d=50$\,k (1.110 vs.\ 1.100) and $d=160$\,k
+(1.079 vs.\ 1.104); below that the boundary loss dominates.
+
+\paragraph{Trade-off.}  The coupled code trades about $6.5$ percentage points
+of communication for roughly $1.2\times$ decode time and $1.5\times$ peak
+memory (the receiver must reserve the whole epoch containing $M^\ast$).  It is
+attractive where bandwidth, not CPU, is the bottleneck.
+
+\section{Density evolution and threshold}\label{sec:theory}
+In the continuum limit a cell at relative position $t=c/d$ has
+Poisson$(K/t)$ neighbours with $K=\sum_r\pi_r/\beta_r$, where $\pi_r$ are the
+class masses and $\beta_r$ the scaled class parameters.  With edge weights
+$w_r=(\pi_r/\beta_r)/K$ and overhead $\gamma$, the density evolution for the
+probability $x$ that an edge carries an unresolved key reads
+\begin{equation}
+x\leftarrow h(x)=\sum_r w_r\exp\!\bigl(-E_1(Kx/\gamma)/\beta_r\bigr).
+\end{equation}
+Here $x\leftarrow f(g(x))$ with $g(x)=-E_1(Kx/\gamma)$ and
+$f(v)=\sum_r w_r e^{v/\beta_r}$; the classes enter only through the scalar
+$v$, so the multi-class system is a scalar recursion.  Both $f$ and $g$ are
+increasing, but $g(0)=-\infty$ and $g'(x)\sim1/x$: every key has about
+$\ln(d)/\beta$ edges, and the hazard integral diverges at the start of the
+stream.  So the recursion is \emph{not} a scalar admissible system in the
+sense of~\cite{YJNP14}, which requires $f,g\in C^2[0,1]$.
+
+\begin{proposition}
+The potential of the coupled recursion is
+\[
+U(x;\gamma)=\frac{\gamma}{K}\bigl(1-e^{-Kx/\gamma}\bigr)
+-\sum_r w_r\beta_r\exp\!\bigl(-E_1(Kx/\gamma)/\beta_r\bigr),
+\qquad U'(x)=\bigl(x-h(x)\bigr)\frac{e^{-Kx/\gamma}}{x}.
+\]
+\end{proposition}
+\begin{proof}
+Use the potential $U=xg(x)-G(x)-F(g(x))$ of~\cite{YJNP14} with
+$G(x)=\int_0^xg$ and $F(v)=\int_{-\infty}^vf=\sum_rw_r\beta_re^{v/\beta_r}$.
+Integration by parts gives $xg(x)-G(x)=\int_0^xzg'(z)\,dz$, and
+$g'(z)=e^{-Kz/\gamma}/z$, so this term equals
+$(\gamma/K)(1-e^{-Kx/\gamma})$.  Then $U'=xg'-f(g)g'=(x-h)g'$.  As $x\to0$
+both terms vanish, so $U(0)=0$.
+\end{proof}
+We checked the closed form against numerical integration and
+differentiation to 30 digits.  At $\gamma_{\mathrm{pot}}$ the zero
+$x^\ast=0.88284$ of $U$ is a fixed point $x^\ast=h(x^\ast)$ (Maxwell point).
+
+\begin{table}[H]
+\centering
+\caption{Thresholds (Newton at 40 digits, verified on a grid at $\gamma\pm10^{-9}$).}
+\begin{tabular}{lcc}
+\toprule
+profile & $\gamma_{\mathrm{BP}}$ (uncoupled) & $\gamma_{\mathrm{pot}}$ (coupled)\\
+\midrule
+IRR $\times1.0$ & 1.100476 & 1.020055\\
+IRR $\times0.9$ & 1.167948 & 1.012382\\
+IRR $\times0.75$ & 1.302403 & 1.005242\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$\gamma_{\mathrm{BP}}$ for the unscaled profile matches the measured
+$1.1006$.
+
+\paragraph{Coupled potential.}  Write the coupled DE as
+$x=f\bigl(\sum_eA_e^{\top}g_e(A_ex)\bigr)$, where $A_e$ averages over the
+window of epoch~$e$.  With $z_e=A_ex$ the functional
+$U_c(z)=\sum_e\bigl[z_e\cdot g_e(z_e)-G_e(z_e)\bigr]-F\bigl(\sum_eA_e^{\top}g_e(z_e)\bigr)$
+has its stationary points exactly at the coupled fixed points, for any
+per-epoch window lengths~$L_e$ and a shared window position.  On constant
+profiles it reduces to~$U$, so $\gamma_{\mathrm{pot}}$ is the only
+candidate for the coupled threshold.
+
+\begin{conjecture}\label{conj:ts}
+For the coupled code of Section~\ref{sec:code}, the density-evolution
+threshold $\gamma_{\mathrm{DE}}(d)$ tends to $\gamma_{\mathrm{pot}}=1.01238$ as
+$d\to\infty$, and the overhead of the finite-$d$ decoder converges to the
+same limit.
+\end{conjecture}
+
+We do not prove this.  The saturation theorem of~\cite{YJNP14} does not
+apply directly: (i) $g$ is singular at~$0$; (ii) the epoch grids are not
+commensurate, so the system is translation invariant only in the
+continuum; (iii) $L_e\to\infty$ jointly with~$d$; (iv) concentration of the
+finite-$d$ process around the DE is open.  Gap~(i) looks benign, since
+$h(x)=O(x^{1/\beta_{\max}})$ with $1/\beta_{\max}>1$ near~$0$, so a proof for an
+idealised translation-invariant ensemble seems within reach; gaps (ii)--(iv)
+are not.
+
+\begin{table}[H]
+\centering\small
+\caption{Coupled DE of the exact epoch structure (bisection, width
+$4.3\cdot10^{-4}$) against measured median overhead.}
+\label{tab:de}
+\begin{tabular}{rccc}
+\toprule
+$d$ & $\gamma_{\mathrm{DE}}(d)$ & $\gamma_{\mathrm{DE}}-\gamma_{\mathrm{pot}}$ & measured $M/d$\\
+\midrule
+$1.28\cdot10^6$  & $(1.0340,1.0344]$ & 0.022 & 1.0537\\
+$5.12\cdot10^6$  & $(1.0292,1.0297]$ & 0.017 & 1.0387\\
+$1.024\cdot10^7$ & $(1.0271,1.0275]$ & 0.015 & 1.0345\\
+$10^8$           & $(1.0249,1.0253]$ & 0.013 & --\\
+$10^9$           & $(1.0232,1.0236]$ & 0.011 & --\\
+$10^{10}$        & $(1.0232,1.0236]$ & 0.011 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Up to $d=10^9$ the DE threshold falls toward $\gamma_{\mathrm{pot}}$, with a gap
+that fits both $\approx0.23/\ln d$ and $\propto L_{\max}^{-1/3}$.  Between
+$10^9$ and $10^{10}$, however, it does not move by more than the bisection
+width, whereas both fits predict a drop to about $1.021$--$1.022$.  The data
+are therefore equally consistent with a plateau near $1.023$, e.g.\ caused
+by the fixed $w=3$ and the dyadic epoch boundaries, and do not support
+Conjecture~\ref{conj:ts} beyond the structural argument.  The finite-$d$ excess of the measurement over
+the DE shrinks from $0.019$ to $0.007$, consistent with the DE describing
+the decoder.  At $d=10^7$ the measured $3.5\,\%$ thus splits into about
+$1.2\,\%$ limit, $1.5\,\%$ finite window and $0.7\,\%$ finite~$d$.
+
+\section{Limitations}
+\begin{itemize}
+\item All timings are from a non-exclusive machine (load 3--15); ratios are
+paired per seed and more reliable than absolute times.
+\item We did not measure cache-miss counters, so whether the gain of
+\texttt{coupled\_contig} comes from memory locality is not established; most
+of it comes from removing the lookup tables and using a single index stream.
+\item \texttt{basepaper} was measured with ten seeds only at $d=1.28$\,M.
+\item Results are single-threaded on one CPU.  \todo{x86 run}
+\end{itemize}
+
+\section{Conclusion}
+Spatial coupling transfers to rateless IBLTs without giving up ratelessness.
+It removes about two thirds of the overhead of the best irregular RIBLT at
+$d\ge5$\,M at a moderate CPU cost.  The potential function gives a candidate
+limit of $1.012$; density evolution reaches $1.0236$ at $d=10^9$ and stalls
+there up to $10^{10}$, so neither the limit nor threshold saturation for
+this ensemble is established.
+
+\paragraph{Artifact.}  Code, raw logs and the threshold computation:
+\texttt{notes/h3-bench/} in the accompanying repository.
+
+\begin{thebibliography}{9}
+\bibitem{YGA24} L.~Yang, Y.~Gilad, M.~Alizadeh.
+Practical rateless set reconciliation. ACM SIGCOMM 2024. arXiv:2402.02668.
+\bibitem{GM11} M.~T.~Goodrich, M.~Mitzenmacher.
+Invertible Bloom lookup tables. Allerton 2011.
+\bibitem{EGUV11} D.~Eppstein, M.~T.~Goodrich, F.~Uyeda, G.~Varghese.
+What's the difference? Efficient set reconciliation without prior context.
+ACM SIGCOMM 2011.
+\bibitem{KRU11} S.~Kudekar, T.~Richardson, R.~Urbanke.
+Threshold saturation via spatial coupling: why convolutional LDPC ensembles
+perform so well over the BEC. IEEE Trans.\ Inf.\ Theory 57(2), 2011.
+\bibitem{YJNP14} A.~Yedla, Y.-Y.~Jian, P.~S.~Nguyen, H.~D.~Pfister.
+A simple proof of Maxwell saturation for coupled scalar recursions.
+IEEE Trans.\ Inf.\ Theory 60(11), 2014.
+\bibitem{DW19} M.~Dietzfelbinger, S.~Walzer.
+Dense peelable random uniform hypergraphs. ESA 2019.
+\bibitem{W21} S.~Walzer. Peeling close to the orientability threshold --
+spatial coupling in hashing-based data structures. SODA 2021.
+\bibitem{GL22} T.~M.~Graf, D.~Lemire. Binary fuse filters: fast and smaller
+than xor filters. ACM J.\ Exp.\ Algorithmics 27, 2022.
+\bibitem{XYZ26} Toward optimal time-space tradeoffs for set reconciliation
+(XYZ-Sketch). arXiv:2609.14442, 2026. \todo{authors}
+\bibitem{AU11} V.~Aref, R.~Urbanke. Universal rateless codes from coupled LT
+codes. IEEE Information Theory Workshop 2011. arXiv:1108.0535.
+\bibitem{SKS13} K.~Sakata, K.~Kasai, K.~Sakaniwa. Spatially-coupled precoded
+rateless codes. arXiv:1302.1511, 2013.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,7 @@
+  d=5.12e+06 gamma=1.02620 ok=0 it=4358 unresolved=4.29e+06 Lmax=336 13.7s
+  d=5.12e+06 gamma=1.03310 ok=1 it=7523 unresolved=0.00942 Lmax=336 20.3s
+  d=5.12e+06 gamma=1.02965 ok=1 it=13670 unresolved=0.18 Lmax=336 26.1s
+  d=5.12e+06 gamma=1.02793 ok=0 it=3833 unresolved=4.15e+06 Lmax=336 5.2s
+  d=5.12e+06 gamma=1.02879 ok=0 it=4811 unresolved=4.14e+06 Lmax=336 7.1s
+  d=5.12e+06 gamma=1.02922 ok=0 it=13686 unresolved=3.31e+06 Lmax=336 25.7s
+RESULT d=5.12e+06 N=2048 gamma_DE in (1.02922, 1.02965]
