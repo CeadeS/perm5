@@ -176,9 +176,10 @@ $23\le\sdc(\det_4)\le29$.  The general upper bound is not formalized; the
 cases $n=2,3$ are.  For $\det_n$ the gap between $6n+1$ and $2^{n+1}-3$ is
 open.  Since $\det_n$ and $\pf_{2n}$ have branching programs of polynomial
 size \cite{MV,MSV}, both $\sdc(\det_n)$ and $\sdc(\pf_{2n})$ are polynomial in
-$n$; the exponential Laplace program is only better for small~$n$.
-\todo{state the best explicit polynomial upper bounds (vertex counts of the
-programs of \cite{MV,MSV})}
+$n$.  The clow-sequence program of Mahajan and Vinay has $2n^3+3$ vertices as
+defined in~\cite{MV} (two sinks for the two signs, which can be merged by negating the labels
+into one of them), so $\sdc(\det_n)\le4n^3+1$; against this count the
+Laplace program is smaller for $n\le11$.
 
 \subsection{Related work}
 
@@ -564,12 +565,13 @@ in: \emph{CPP 2020}, ACM, 2020, 367--381.
 \bibitem{MSV}
 M.~Mahajan, P.~R.~Subramanya, V.~Vinay,
 The combinatorial approach yields an NC algorithm for computing Pfaffians,
-\emph{Discrete Appl. Math.} 143 (2004), 1--16. \todo{verify reference}
+\emph{Discrete Appl. Math.} 143 (2004), 1--16.
 
 \bibitem{MV}
 M.~Mahajan, V.~Vinay,
 Determinant: combinatorics, algorithms, and complexity,
-\emph{Chicago J. Theoret. Comput. Sci.} 1997, Article 5. \todo{verify reference}
+\emph{Chicago J. Theoret. Comput. Sci.} 1997, Article~5,
+doi:10.4086/cjtcs.1997.005.
 
 \bibitem{MR}
 T.~Mignon, N.~Ressayre,
@@ -582,13 +584,15 @@ The Lean 4 theorem prover and programming language,
 in: \emph{CADE 28}, LNCS 12699, Springer, 2021, 625--635.
 
 \bibitem{PowerSumLean}
+K.~Sheshadri,
 A fully Lean-verified quadratic lower bound on the border determinantal
 complexity of $x_1^n+\cdots+x_n^n$ over $\mathbb{C}$, including the symmetric
-and exact models, preprint, arXiv:2606.13628, 2026. \todo{authors}
+and exact models, preprint, arXiv:2606.13628v3, 2026.
 
 \bibitem{Sheshadri}
+K.~Sheshadri,
 A symmetric determinantal lower bound for diagonal power sums via polar
-degree, ECCC TR26-097, 2026. \todo{authors (Sheshadri?)}
+degree, ECCC TR26-097, 2026.
 
 \end{thebibliography}
 

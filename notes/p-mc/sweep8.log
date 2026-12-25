@@ -1,0 +1,6 @@
+n=8 random circuit s=n     kstar=[7, 7, 7]  (theorem lower bound 4)
+n=8 random circuit s=5n/4  kstar=[6, 6, 6]  (theorem lower bound 2)
+n=8 random circuit s=3n/2  kstar=[6, 6, 6]  (theorem lower bound 0)
+n=8 random circuit s=2n    kstar=[6, 6, 6]  (theorem lower bound 0)
+n=8 random circuit s=3n    kstar=[6, 6, 6]  (theorem lower bound 0)
+n=8 random function       kstar=[6, 6, 6]

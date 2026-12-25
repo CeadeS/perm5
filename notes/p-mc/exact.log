@@ -1,0 +1,13 @@
+n=6 IP (quadratic, n/2 AND)      kstar==6  [exact] 0.3s
+n=6 IP∘T_seq (3n/2-2 AND)        kstar==5  [exact] 0.0s
+n=6 IP∘Feistel2 (3n/2 AND)       kstar==6  [exact] 0.0s
+n=6 IP∘Feistel3 (2n AND)         kstar==6  [exact] 0.0s
+n=6 IP∘random perm               kstar==5  [exact] 0.0s
+n=6 random f                     kstar==5  [exact] 0.0s
+n=8 IP (quadratic, n/2 AND)      kstar==8  [exact] 0.2s
+n=8 IP∘T_seq (3n/2-2 AND)        kstar==7  [exact] 116.9s
+n=8 IP∘Feistel2 (3n/2 AND)       kstar==8  [exact] 117.5s
+n=8 IP∘Feistel3 (2n AND)         kstar==8  [exact] 7.2s
+n=8 IP∘random perm               kstar==6  [exact] 118.5s
+n=8 random f                     kstar==6  [exact] 118.8s
+n=10 IP (quadratic, n/2 AND)      kstar==10  [exact] 2.4s
